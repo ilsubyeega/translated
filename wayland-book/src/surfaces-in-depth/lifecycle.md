@@ -1,45 +1,22 @@
-# Surface lifecycle
+# 서피스 수명 주기
 
-We mentioned earlier that Wayland is designed to update everything atomically,
-such that no frame is ever presented in an invalid or intermediate state. Of the
-many attributes that can be configured for an application window and other
-surfaces, the driving mechanism behind that atomicity is the `wl_surface`
-itself.
+앞서 Wayland는 어떤 프레임도 유효하지 않은 상태나 중간 상태로 제시되지 않도록 모든 것을 원자적으로 갱신하도록 설계되었다고 말했습니다. 애플리케이션 창과 다른 서피스에 대해 구성할 수 있는 많은 속성 가운데, 이 원자성을 이끄는 핵심 메커니즘은 `wl_surface` 그 자체입니다.
 
-Every surface has a *pending* state and an *applied* state, and no state at all
-when it's first created. The *pending* state is negotiated over the course of
-any number of requests from clients and events from the server, and when both
-sides agree that it represents a consistent surface state, the surface is
-*committed* &mdash; and the pending state is *applied* to the current state of 
-the surface. Until this time, the compositor will continue to render the last
-consistent state; once committed, will use the new state from the next frame
-forward.
+모든 서피스에는 *대기 중인* 상태와 *적용된* 상태가 있으며, 처음 만들어졌을 때는 아무 상태도 없습니다. *대기 중인* 상태는 클라이언트의 여러 요청과 서버의 이벤트를 거치며 협상됩니다. 양쪽이 그것이 일관된 서피스 상태를 나타낸다는 데 동의하면 서피스는 *커밋*되고, 대기 중인 상태가 서피스의 현재 상태에 *적용*됩니다. 이 시점까지 컴포지터는 마지막으로 일관된 상태를 계속 렌더링합니다. 커밋된 뒤에는 다음 프레임부터 새 상태를 사용합니다.
 
-Among the state which is updated atomically are:
+원자적으로 갱신되는 상태에는 다음이 포함됩니다.
 
-- The attached `wl_buffer`, or the pixels making up the content of the surface
-- The region which was "damaged" since the last frame, and needs to be redrawn
-- The region which accepts input events
-- The region considered opaque[^1]
-- Transformations on the attached `wl_buffer`, to rotate or present a subset of
-  the buffer
-- The scale factor of the buffer, used for HiDPI displays
+- 연결된 `wl_buffer`, 즉 서피스 내용을 구성하는 픽셀
+- 지난 프레임 이후 “대미지”가 생겨 다시 그려야 하는 영역
+- 입력 이벤트를 받는 영역
+- 불투명하다고 간주되는 영역[^1]
+- 붙은 `wl_buffer`에 대한 변환. 버퍼를 회전하거나 일부만 표시하는 데 사용됩니다.
+- HiDPI 디스플레이에 사용되는 버퍼의 스케일 팩터
 
-In addition to these features of the surface, the surface's *role* may have
-additional double-buffered state like this. All of this state, along with any
-state associated with the role, is applied when `wl_surface.commit` is sent. You
-can send these requests several times if you change your mind, and only the most
-recent value for any of these properties will be considered when the surface is
-eventually committed.
+서피스의 이러한 기능 외에도, 서피스의 *역할*은 이와 같은 추가 이중 버퍼링 상태를 가질 수 있습니다. 역할과 연결된 상태를 포함해 이 모든 상태는 `wl_surface.commit`이 전송될 때 적용됩니다. 마음이 바뀌면 이런 요청을 여러 번 보낼 수 있으며, 서피스가 결국 커밋될 때는 이러한 속성들에 대해 가장 최근 값만 고려됩니다.
 
-When you first create your surface, the initial state is invalid. To make it
-valid (or to *map* the surface), you need to provide the necessary information
-to build the first consistent state for that surface. This includes giving it a
-role (like `xdg_toplevel`), allocating and attaching a buffer, and configuring
-any role-specific state for that surface. When you send a `wl_surface.commit`
-with this state correctly configured, the surface becomes valid (or *mapped*)
-and will be presented by the compositor.
+처음 서피스를 만들면 초기 상태는 유효하지 않습니다. 이를 유효하게 만들려면(또는 서피스를 *매핑*하려면) 해당 서피스의 첫 번째 일관된 상태를 구축하는 데 필요한 정보를 제공해야 합니다. 여기에는 `xdg_toplevel` 같은 역할을 부여하고, 버퍼를 할당해 붙이며, 해당 서피스의 역할별 상태를 구성하는 일이 포함됩니다. 이 상태가 올바르게 구성된 상태에서 `wl_surface.commit`을 보내면 서피스는 유효해지고(또는 *매핑되고*) 컴포지터가 이를 제시합니다.
 
-The next question is: when should I prepare a new frame?
+다음 질문은 이것입니다. 새 프레임은 언제 준비해야 할까요?
 
-[^1]: This is used by the compositor for optimization purposes.
+[^1]: 이는 컴포지터가 최적화 목적으로 사용합니다.

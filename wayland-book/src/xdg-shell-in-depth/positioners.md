@@ -1,28 +1,16 @@
-# Positioners
+# 포지셔너
 
-When we introduced pop-ups a few pages ago, we noted that you had to provide a
-positioner object when creating the pop-up. We asked you not to worry about it
-and just use the defaults, because it's a complicated interface and was beside
-the point. Now, we'll explore this complex interface in depth.
+몇 페이지 전에 팝업을 소개할 때, 팝업을 만들 때 포지셔너(positioner) 객체를 제공해야 한다고 언급했습니다. 그때는 복잡한 인터페이스이고 핵심에서 벗어나 있으므로 걱정하지 말고 기본값을 사용하라고 했습니다. 이제 이 복잡한 인터페이스를 깊이 살펴보겠습니다.
 
-When you open a pop-up window, it's shown in a windowing system which has
-constraints that your client is not privy to. For example, Wayland clients are
-unaware of where their windows are being shown on-screen. Therefore, if you
-right click a window, the client does not possess the necessary information to
-determine that the resulting pop-up might end up running itself off the edge of
-the screen. The positioner is designed to address these issues, by letting the
-client specify certain constraints in how the pop-up can be moved or resized,
-and then the compositor, being in full possession of the facts, can make the
-final call on how to accommodate.
+팝업 창을 열면, 그 창은 클라이언트가 알 수 없는 제약을 가진 윈도잉 시스템 안에 표시됩니다. 예를 들어 Wayland 클라이언트는 자신의 창이 화면 어디에 표시되고 있는지 알지 못합니다. 따라서 창을 오른쪽 클릭했을 때, 클라이언트는 그 결과 팝업이 화면 가장자리 밖으로 나갈 수 있는지 판단하는 데 필요한 정보를 가지고 있지 않습니다. 포지셔너는 이러한 문제를 해결하도록 설계되었습니다. 클라이언트가 팝업이 이동하거나 크기 조절될 수 있는 방식에 대해 특정 제약을 지정할 수 있게 하고, 모든 사실을 알고 있는 컴포지터가 이를 어떻게 수용할지 최종 결정을 내리게 합니다.
 
-# The Basics
+# 기본 사항
 
 ```xml
 <request name="destroy" type="destructor"></request>
 ```
 
-This destroys the positioner when you're done with it. You can call this after
-your pop-up has been created.
+이는 포지셔너 사용을 마쳤을 때 이를 파괴합니다. 팝업이 생성된 뒤에 호출할 수 있습니다.
 
 ```xml
 <request name="set_size">
@@ -31,12 +19,11 @@ your pop-up has been created.
 </request>
 ```
 
-The set_size request is used to set the size of the pop-up window being created.
+`set_size` 요청은 생성되는 팝업 창의 크기를 설정하는 데 사용됩니다.
 
-All clients which use a positioner will use these two requests. Now, let's get
-to the interesting ones.
+포지셔너를 사용하는 모든 클라이언트는 이 두 요청을 사용합니다. 이제 더 흥미로운 요청으로 넘어가겠습니다.
 
-# Anchoring
+# 앵커링
 
 ```xml
 ```

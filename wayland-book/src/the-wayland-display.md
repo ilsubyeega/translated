@@ -1,1 +1,1 @@
-# The Wayland display
+# Wayland 디스플레이

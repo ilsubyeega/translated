@@ -1,23 +1,10 @@
-# Seats: Handling input
+# 시트: 입력 처리
 
-Displaying your application to the user is only half of the I/O equation &mdash;
-most applications also need to process input. For this purpose, the seat
-provides an abstraction over input events on Wayland. In philosophical terms, a
-Wayland seat refers to one "seat" at which a user sits and operates the
-computer, and is associated with up to one keyboard and up to one "pointer"
-device (i.e. a mouse or touchpad). A similar relationship is defined for
-touchscreens, drawing tablet devices, and so on.
+사용자에게 애플리케이션을 표시하는 것은 I/O 방정식의 절반일 뿐입니다. 대부분의 애플리케이션은 입력도 처리해야 합니다. 이를 위해 Wayland에서는 시트가 입력 이벤트에 대한 추상화를 제공합니다. 철학적으로 말하면 Wayland 시트는 사용자가 앉아 컴퓨터를 조작하는 하나의 “자리”를 가리키며, 최대 하나의 키보드와 최대 하나의 “포인터” 장치(즉 마우스나 터치패드)와 연결됩니다. 터치스크린, 드로잉 태블릿 장치 등에 대해서도 비슷한 관계가 정의됩니다.
 
-It's important to remember that this is an *abstraction*, and that the seats
-represented on a Wayland display may not correspond 1:1 with reality. In
-practice, it's rare for more than a single seat to be available on a Wayland
-session. If you plug a second keyboard into your computer, it's generally
-assigned to the same seat as the first, and the keyboard layout and so on are
-dynamically switched as you start typing on each. These implementation details
-are left to the Wayland compositor to consider.
+이것이 *추상화*라는 점을 기억하는 것이 중요합니다. Wayland 디스플레이에 표현된 시트가 물리적 현실과 1:1로 대응하지 않을 수 있습니다. 실제로 Wayland 세션에서 둘 이상의 시트를 사용할 수 있는 경우는 드뭅니다. 컴퓨터에 두 번째 키보드를 연결하면, 보통 첫 번째 키보드와 같은 시트에 할당되며, 각 키보드로 타이핑을 시작할 때 키보드 레이아웃 등이 동적으로 전환됩니다. 이러한 구현 세부 사항은 Wayland 컴포지터가 고려하도록 맡겨져 있습니다.
 
-From the client's perspective, it's reasonably straightforward. If you bind to
-the `wl_seat` global, you get access to the following interface:
+클라이언트 관점에서는 비교적 직관적입니다. `wl_seat` 글로벌에 바인딩하면 다음 인터페이스에 접근할 수 있습니다.
 
 ```xml
 <interface name="wl_seat" version="7">
@@ -51,76 +38,37 @@ the `wl_seat` global, you get access to the following interface:
 </interface>
 ```
 
-**Note**: This interface has been updated many times &mdash; take note of the 
-version when you bind to the global. This book assumes you're binding to the 
-latest version, which is version 7 at the time of writing.
+**참고**: 이 인터페이스는 여러 번 갱신되었습니다. 전역 객체에 바인딩할 때 버전에 주의하십시오. 이 책은 최신 버전에 바인딩한다고 가정합니다. 이 글을 쓰는 시점에는 버전 7입니다.
 
-This interface is relatively straightforward. The server will send the client a
-`capabilities` event to signal what kinds of input devices are supported by this
-seat &mdash; represented by a bitfield of `capability` values &mdash; and the
-client can bind to the input devices it wishes to use accordingly. For example,
-if the server sends `capabilities` where<br />
-`(caps & WL_SEAT_CAPABILITY_KEYBOARD) > 0` is true, the client may then use the
-`get_keyboard` request to obtain a `wl_keyboard` object for this seat. The
-semantics for each particular input device are covered in the remaining
-chapters.
+이 인터페이스는 비교적 간단합니다. 서버는 이 시트가 어떤 종류의 입력 장치를 지원하는지 알리기 위해 클라이언트에 `capabilities` 이벤트를 보냅니다. 이는 `capability` 값의 비트필드로 표현됩니다. 클라이언트는 이에 따라 사용하려는 입력 장치에 바인딩할 수 있습니다. 예를 들어 서버가 `capabilities`를 보냈고<br />
+`(caps & WL_SEAT_CAPABILITY_KEYBOARD) > 0`가 참이라면, 클라이언트는 `get_keyboard` 요청을 사용해 이 시트에 대한 `wl_keyboard` 객체를 얻을 수 있습니다. 각 특정 입력 장치의 의미론은 남은 장들에서 다룹니다.
 
-Before we get to those, let's cover some common semantics.
+그 전에 몇 가지 공통 의미론을 다루겠습니다.
 
-## Event serials
+## 이벤트 시리얼
 
-Some actions that a Wayland client may perform require a trivial form of
-authentication in the form of input event serials. For example, a client which
-opens a popup (a context menu summoned with a right click is one kind of popup)
-may want to "grab" all input events server-side from the affected seat until the
-popup is dismissed.  To prevent abuse of this feature, the server can assign
-serials to each input event it sends, and require the client to include one of
-these serials in the request.
+Wayland 클라이언트가 수행할 수 있는 일부 동작에는 입력 이벤트 시리얼(serial) 형태의 간단한 인증이 필요합니다. 예를 들어 팝업을 여는 클라이언트(오른쪽 클릭으로 호출되는 컨텍스트 메뉴도 팝업의 한 종류입니다)는 팝업이 사라질 때까지 영향을 받는 시트의 모든 입력 이벤트를 서버 측에서 “그랩(grab)”하고 싶을 수 있습니다. 이 기능의 남용을 막기 위해 서버는 자신이 보내는 각 입력 이벤트에 시리얼을 할당하고, 클라이언트가 요청에 이러한 시리얼 중 하나를 포함하도록 요구할 수 있습니다.
 
-When the server receives such a request, it looks up the input event associated
-with the given serial and makes a judgement call. If the event was too long ago,
-or for the wrong surface, or wasn't the right kind of event &mdash; for example,
-it could reject grabs when you wiggle the mouse, but allow them when you click
-&mdash; it can reject the request.
+서버가 그런 요청을 받으면 주어진 시리얼과 연결된 입력 이벤트를 조회하고 판단을 내립니다. 그 이벤트가 너무 오래전의 것이거나, 잘못된 서피스에 대한 것이거나, 올바른 종류의 이벤트가 아니라면—예를 들어 마우스를 흔들 때의 그랩은 거절하지만 클릭할 때의 그랩은 허용할 수 있습니다—요청을 거절할 수 있습니다.
 
-From the server's perspective, they can simply send a incrementing integer with
-each input event, and record the serials which are considered valid for a
-particular use-case for later validation. The client receives these serials from
-their input event handlers, and can simply pass them back right away to perform
-the desired action.
+서버 관점에서는 각 입력 이벤트와 함께 단순히 증가하는 정수를 보내고, 특정 사용 사례에 유효하다고 간주되는 시리얼을 나중 검증을 위해 기록하면 됩니다. 클라이언트는 입력 이벤트 핸들러에서 이 시리얼을 받고, 원하는 동작을 수행하기 위해 이를 곧바로 되돌려 전달할 수 있습니다.
 
-We'll discuss these in more detail in later chapters, when we start covering
-the specific requests which require input event serials to validate them.
+나중 장들에서 입력 이벤트 시리얼을 사용해 검증해야 하는 구체적인 요청들을 다룰 때 이를 더 자세히 논의하겠습니다.
 
-## Input frames
+## 입력 프레임
 
-A single input event from an input device may be broken up into several Wayland
-events for practical reasons. For example, a `wl_pointer` will emit an `axis`
-event as you use the scroll wheel, but it will separately emit an event telling
-you what *kind* of axis it was: scroll wheel, a finger on a touchpad, tilting
-the scroll wheel to the side, etc. The same input event from the input source
-may have also included some motion of the mouse, or the click of a button, if
-the user did all of these things quickly enough.
+입력 장치에서 오는 하나의 입력 이벤트는 실용적인 이유로 여러 Wayland 이벤트로 나뉠 수 있습니다. 예를 들어 스크롤 휠을 사용할 때 `wl_pointer`는 `axis` 이벤트를 내보내지만, 그것이 어떤 *종류*의 축이었는지—스크롤 휠인지, 터치패드 위의 손가락인지, 스크롤 휠을 옆으로 기울인 것인지 등—를 알려 주는 이벤트를 별도로 내보냅니다. 입력 소스에서 온 같은 입력 이벤트에는 사용자가 충분히 빠르게 이 모든 일을 했다면 마우스 움직임이나 버튼 클릭도 포함되었을 수 있습니다.
 
-The semantic grouping of these related events differs slightly from input type
-to input type, but the `frame` event is generally common between them. In short,
-if you buffer up all of the input events you receive from a device, then wait
-for the `frame` event to signal that you've received all events for a single
-input "frame", you can interpret the buffered up *Wayland* events as a single
-*input* event, then reset the buffer and start collecting events for the next
-frame.
+이 관련 이벤트들의 의미론적 그룹화는 입력 타입마다 조금씩 다르지만, `frame` 이벤트는 일반적으로 이들 사이에 공통입니다. 간단히 말해, 장치에서 받은 입력 이벤트를 모두 버퍼에 쌓아 두었다가 `frame` 이벤트가 단일 입력 “프레임”의 모든 이벤트를 받았음을 알릴 때까지 기다리면, 버퍼에 쌓인 *Wayland* 이벤트들을 하나의 *입력* 이벤트로 해석할 수 있습니다. 그런 다음 버퍼를 초기화하고 다음 프레임을 위한 이벤트 수집을 시작합니다.
 
-If this sounds too complicated, don't sweat it. Many applications don't have to
-worry about input frames. It's only when you start doing more complex input
-event handling that you'll want to concern yourself with this.
+이 말이 너무 복잡하게 들린다면 걱정하지 않아도 됩니다. 많은 애플리케이션은 입력 프레임에 신경 쓸 필요가 없습니다. 더 복잡한 입력 이벤트 처리를 시작할 때에만 이를 고려하고 싶어질 것입니다.
 
-## Releasing devices
+## 장치 해제하기
 
-When you're done using a device, each interface has a `release` request you can
-use to clean it up. It'll look something like this:
+장치 사용을 마쳤으면 각 인터페이스에는 정리할 수 있는 `release` 요청이 있습니다. 대략 다음과 같은 모습입니다.
 
 ```xml
 <request name="release" type="destructor" />
 ```
 
-Easy enough.
+간단합니다.

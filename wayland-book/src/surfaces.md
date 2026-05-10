@@ -1,11 +1,5 @@
-# Buffers & surfaces
+# 버퍼와 서피스
 
-Apparently, the whole point of this system is to display information to users
-and receive their feedback for additional processing. In this chapter, we'll
-explore the first of these tasks: showing pixels on the screen.
+이 시스템의 전체 목적은 명백히 사용자에게 정보를 표시하고, 추가 처리를 위해 사용자의 피드백을 받는 것입니다. 이 장에서는 이 두 작업 중 첫 번째, 즉 화면에 픽셀을 보여 주는 일을 살펴봅니다.
 
-There are two primitives which are used for this purpose: buffers and surfaces,
-governed respectively by the `wl_buffer` and `wl_surface` interfaces. Buffers
-act as an opaque container for some underlying pixel storage, and are supplied
-by clients with a number of methods &mdash; shared memory buffers and GPU 
-handles being the most common.
+이 목적을 위해 사용되는 기본 요소는 두 가지입니다. 버퍼와 서피스이며, 각각 `wl_buffer`와 `wl_surface` 인터페이스가 관장합니다. 버퍼는 어떤 하위 픽셀 저장소를 담는 불투명한 컨테이너 역할을 하며, 클라이언트가 여러 방법으로 제공합니다. 가장 흔한 방법은 공유 메모리 버퍼와 GPU 핸들입니다.

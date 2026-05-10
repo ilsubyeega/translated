@@ -1,26 +1,19 @@
-# Keyboard input
+# 키보드 입력
 
-Equipped with an understanding of how to use XKB, let's extend our Wayland code
-to provide us with key events to feed into it. Similarly to how we obtained a
-`wl_pointer` resource, we can use the `wl_seat.get_keyboard` request to create a
-`wl_keyboard` for a seat whose capabilities include
-`WL_SEAT_CAPABILITY_KEYBOARD`. When you're done with it, you should send the
-"release" request:
+XKB를 사용하는 방법을 이해했으니, 이제 Wayland 코드를 확장해 XKB에 넣을 키 이벤트를 제공해 보겠습니다. `wl_pointer` 리소스를 얻었던 방식과 비슷하게, `wl_seat.get_keyboard` 요청을 사용해 `WL_SEAT_CAPABILITY_KEYBOARD` 기능(capability)을 포함하는 시트에 대한 `wl_keyboard`를 만들 수 있습니다. 사용을 마치면 `release` 요청을 보내야 합니다.
 
 ```
 <request name="release" type="destructor" since="3">
 </request>
 ```
 
-This will allow the server to clean up the resources associated with this
-keyboard.
+그러면 서버가 이 키보드와 연결된 리소스를 정리할 수 있습니다.
 
-But how do you actually use it? Let's start with the basics.
+하지만 실제로는 어떻게 사용할까요? 기초부터 시작하겠습니다.
 
-## Key maps
+## 키맵
 
-When you bind to `wl_keyboard`, the first event that the server is likely to
-send is `keymap`.
+`wl_keyboard`에 바인딩하면, 서버가 보낼 가능성이 높은 첫 이벤트는 `keymap`입니다.
 
 ```
 <enum name="keymap_format">
@@ -35,13 +28,9 @@ send is `keymap`.
 </event>
 ```
 
-The `keymap_format` enum is provided in the event that we come
-up with a new format for keymaps, but at the time of writing, XKB keymaps are
-the only format which the server is likely to send.
+`keymap_format` enum은 우리가 키맵을 위한 새 형식을 생각해 낼 경우를 대비해 이벤트에 제공됩니다. 하지만 이 글을 쓰는 시점에는 XKB 키맵이 서버가 보낼 가능성이 있는 유일한 형식입니다.
 
-Bulk data like this is transferred over file descriptors. We could simply read
-from the file descriptor, but in general it's recommended to mmap it instead.
-In C, this could look similar to the following code:
+이와 같은 대량 데이터는 파일 디스크립터를 통해 전송됩니다. 파일 디스크립터에서 단순히 읽을 수도 있지만, 일반적으로는 대신 mmap하는 것이 권장됩니다. C에서는 다음 코드와 비슷하게 보일 수 있습니다.
 
 ```
 #include <sys/mman.h>
@@ -65,11 +54,9 @@ static void wl_keyboard_keymap(void *data, struct wl_keyboard *wl_keyboard,
 }
 ```
 
-Once we have a keymap, we can interpret future keypress events for this
-`wl_keyboard`. Note that the server can send a new keymap at any time, and all
-future key events should be interpreted in that light.
+키맵을 얻으면 이후 이 `wl_keyboard`에 대한 키 입력 이벤트를 해석할 수 있습니다. 서버는 언제든 새 키맵을 보낼 수 있으며, 이후 모든 키 이벤트는 그 관점에서 해석해야 한다는 점에 유의하세요.
 
-## Keyboard focus
+## 키보드 포커스
 
 ```
 <event name="enter">
@@ -84,20 +71,13 @@ future key events should be interpreted in that light.
 </event>
 ```
 
-Like `wl_pointer`'s "enter" and "leave" events are issued when a pointer is
-moved over your surface, the server sends `wl_keyboard.enter` when a surface
-receives keyboard focus, and `wl_keyboard.leave` when it's lost. Many
-applications will change their appearance under these conditions &mdash; for
-example, to start drawing a blinking caret.
+포인터가 여러분의 서피스 위로 이동할 때 `wl_pointer`의 “enter”와 “leave” 이벤트가 발생하듯, 서버는 서피스가 키보드 포커스를 받으면 `wl_keyboard.enter`를 보내고, 잃으면 `wl_keyboard.leave`를 보냅니다. 많은 애플리케이션은 이러한 조건에서 외형을 바꿉니다. 예를 들어 깜박이는 캐럿을 그리기 시작할 수 있습니다.
 
-The "enter" event also includes an array of currently pressed keys. This is an
-array of 32-bit unsigned integers, each representing the scancode of a pressed
-key.
+“enter” 이벤트에는 현재 눌려 있는 키 배열도 포함됩니다. 이는 32비트 부호 없는 정수 배열이며, 각 정수는 눌려 있는 키의 스캔코드를 나타냅니다.
 
-## Input events
+## 입력 이벤트
 
-Once the keyboard has entered your surface, you can expect to start receiving
-input events.
+키보드가 서피스에 진입하면 입력 이벤트를 받기 시작할 수 있습니다.
 
 ```
 <enum name="key_state">
@@ -121,26 +101,13 @@ input events.
 </event>
 ```
 
-The "key" event is sent when the user presses or releases a key. Like many input
-events, a serial is included which you can use to associate future requests with
-this input event. The "key" is the scancode of the key which was pressed or
-released, and the "state" is the pressed or released state of that key.
+`key` 이벤트는 사용자가 키를 누르거나 놓을 때 전송됩니다. 많은 입력 이벤트와 마찬가지로 시리얼이 포함되어 있으며, 이를 사용해 이후 요청을 이 입력 이벤트와 연결할 수 있습니다. `key`는 눌리거나 놓인 키의 스캔코드이고, `state`는 그 키의 눌림 또는 놓임 상태입니다.
 
-**Important**: the scancode from this event is the Linux evdev scancode. To
-translate this to an XKB scancode, you must add 8 to the evdev scancode.
+**중요**: 이 이벤트의 스캔코드는 Linux evdev 스캔코드입니다. 이를 XKB 스캔코드로 변환하려면 evdev 스캔코드에 8을 더해야 합니다.
 
-The modifiers event includes a similar serial, as well as masks of the
-depressed, latched, and locked modifiers, and the index of the input group
-currently in use. A modifier is depressed, for example, while you hold down
-Shift. A modifier can latch, such as pressing Shift with sticky keys enabled -
-it'll stop taking effect after the next non-modifier key is pressed. And a
-modifier can be locked, such as when caps lock is toggled on or off. Input
-groups are used to switch between various keyboard layouts, such as toggling
-between ISO and ANSI layouts, or for more language-specific features.
+`modifiers` 이벤트에는 비슷한 시리얼과 함께 눌린(depressed), 래치된(latched), 잠긴(locked) 수식자 마스크, 그리고 현재 사용 중인 입력 그룹의 인덱스가 포함됩니다. 예를 들어 Shift를 누르고 있는 동안 수식자는 depressed 상태입니다. 고정 키(sticky keys)가 활성화된 상태에서 Shift를 누르는 것처럼 수식자는 latched 상태가 될 수 있습니다. 다음 비수식자 키가 눌린 뒤에는 효과가 멈춥니다. Caps Lock이 켜지거나 꺼지는 것처럼 수식자는 locked 상태가 될 수도 있습니다. 입력 그룹은 ISO와 ANSI 레이아웃 사이를 전환하는 것처럼 여러 키보드 레이아웃 사이를 전환하거나, 언어별 기능을 제공하는 데 사용됩니다.
 
-The interpretation of modifiers is keymap-specific. You should forward them both
-to XKB to deal with. Most implementations of the "modifiers" event are
-straightforward:
+수식자의 해석은 키맵에 따라 다릅니다. 이들을 모두 XKB로 넘겨 처리하게 해야 합니다. 대부분의 `modifiers` 이벤트 구현은 직관적입니다.
 
 ```
 static void wl_keyboard_modifiers(void *data, struct wl_keyboard *wl_keyboard,
@@ -152,9 +119,9 @@ static void wl_keyboard_modifiers(void *data, struct wl_keyboard *wl_keyboard,
 }
 ```
 
-## Key repeat
+## 키 반복
 
-The last event to consider is the "repeat_info" event:
+마지막으로 고려할 이벤트는 `repeat_info` 이벤트입니다.
 
 ```
 <event name="repeat_info" since="4">
@@ -163,9 +130,4 @@ The last event to consider is the "repeat_info" event:
 </event>
 ```
 
-In Wayland, the client is responsible for implementing "key repeat" &mdash; the
-feature which continues to type characters as long as you've got the key held
-doooooown. This event is sent to inform the client of the user's preferences
-for key repeat settings. The "delay" is the number of milliseconds a key should
-be held down for before key repeat kicks in, and the "rate" is the number of
-characters per second to repeat until the key is released.
+Wayland에서는 “키 반복”을 구현할 책임이 클라이언트에 있습니다. 즉 키를 누르고 있는 동안 문자가 계속 입력되는 기능입니다. 이 이벤트는 키 반복 설정에 대한 사용자의 선호를 클라이언트에 알리기 위해 전송됩니다. “delay”는 키 반복이 시작되기 전까지 키를 누르고 있어야 하는 밀리초 수이고, “rate”는 키가 놓일 때까지 초당 반복할 문자 수입니다.

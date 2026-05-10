@@ -1,19 +1,8 @@
-# Configuration & lifecycle
+# 구성과 수명 주기
 
-Previously, we created a window at a fixed size of our choosing: 640x480.
-However, the compositor will often have an opinion about what size our window
-should assume, and we may want to communicate our preferences as well. Failure
-to do so will often lead to undesirable behavior, like parts of your window
-being cut off by a compositor who's trying to tell you to make your surface
-smaller.
+앞서 우리는 원하는 고정 크기인 640x480으로 창을 만들었습니다. 그러나 컴포지터는 종종 우리의 창이 어떤 크기를 가져야 하는지에 대해 의견을 가지고 있으며, 우리도 선호를 전달하고 싶을 수 있습니다. 이를 하지 않으면 바람직하지 않은 동작으로 이어지는 경우가 많습니다. 예를 들어 컴포지터가 서피스를 더 작게 만들라고 알려 주려 하는데, 창의 일부가 잘려 나갈 수 있습니다.
 
-The compositor can offer additional clues to the application about the context
-in which it's being shown. It can let you know if your application is maximized
-or fullscreen, tiled on one or more sides against other windows or the edge of
-the display, focused or idle, and so on. As `wl_surface` is used to atomically
-communicate surface changes from client to server, the `xdg_surface` interface
-provides the following two messages for the compositor to suggest changes and
-the client to acknowledge them:
+컴포지터는 애플리케이션이 어떤 맥락에서 표시되고 있는지에 대해 추가 단서를 제공할 수 있습니다. 애플리케이션이 최대화되었는지 또는 전체 화면인지, 다른 창이나 디스플레이 가장자리에 맞닿아 한쪽 이상에서 타일링되었는지, 포커스를 받았는지 또는 유휴 상태인지 등을 알려 줄 수 있습니다. `wl_surface`가 클라이언트에서 서버로 서피스 변경을 원자적으로 전달하는 데 사용되듯, `xdg_surface` 인터페이스는 컴포지터가 변경을 제안하고 클라이언트가 이를 확인하기 위한 다음 두 메시지를 제공합니다.
 
 ```xml
 <request name="ack_configure">
@@ -25,22 +14,11 @@ the client to acknowledge them:
 </event>
 ```
 
-On their own, these messages carry little meaning. However, each subclass of
-`xdg_surface` (`xdg_toplevel` and `xdg_popup`) have additional events that the
-server can send ahead of "configure", to make each of the suggestions we've
-mentioned so far. The server will send all of this state; maximized, focused,
-a suggested size; then a `configure` event with a serial. When the client has
-assumed a state consistent with these suggestions, it sends an `ack_configure`
-request with the same serial to indicate this. Upon the next commit to the
-associated `wl_surface`, the compositor will consider the state consistent.
+이 메시지들 자체만으로는 의미가 거의 없습니다. 그러나 `xdg_surface`의 각 하위 클래스(`xdg_toplevel`과 `xdg_popup`)에는 서버가 “configure”에 앞서 보낼 수 있는 추가 이벤트가 있습니다. 이를 통해 지금까지 언급한 각각의 제안이 이루어집니다. 서버는 최대화 여부, 포커스 여부, 제안 크기 같은 모든 상태를 보낸 뒤 시리얼이 포함된 `configure` 이벤트를 보냅니다. 클라이언트가 이러한 제안과 일관된 상태를 취하면, 같은 시리얼을 가진 `ack_configure` 요청을 보내 이를 나타냅니다. 연결된 `wl_surface`의 다음 커밋 시점에 컴포지터는 상태가 일관되다고 간주합니다.
 
-## XDG top-level lifecycle
+## XDG 최상위 수명 주기
 
-Our example code from chapter 7 works, but it's not the best citizen of the
-desktop right now. It does not assume the compositor's recommended size, and if
-the user tries to close the window, it won't go away. Responding to these
-compositor-supplied events implicates two Wayland events: `configure` and
-`close`.
+7장의 예제 코드는 동작하지만, 지금은 데스크톱의 훌륭한 구성원이라고 보기 어렵습니다. 컴포지터가 권장하는 크기를 따르지 않으며, 사용자가 창을 닫으려고 해도 사라지지 않습니다. 컴포지터가 제공하는 이러한 이벤트에 응답하려면 두 Wayland 이벤트, `configure`와 `close`를 다뤄야 합니다.
 
 ```xml
 <event name="configure">
@@ -52,8 +30,7 @@ compositor-supplied events implicates two Wayland events: `configure` and
 <event name="close" />
 ```
 
-The width and height are the compositor's preferred size for the window[^1], and
-states is an array of the following values:
+`width`와 `height`는 창에 대해 컴포지터가 선호하는 크기이며[^1], `states`는 다음 값들의 배열입니다.
 
 ```xml
 <enum name="state">
@@ -68,9 +45,7 @@ states is an array of the following values:
 </enum>
 ```
 
-The close event can be ignored, a typical reason being to show the user a
-confirmation to save their unsaved work. Our example code from chapter 7 can be
-updated fairly easily to support these events:
+`close` 이벤트는 무시할 수도 있습니다. 대표적인 이유는 저장하지 않은 작업을 저장할지 확인하는 대화 상자를 사용자에게 보여 주기 위해서입니다. 7장의 예제 코드는 이러한 이벤트를 지원하도록 꽤 쉽게 갱신할 수 있습니다.
 
 ```diff
 diff --git a/client.c b/client.c
@@ -159,13 +134,11 @@ diff --git a/client.c b/client.c
  
 ```
 
-If you compile and run this client again, you'll notice that it's a lot more
-well-behaved than before.
+이 클라이언트를 다시 컴파일하고 실행하면, 이전보다 훨씬 더 잘 동작한다는 것을 알 수 있을 것입니다.
 
-## Requesting state changes
+## 상태 변경 요청하기
 
-The client can also request that the compositor put the client into one of these
-states, or place constraints on the size of the window.
+클라이언트도 컴포지터에게 클라이언트를 이러한 상태 중 하나로 넣어 달라고 요청하거나, 창 크기에 제약을 둘 수 있습니다.
 
 ```xml
 <request name="set_max_size">
@@ -194,7 +167,6 @@ states, or place constraints on the size of the window.
 <request name="set_minimized" />
 ```
 
-The compositor indicates its acknowledgement of these requests by sending a
-corresponding configure event.
+컴포지터는 대응하는 `configure` 이벤트를 보내 이러한 요청에 대한 승인을 나타냅니다.
 
-[^1]: This takes into account the window geometry sent by the `set_window_geometry` request from the client. The suggested size only includes the space represented by the window geometry.
+[^1]: 이는 클라이언트가 `set_window_geometry` 요청으로 보낸 창 기하를 고려합니다. 제안 크기에는 창 기하가 나타내는 공간만 포함됩니다.

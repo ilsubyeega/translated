@@ -1,9 +1,6 @@
-# Extended example code
+# 확장 예제 코드
 
-Using the sum of what we've learned so far, we can now write a Wayland client
-which displays something on the screen. The following code is a complete Wayland
-application which opens an XDG toplevel window and shows a 640x480 grid of
-squares on it. Compile it like so:
+지금까지 배운 내용을 모두 합치면, 이제 화면에 무언가를 표시하는 Wayland 클라이언트를 작성할 수 있습니다. 다음 코드는 XDG 톱레벨 창을 열고 그 위에 640x480 사각형 격자를 보여 주는 완전한 Wayland 애플리케이션입니다. 다음과 같이 컴파일합니다.
 
 ```sh
 wayland-scanner private-code \
@@ -15,9 +12,7 @@ wayland-scanner client-header \
 cc -o client client.c xdg-shell-protocol.c -lwayland-client -lrt
 ```
 
-Then run `./client` to see it in action, or `WAYLAND_DEBUG=1 ./client` to
-include a bunch of useful debugging information. Tada! In future chapters we
-will be building upon this client, so stow this code away somewhere safe.
+그런 다음 `./client`를 실행해 동작을 확인하거나, `WAYLAND_DEBUG=1 ./client`를 실행해 유용한 디버깅 정보를 많이 볼 수 있습니다. 앞으로의 장에서는 이 클라이언트 위에 계속 쌓아 갈 것이므로, 이 코드를 안전한 곳에 보관해 두십시오.
 
 ```c
 #define _POSIX_C_SOURCE 200112L

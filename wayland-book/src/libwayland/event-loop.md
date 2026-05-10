@@ -1,1 +1,1 @@
-# The event loop
+# 이벤트 루프

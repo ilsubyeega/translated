@@ -1,1 +1,1 @@
-# Popular protocol extensions
+# 널리 쓰이는 프로토콜 확장

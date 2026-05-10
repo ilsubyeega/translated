@@ -1,63 +1,35 @@
-# XKB, briefly
+# XKB 간단히 보기
 
-The next input device on our list is keyboards, but we need to stop and give you
-some additional context before we discuss them. Keymaps are an essential detail
-involved in keyboard input, and XKB is the recommended way of handling them on
-Wayland.
+다음 입력 장치는 키보드이지만, 이를 논의하기 전에 멈춰서 추가 맥락을 제공해야 합니다. 키맵은 키보드 입력에 관련된 필수 세부 사항이며, Wayland에서는 XKB가 이를 처리하는 권장 방식입니다.
 
-When you press a key on your keyboard, it sends a *scancode* to the computer,
-which is simply a number assigned to that physical key. On my keyboard, scancode
-1 is the Escape key, the '1' key is scancode 2, 'a' is 30, Shift is 42, and so
-on.  I use a US ANSI keyboard layout, but there are many other layouts, and
-their scancodes differ. On my friend's German keyboard, scancode 12 produces
-'ß', while mine produces '-'.
+키보드의 키를 누르면 키보드는 컴퓨터에 *스캔코드*를 보냅니다. 이는 단순히 그 물리 키에 할당된 숫자입니다. 제 키보드에서는 스캔코드 1이 Escape 키이고, '1' 키는 스캔코드 2, 'a'는 30, Shift는 42입니다. 저는 US ANSI 키보드 레이아웃을 사용하지만, 다른 레이아웃도 많고 그 스캔코드는 다릅니다. 제 친구의 독일어 키보드에서 스캔코드 12는 'ß'를 생성하지만, 제 키보드에서는 '-'를 생성합니다.
 
-To solve this problem, we use a library called "xkbcommon", which is named for
-its role as the common code from XKB (X KeyBoard) extracted into a standalone
-library. XKB defines a huge number of key *symbols*, such as XKB_KEY_A, and
-XKB_KEY_ssharp (ß, from German), and XKB_KEY_kana_WO (を, from Japanese).
+이 문제를 해결하기 위해 “xkbcommon”이라는 라이브러리를 사용합니다. 이 이름은 XKB(X KeyBoard)에서 공통 코드를 추출해 독립 라이브러리로 만든 역할에서 온 것입니다. XKB는 XKB_KEY_A, XKB_KEY_ssharp(독일어의 ß), XKB_KEY_kana_WO(일본어의 を) 같은 매우 많은 키 *심벌*을 정의합니다.
 
-Identifying these keys and correlating them with key symbols like this is only
-part of the problem, however. 'a' can produce 'A' if the shift key is held down,
-'を' is written as 'ヲ' in Katakana mode, and while there is strictly speaking
-an uppercase version of 'ß', it's hardly ever used and certainly never typed.
-Keys like Shift are called *modifiers*, and groups like Hiragana and Katakana
-are called *groups*. Some modifiers can *latch*, like Caps Lock. XKB has
-primitives for dealing with all of these cases, and maintains a state machine
-which tracks what your keyboard is doing and figures out exactly which *Unicode
-codepoints* the user is trying to type.
+하지만 이런 키를 식별하고 이런 식으로 키 심벌과 연결하는 것은 문제의 일부일 뿐입니다. Shift 키를 누르고 있으면 'a'는 'A'를 만들 수 있고, 'を'는 가타카나 모드에서는 'ヲ'로 쓰이며, 'ß'에도 엄밀히 말하면 대문자 버전이 있지만 거의 사용되지 않고 확실히 타이핑되는 일도 없습니다. Shift 같은 키는 *수식자(modifier)*라고 부르고, 히라가나와 가타카나 같은 묶음은 *그룹*이라고 부릅니다. 일부 수식자는 Caps Lock처럼 *래치*될 수 있습니다. XKB는 이 모든 경우를 다루는 기본 요소를 가지고 있으며, 키보드가 무엇을 하고 있는지 추적하고 사용자가 정확히 어떤 *Unicode 코드포인트*를 입력하려고 하는지 알아내는 상태 머신를 유지합니다.
 
-## Using XKB
+## XKB 사용하기
 
-So how is xkbcommon actually used? Well, the first step is to link to it and
-grab the header, `xkbcommon/xkbcommon.h`.[^1] Most programs which utilize
-xkbcommon will have to manage three objects:
+그렇다면 xkbcommon은 실제로 어떻게 사용될까요? 첫 번째 단계는 이에 링크하고 헤더 `xkbcommon/xkbcommon.h`를 가져오는 것입니다.[^1] xkbcommon을 사용하는 대부분의 프로그램은 세 객체를 관리해야 합니다.
 
-- xkb_context: a handle used for configuring other XKB resources
-- xkb_keymap: a mapping from scancodes to key symbols
-- xkb_state: a state machine that turns key symbols into UTF-8 strings
+- xkb_context: 다른 XKB 리소스를 구성하는 데 사용되는 핸들
+- xkb_keymap: 스캔코드에서 키 심벌로 가는 매핑
+- xkb_state: 키 심벌을 UTF-8 문자열로 바꾸는 상태 머신
 
-The process for setting this up usually goes as follows:
+이를 설정하는 과정은 보통 다음과 같습니다.
 
-1. Use `xkb_context_new` to create a new xkb_context, passing it
-   `XKB_CONTEXT_NO_FLAGS` unless you're doing something weird.
-2. Obtain a key map as a string.*
-3. Use `xkb_keymap_new_from_string` to create an `xkb_keymap` for this key map.
-   There's only one key map format, `XKB_KEYMAP_FORMAT_TEXT_V1`, which you'll
-   pass for the format parameter. Again, unless you're doing something weird,
-   you'll use `XKB_KEYMAP_COMPILE_NO_FLAGS` for the flags.
-4. Use `xkb_state_new` to create an xkb_state with your keymap. The state will
-   increment the refcount for the keymap, so use `xkb_keymap_unref` if you're
-   done with it yourself.
-5. Obtain scancodes from a keyboard.*
-5. Feed the scancodes into `xkb_state_key_get_one_sym` to get keysyms, and into
-   `xkb_state_key_get_utf8` to get UTF-8 strings. Tada!
+1. `xkb_context_new`를 사용해 새 xkb_context를 만듭니다. 이상한 일을 하는 것이 아니라면 `XKB_CONTEXT_NO_FLAGS`를 전달합니다.
+2. 키맵을 문자열로 얻습니다.*
+3. `xkb_keymap_new_from_string`을 사용해 이 키맵에 대한 `xkb_keymap`을 만듭니다. 키맵 형식은 `XKB_KEYMAP_FORMAT_TEXT_V1` 하나뿐이며, 이를 format 매개변수로 전달합니다. 다시 말해 이상한 일을 하는 것이 아니라면 flags에는 `XKB_KEYMAP_COMPILE_NO_FLAGS`를 사용합니다.
+4. `xkb_state_new`를 사용해 키맵과 함께 xkb_state를 만듭니다. 상태는 키맵의 참조 횟수를 증가시키므로, 직접 키맵 사용을 마쳤다면 `xkb_keymap_unref`를 사용하세요.
+5. 키보드에서 스캔코드를 얻습니다.*
+5. 스캔코드를 `xkb_state_key_get_one_sym`에 넣어 keysym을 얻고, `xkb_state_key_get_utf8`에 넣어 UTF-8 문자열을 얻습니다. 짜잔!
 
 <div style="text-align: right">
-  <em>* These steps are discussed in the next section.</em>
+  <em>* 이 단계들은 다음 절에서 논의합니다.</em>
 </div>
 
-In terms of code, the process looks like the following:
+코드로 표현하면 과정은 다음과 같습니다.
 
 ```c
 #include <xkbcommon/xkbcommon.h> // -lxkbcommon
@@ -77,7 +49,7 @@ struct xkb_keymap *keymap = xkb_keymap_new_from_string(
 struct xkb_state *state = xkb_state_new(keymap);
 ```
 
-Then, to process scancodes:
+그런 다음 스캔코드를 처리하려면 다음과 같습니다.
 
 ```c
 int scancode = /* ... */;
@@ -92,6 +64,6 @@ xkb_state_key_get_utf8(xkb_state, scancode, buf, sizeof(buf));
 printf("UTF-8 input: %s\n", buf);
 ```
 
-Equipped with these details, we're ready to tackle processing keyboard input.
+이 세부 사항을 갖추었으니, 키보드 입력 처리를 다룰 준비가 되었습니다.
 
-[^1]: xkbcommon ships with a pc file: use `pkgconf --cflags xkbcommon` and `pkgconf --libs xkbcommon`, or your build system's preferred way of consuming pc files.
+[^1]: xkbcommon은 pkg-config용 `.pc` 파일과 함께 제공됩니다. `pkgconf --cflags xkbcommon`과 `pkgconf --libs xkbcommon`을 사용하거나, 사용 중인 빌드 시스템에서 선호하는 `.pc` 파일 사용 방식을 따르세요.

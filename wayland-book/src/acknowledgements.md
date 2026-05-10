@@ -1,3 +1,3 @@
-# Acknowledgements
+# 감사의 말
 
-TODO (there's a lot)
+TODO (쓸 내용이 많음)

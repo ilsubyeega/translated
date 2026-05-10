@@ -1,22 +1,8 @@
-# High density surfaces (HiDPI)
+# 고밀도 서피스(HiDPI)
 
-In the past several years, a huge leap in pixel density in high-end displays has
-been seen, new displays packing twice as many pixels into the same physical area
-as we've seen in years past. We call these displays "HiDPI", short for "high
-dots per inch". However, these displays are so far ahead of their "LoDPI" peers
-that application-level changes are necessary to utilize them properly. By
-doubling the screen resolution in the same space, we would halve the size of all
-of our user interfaces if we lent them no special consideration. For most
-displays, this would make the text unreadable and the interactive elements
-uncomfortably small.
+지난 몇 년 동안 고급 디스플레이의 픽셀 밀도는 크게 뛰어올랐습니다. 새 디스플레이들은 과거 같은 물리적 면적에서 보던 것보다 두 배나 많은 픽셀을 담습니다. 우리는 이런 디스플레이를 “HiDPI”라고 부릅니다. “high dots per inch”의 줄임말입니다. 그러나 이런 디스플레이는 “LoDPI” 대응 디스플레이보다 너무 앞서 있기 때문에, 이를 제대로 활용하려면 애플리케이션 수준의 변경이 필요합니다. 같은 공간에서 화면 해상도를 두 배로 늘리면서 아무런 특별한 고려를 하지 않으면 모든 사용자 인터페이스의 크기가 절반이 됩니다. 대부분의 디스플레이에서는 텍스트를 읽을 수 없게 되고, 상호작용 요소가 불편할 정도로 작아질 것입니다.
 
-In exchange, however, we're offered a much greater amount of graphical fidelity
-with our vector graphics, most notably with respect to text rendering. Wayland
-addresses this by adding a "scale factor" to each output, and clients are
-expected to apply this scale factor to their interfaces. Additionally, clients
-which are unaware of HiDPI signal this limitation through inaction, allowing the
-compositor to make up for it by scaling up their buffers. The compositor signals
-the scale factor for each output via the appropriate event:
+그 대신 우리는 벡터 그래픽에서 훨씬 더 높은 그래픽 충실도를 얻습니다. 특히 텍스트 렌더링에서 그렇습니다. Wayland는 각 출력 장치에 “스케일 팩터”를 추가하여 이를 처리하며, 클라이언트는 이 스케일 팩터를 자신의 인터페이스에 적용해야 합니다. 또한 HiDPI를 알지 못하는 클라이언트는 아무 행동도 하지 않음으로써 그 한계를 신호하고, 컴포지터는 그 버퍼를 확대해 이를 보완할 수 있습니다. 컴포지터는 적절한 이벤트를 통해 각 출력 장치의 스케일 팩터를 알립니다.
 
 ```
 <interface name="wl_output" version="3">
@@ -27,12 +13,7 @@ the scale factor for each output via the appropriate event:
 </interface>
 ```
 
-Note that this was added in version 2, so when binding to the `wl_output` global
-you must set the version to at least 2 to receive these events. This is *not*
-enough to decide to use HiDPI in your clients, however. In order to make that
-call, the compositor must also send `enter` events for your `wl_surface` to
-indicate that it has "entered" (is being shown on) a particular output or
-outputs:
+이는 버전 2에서 추가되었으므로, 이러한 이벤트를 받으려면 `wl_output` 글로벌에 바인딩할 때 버전을 적어도 2로 설정해야 합니다. 하지만 클라이언트에서 HiDPI를 사용하기로 결정하기에는 이것만으로는 *충분하지 않습니다*. 그 결정을 내리려면 컴포지터가 `wl_surface`에 대한 `enter` 이벤트도 보내 특정 출력 장치 또는 출력 장치들에 “진입했다”(표시되고 있다)는 사실을 알려야 합니다.
 
 ```
 <interface name="wl_surface" version="4">
@@ -43,10 +24,7 @@ outputs:
 </interface>
 ```
 
-Once you know the collection of outputs a client is shown on, it should take the
-maximum value of the scale factors, multiply the size (in pixels) of its buffers
-by this value, then render the UI at 2x or 3x (or Nx) scale. Then, indicate the
-scale the buffer was prepared at like so:
+클라이언트가 어떤 출력 장치 모음에 표시되는지 알게 되면, 스케일 팩터들의 최대값을 취하고, 버퍼의 크기(픽셀 단위)에 이 값을 곱한 뒤, UI를 2배 또는 3배(또는 N배) 스케일로 렌더링해야 합니다. 그런 다음 버퍼가 준비된 스케일을 다음과 같이 나타냅니다.
 
 ```
 <interface name="wl_surface" version="4">
@@ -57,10 +35,6 @@ scale the buffer was prepared at like so:
 </interface>
 ```
 
-**Note**: this requires version 3 or newer of `wl_surface`. This is the version
-number you should pass to the `wl_registry` when you bind to `wl_compositor`.
+**참고**: 이를 위해서는 `wl_surface` 버전 3 이상이 필요합니다. 이는 `wl_compositor`에 바인딩할 때 `wl_registry`에 전달해야 하는 버전 번호입니다.
 
-Upon the next `wl_surface.commit`, your surface will assume this scale factor.
-If it's greater than the scale factor of an output the surface is shown on, the
-compositor will scale it down. If it's less than the scale factor of an output,
-the compositor will scale it up.
+다음 `wl_surface.commit` 시점에 서피스는 이 스케일 팩터를 취하게 됩니다. 이 값이 서피스가 표시되는 출력 장치의 스케일 팩터보다 크면 컴포지터는 이를 축소합니다. 출력 장치의 스케일 팩터보다 작으면 컴포지터는 이를 확대합니다.

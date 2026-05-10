@@ -1,14 +1,8 @@
-# The high-level protocol
+# 고수준 프로토콜
 
-In chapter 1.3, I mentioned that `wayland.xml` is probably installed with the
-Wayland package on your system. Find and pull up that file now in your favorite
-text editor. It's through this file, and others like it, that we define the
-interfaces supported by a Wayland client or server.
+1.3장에서 `wayland.xml`이 아마 시스템의 Wayland 패키지와 함께 설치되어 있을 것이라고 언급했습니다. 지금 선호하는 텍스트 편집기로 그 파일을 찾아 열어 확인하십시오. Wayland 클라이언트나 서버가 지원하는 인터페이스는 바로 이 파일과 그와 비슷한 파일들을 통해 정의됩니다.
 
-Each interface is defined in this file, along with its requests and events, and
-their respective signatures. We use XML, everyone's favorite file format, for
-this purpose. Let's look at the examples we discussed in the previous chapter
-for `wl_surface`. Here's a sample:
+이 파일에는 각 인터페이스가 그 요청과 이벤트, 그리고 각각의 시그니처와 함께 정의되어 있습니다. 이 목적으로 모두가 좋아하는 파일 형식인 XML을 사용합니다. 이전 장에서 논의한 `wl_surface`의 예를 살펴봅시다. 다음은 샘플입니다.
 
 ```xml
 <interface name="wl_surface" version="4">
@@ -25,18 +19,8 @@ for `wl_surface`. Here's a sample:
 </interface>
 ```
 
-**Note**: I've trimmed this snippet for brevity, but if you have the
-`wayland.xml` file in front of you, seek out this interface and examine it
-yourself &mdash; included is additional documentation explaining the purpose and
-precise semantics of each request and event.
+**참고**: 간결함을 위해 이 조각을 줄였습니다. 하지만 앞에 `wayland.xml` 파일을 열어 두었다면, 직접 이 인터페이스를 찾아 살펴보십시오. 각 요청과 이벤트의 목적과 정확한 의미를 설명하는 추가 문서가 포함되어 있습니다.
 
-When processing this XML file, we assign each request and event an opcode in the
-order that they appear, numbered from zero and incrementing independently.
-Combined with the list of arguments, you can decode the request or event when it
-comes in over the wire, and based on the documentation shipped in the XML file
-you can decide how to program your software to behave accordingly.  This usually
-comes in the form of code generation &mdash; we'll talk about how libwayland
-does this in chapter 3.
+이 XML 파일을 처리할 때 각 요청과 이벤트에는 등장 순서대로 opcode가 할당됩니다. 번호는 0에서 시작해 요청과 이벤트 각각 독립적으로 증가합니다. 인자 목록과 결합하면, 와이어를 통해 요청이나 이벤트가 들어올 때 이를 디코딩할 수 있고, XML 파일에 함께 제공되는 문서를 바탕으로 소프트웨어가 그에 맞게 어떻게 동작해야 할지 결정할 수 있습니다. 이는 보통 코드 생성 형태로 이루어집니다. libwayland가 이를 어떻게 수행하는지는 3장에서 이야기하겠습니다.
 
-Starting from chapter 4, most of the remainder of this book is devoted to
-explaining this file, as well as some supplementary protocol extensions.
+4장부터는 이 책의 대부분이 이 파일과 몇 가지 보조 프로토콜 확장을 설명하는 데 쓰입니다.

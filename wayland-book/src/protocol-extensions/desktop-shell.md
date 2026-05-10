@@ -1,1 +1,1 @@
-# Desktop shell components
+# 데스크톱 셸 구성 요소

@@ -2,4 +2,4 @@
 authors = ["Drew DeVault"]
 multilingual = false
 src = "src"
-title = "The Wayland Protocol"
+title = "Wayland 프로토콜"

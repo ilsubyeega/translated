@@ -1,92 +1,50 @@
-# Wire protocol basics
+# 와이어 프로토콜 기초
 
-**Note**: If you're just going to use libwayland, this chapter is optional -
-feel free to skip to chapter 2.2.
+**참고**: libwayland만 사용할 예정이라면 이 장은 선택 사항입니다. 2.2장으로 넘어가도 됩니다.
 
 ---
 
-The wire protocol is a stream of 32-bit values, encoded with the host's byte
-order (e.g. little-endian on x86 family CPUs). These values represent the
-following primitive types:
+와이어 프로토콜은 호스트의 바이트 순서로 인코딩된 32비트 값의 스트림입니다. 예를 들어 x86 계열 CPU에서는 리틀 엔디언입니다. 이 값들은 다음 기본 타입을 나타냅니다.
 
-**int, uint**: 32-bit signed or unsigned integer.
+**int, uint**: 32비트 부호 있는 정수 또는 부호 없는 정수.
 
-**fixed**: 24.8 bit signed fixed-point numbers.
+**fixed**: 24.8비트 부호 있는 고정소수점 수.
 
-**object**: 32-bit object ID.
+**object**: 32비트 객체 ID.
 
-**new_id**: 32-bit object ID which allocates that object when received.
+**new_id**: 수신되었을 때 해당 객체를 할당하는 32비트 객체 ID.
 
-In addition to these primitives, the following other types are used:
+이 기본 타입 외에도 다음 타입들이 사용됩니다.
 
-**string**: A string, prefixed with a 32-bit integer specifying its length (in
-bytes), followed by the string contents and a NUL terminator, padded to 32
-bits with undefined data. The encoding is not specified, but in practice UTF-8
-is used.
+**string**: 문자열입니다. 바이트 단위 길이를 지정하는 32비트 정수가 앞에 오고, 그 뒤에 문자열 내용과 NUL 종료자가 따르며, 정의되지 않은 데이터로 32비트 경계까지 패딩됩니다. 인코딩은 지정되어 있지 않지만 실제로는 UTF-8이 사용됩니다.
 
-**array**: A blob of arbitrary data, prefixed with a 32-bit integer specifying
-its length (in bytes), then the verbatim contents of the array, padded to 32
-bits with undefined data.
+**array**: 임의 데이터 블롭입니다. 바이트 단위 길이를 지정하는 32비트 정수가 앞에 오고, 그 뒤에 배열 내용이 그대로 따르며, 정의되지 않은 데이터로 32비트 경계까지 패딩됩니다.
 
-**fd**: 0-bit value on the primary transport, but transfers a file descriptor to
-the other end using the ancillary data in the Unix domain socket message
-(msg_control).
+**fd**: 주 전송 경로에서는 0비트 값이지만, Unix 도메인 소켓 메시지의 부가 데이터(msg_control)를 사용해 파일 디스크립터를 반대편 끝으로 전달합니다.
 
-**enum**: A single value (or bitmap) from an enumeration of known constants,
-encoded into a 32-bit integer.
+**enum**: 알려진 상수 열거에서 나온 단일 값 또는 비트맵이며, 32비트 정수로 인코딩됩니다.
 
-## Messages
+## 메시지
 
-The wire protocol is a stream of messages built with these primitives. Every
-message is an event (in the case of server to client messages) or request
-(client to server) which acts upon an *object*.
+와이어 프로토콜은 이러한 기본 요소로 구성된 메시지 스트림입니다. 모든 메시지는 *객체*에 작용하는 이벤트(서버에서 클라이언트로 보내는 메시지의 경우) 또는 요청(클라이언트에서 서버로 보내는 메시지)입니다.
 
-The message header is two words. The first word is the affected object ID. The
-second is two 16-bit values; the upper 16 bits are the size of the message
-(including the header itself) and the lower 16 bits are the event or request
-opcode. The message arguments follow, based on a message signature agreed upon
-in advance by both parties. The recipient looks up the object ID's interface and
-the event or request defined by its opcode to determine the signature and nature
-of the message.
+메시지 헤더는 두 워드입니다. 첫 번째 워드는 영향을 받는 객체 ID입니다. 두 번째 워드는 두 개의 16비트 값입니다. 상위 16비트는 헤더 자체를 포함한 메시지 크기이고, 하위 16비트는 이벤트 또는 요청 opcode입니다. 메시지 인자는 양쪽이 미리 합의한 메시지 시그니처에 따라 이어집니다. 수신자는 객체 ID의 인터페이스와 그 opcode로 정의된 이벤트 또는 요청을 찾아 메시지의 시그니처와 성격을 결정합니다.
 
-To understand a message, the client and server have to establish the objects in
-the first place. Object ID 1 is pre-allocated as the Wayland display singleton,
-and can be used to bootstrap other objects. We'll discuss this in chapter 4. The
-next chapter goes over what an interface is, and how requests and events work,
-assuming you've already negotiated an object ID. Speaking of which...
+메시지를 이해하려면 클라이언트와 서버가 먼저 객체를 성립시켜야 합니다. 객체 ID 1은 Wayland 디스플레이 싱글턴으로 미리 할당되어 있으며, 다른 객체를 부트스트랩하는 데 사용할 수 있습니다. 이는 4장에서 다룹니다. 다음 장에서는 이미 객체 ID를 협상했다고 가정하고, 인터페이스가 무엇인지와 요청 및 이벤트가 어떻게 작동하는지 설명합니다. 말이 나온 김에...
 
-## Object IDs
+## 객체 ID
 
-When a message comes in with a `new_id` argument, the sender allocates an object
-ID for it &mdash; the interface used for this object is established through
-additional arguments, or agreed upon in advance for that request/event. This
-object ID can be used in future messages, either as the first word of the
-header, or as an `object_id` argument. The client allocates IDs in the range of
-`[1, 0xFEFFFFFF]`, and the server allocates IDs in the range of `[0xFF000000,
-0xFFFFFFFF]`. IDs begin at the lower end of this bound and increment with each
-new object allocation.
+`new_id` 인자를 가진 메시지가 들어오면, 송신자는 그 객체에 대한 객체 ID를 할당합니다. 이 객체에 사용되는 인터페이스는 추가 인자를 통해 성립되거나, 해당 요청/이벤트에 대해 사전에 합의되어 있습니다. 이 객체 ID는 이후 메시지에서 헤더의 첫 번째 워드로 사용되거나 `object_id` 인자로 사용될 수 있습니다. 클라이언트는 `[1, 0xFEFFFFFF]` 범위에서 ID를 할당하고, 서버는 `[0xFF000000, 0xFFFFFFFF]` 범위에서 ID를 할당합니다. ID는 이 경계의 낮은 쪽 끝에서 시작해 새 객체가 할당될 때마다 증가합니다.
 
-An object ID of 0 represents a null object; that is, a non-existent object or
-the explicit lack of an object.
+객체 ID 0은 null 객체를 나타냅니다. 즉 존재하지 않는 객체 또는 명시적인 객체 부재를 뜻합니다.
 
-## Transports
+## 전송 방식
 
-To date all known Wayland implementations work over a Unix domain socket. This
-is used for one reason in particular: file descriptor messages. Unix sockets are
-the most practical transport capable of transferring file descriptors between
-processes, and this is necessary for large data transfers (keymaps, pixel
-buffers, and clipboard contents being the main use-cases). In theory, a
-different transport (e.g. TCP) is possible, but someone would have to figure out
-an alternative way of transferring bulk data.
+현재까지 알려진 모든 Wayland 구현은 Unix 도메인 소켓 위에서 동작합니다. 이는 특히 한 가지 이유, 즉 파일 디스크립터 메시지 때문입니다. Unix 소켓은 프로세스 사이에서 파일 디스크립터를 전달할 수 있는 가장 실용적인 전송 방식이며, 이는 큰 데이터 전송에 필요합니다. 주요 사용 사례는 키맵, 픽셀 버퍼, 클립보드 내용입니다. 이론적으로는 TCP 같은 다른 전송 방식도 가능하지만, 누군가는 대량 데이터를 전달할 대체 방법을 찾아내야 합니다.
 
-To find the Unix socket to connect to, most implementations just do what
-libwayland does:
+연결할 Unix 소켓을 찾기 위해 대부분의 구현은 libwayland가 하는 일을 그대로 따릅니다.
 
-1. If `WAYLAND_SOCKET` is set, interpret it as a file descriptor number on which
-   the connection is already established, assuming that the parent process
-   configured the connection for us.
-2. If `WAYLAND_DISPLAY` is set, concat with `XDG_RUNTIME_DIR` to form the path
-   to the Unix socket.
-3. Assume the socket name is `wayland-0` and concat with `XDG_RUNTIME_DIR` to
-   form the path to the Unix socket.
-4. Give up.
+1. `WAYLAND_SOCKET`이 설정되어 있으면, 부모 프로세스가 우리를 위해 연결을 구성했다고 가정하고 이를 이미 성립된 연결의 파일 디스크립터 번호로 해석합니다.
+2. `WAYLAND_DISPLAY`가 설정되어 있으면, 이를 `XDG_RUNTIME_DIR`와 이어 붙여 Unix 소켓 경로를 만듭니다.
+3. 소켓 이름이 `wayland-0`이라고 가정하고, 이를 `XDG_RUNTIME_DIR`와 이어 붙여 Unix 소켓 경로를 만듭니다.
+4. 포기합니다.

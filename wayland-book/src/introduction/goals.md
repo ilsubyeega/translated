@@ -1,25 +1,7 @@
-# Goals & target audience
+# 목표와 대상 독자
 
-Our goal is for you to come away from this book with an understanding of the
-Wayland protocol and its high-level usage. You should have a solid understanding
-of everything in the core Wayland protocol, as well as the knowledge necessary
-to evaluate and implement the various protocol extensions necessary for its
-productive use. Primarily, this book uses the concerns of a Wayland client to
-frame its presentation of Wayland. However, it should provide some utility for
-those working on Wayland compositors as well.
+이 책의 목표는 독자가 Wayland 프로토콜과 그 고수준 사용법을 이해한 상태로 책을 덮도록 하는 것입니다. 핵심 Wayland 프로토콜의 모든 부분에 대해 탄탄한 이해를 갖추고, 실질적으로 사용하기 위해 필요한 여러 프로토콜 확장을 평가하고 구현하는 데 필요한 지식도 얻어야 합니다. 이 책은 주로 Wayland 클라이언트의 관심사를 기준으로 Wayland를 설명합니다. 다만 Wayland 컴포지터를 작업하는 사람들에게도 어느 정도 도움이 될 것입니다.
 
-The free desktop ecosystem is complex and built from many discrete parts. We are
-going to discuss these pieces very little &mdash; you won't find information 
-here about leveraging libdrm in your Wayland compositor, or using libinput to 
-process evdev events. Thus, this book is not a comprehensive guide for building 
-Wayland compositors. We're also not going to talk about drawing technologies 
-which are useful for Wayland clients, such as Cairo, Pango, GTK+, and so on, and 
-thus nor is this a robust guide for the practical Wayland client 
-implementation. Instead, we focus only on the particulars of Wayland.
+자유 데스크톱 생태계는 복잡하며 수많은 독립적인 부분으로 구성되어 있습니다. 여기서는 이런 구성 요소들을 아주 조금만 다룹니다. 예를 들어 Wayland 컴포지터에서 libdrm을 활용하는 방법이나, evdev 이벤트를 처리하기 위해 libinput을 사용하는 방법은 이 책에서 찾을 수 없습니다. 따라서 이 책은 Wayland 컴포지터를 만드는 포괄적인 안내서가 아닙니다. 또한 Wayland 클라이언트에 유용한 Cairo, Pango, GTK+ 같은 그리기 기술도 다루지 않습니다. 따라서 실전 Wayland 클라이언트 구현을 위한 충분한 안내서도 아닙니다. 대신 Wayland의 세부 사항에만 집중합니다.
 
-This book only covers the protocol and libwayland. If you are writing a client
-and are already familiar with your favorite user interface rendering library,
-bring your own pixels and we'll help you display them on Wayland. If you already
-have an understanding of the technologies required to operate displays and input
-devices for your compositor, this book will help you learn how to talk to
-clients.
+이 책은 프로토콜과 libwayland만 다룹니다. 클라이언트를 작성하고 있고 이미 선호하는 사용자 인터페이스 렌더링 라이브러리에 익숙하다면, 픽셀은 직접 준비해야 합니다. 이 책은 그것을 Wayland에 표시하는 방법을 설명합니다. 컴포지터에서 디스플레이와 입력 장치를 구동하는 데 필요한 기술을 이미 이해하고 있다면, 이 책은 클라이언트와 대화하는 방법을 배우는 데 도움이 될 것입니다.

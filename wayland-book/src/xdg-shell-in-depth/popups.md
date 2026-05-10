@@ -1,17 +1,8 @@
-# Popups
+# 팝업
 
-When designing software which utilizes application windows, there are many cases
-where smaller secondary surfaces are used for various purposes. Some examples
-include context menus which appear on right click, dropdown boxes to select a
-value from several options, contextual hints which are shown when you hover the
-mouse over a UI element, or menus and toolbars along the top and bottom of a
-window. Often these will be nested, for example, by following a path like "File
-→ Recent Documents → Example.odt".
+애플리케이션 창을 사용하는 소프트웨어를 설계할 때는 더 작은 보조 서피스가 여러 목적에 사용되는 경우가 많습니다. 예를 들어 오른쪽 클릭 시 나타나는 컨텍스트 메뉴, 여러 옵션 중 값을 선택하는 드롭다운 상자, UI 요소 위에 마우스를 올렸을 때 표시되는 문맥 힌트, 창의 위쪽과 아래쪽에 있는 메뉴와 툴바 등이 있습니다. 종종 이들은 중첩됩니다. 예를 들어 “File → Recent Documents → Example.odt” 같은 경로를 따라가는 방식입니다.
 
-For Wayland, the XDG shell provides facilities for managing these windows:
-popups. We looked at `xdg_surface`'s "`get_toplevel`" request for creating
-top-level application windows earlier. In the case of popups, the "`get_popup`"
-request is used instead.
+Wayland에서 XDG 셸은 이러한 창을 관리하기 위한 기능을 제공합니다. 바로 팝업입니다. 앞서 최상위 애플리케이션 창을 만들기 위해 `xdg_surface`의 “`get_toplevel`” 요청을 살펴보았습니다. 팝업의 경우에는 대신 “`get_popup`” 요청을 사용합니다.
 
 ```xml
 <request name="get_popup">
@@ -21,14 +12,7 @@ request is used instead.
 </request>
 ```
 
-The first and second arguments are reasonably self-explanatory, but the third
-one introduces a new concept: positioners. The purpose of the positioner is, as
-the name might suggest, to *position* the new popup. This is used to allow the
-compositor to participate in the positioning of popups using its privileged
-information, for example to avoid having the popup extend past the edge of the
-display. We'll discuss positioners in chapter 10.4, for now you can simply create
-one and pass it in without further configuration to achieve reasonably sane
-default behavior, utilizing the appropriate `xdg_wm_base` request:
+첫 번째와 두 번째 인자는 충분히 자명하지만, 세 번째 인자는 새 개념인 포지셔너(positioner)를 도입합니다. 이름에서 짐작할 수 있듯 포지셔너의 목적은 새 팝업의 *위치를 정하는* 것입니다. 이는 예를 들어 팝업이 디스플레이 가장자리 밖으로 나가지 않도록 하기 위해, 컴포지터가 자신의 특권적인 정보를 사용해 팝업 위치 지정에 참여할 수 있게 하는 데 사용됩니다. 포지셔너는 10.4장에서 논의하겠습니다. 지금은 적절한 `xdg_wm_base` 요청을 사용해 하나를 만들고 추가 구성 없이 전달하기만 해도 꽤 괜찮은 기본 동작을 얻을 수 있다고 생각하면 됩니다.
 
 ```xml
 <request name="create_positioner">
@@ -36,24 +20,18 @@ default behavior, utilizing the appropriate `xdg_wm_base` request:
 </request>
 ```
 
-So, in short, we can:
+요약하면 다음을 할 수 있습니다.
 
-1. Create a new `wl_surface`
-2. Obtain an `xdg_surface` for it
-3. Create a new `xdg_positioner`, saving its configuration for chapter 10.4
-4. Create an `xdg_popup` from our XDG surface and XDG positioner, assigning its
-   parent to the `xdg_toplevel` we created earlier.
+1. 새 `wl_surface`를 만듭니다.
+2. 이에 대한 `xdg_surface`를 얻습니다.
+3. 새 `xdg_positioner`를 만들고, 그 구성은 10.4장에 남겨 둡니다.
+4. 우리의 XDG 서피스와 XDG 포지셔너로부터 `xdg_popup`을 만들고, 그 부모를 앞서 만든 `xdg_toplevel`로 지정합니다.
 
-Then we can render and attach buffers to our popup surface with the same
-lifecyle discussed earlier. We also have access to a few other popup-specific
-features.
+그 다음에는 앞서 논의한 것과 같은 수명 주기로 팝업 서피스에 렌더링하고 버퍼를 붙일 수 있습니다. 또한 몇 가지 팝업 고유 기능에도 접근할 수 있습니다.
 
-## Configuration
+## 구성
 
-Like the XDG toplevel configure event, the compositor has an event which it may
-use to suggest the size for your popup to assume. Unlike toplevels, however,
-this also includes a positioning event, which informs the client as to the
-position of the popup relative to its parent surface.
+XDG 톱레벨 `configure` 이벤트와 마찬가지로, 컴포지터에는 팝업이 가질 크기를 제안하는 데 사용할 수 있는 이벤트가 있습니다. 그러나 톱레벨과 달리 여기에는 위치 지정 이벤트도 포함되며, 이는 부모 서피스를 기준으로 한 팝업의 위치를 클라이언트에 알려 줍니다.
 
 ```xml
 <event name="configure">
@@ -66,14 +44,11 @@ position of the popup relative to its parent surface.
 </event>
 ```
 
-The client can influence these values with the XDG positioner, to be discussed
-in chapter 10.4.
+클라이언트는 XDG 포지셔너를 사용해 이 값에 영향을 줄 수 있으며, 이는 10.4장에서 논의합니다.
 
-## Popup grabs
+## 팝업 그랩
 
-Popup surfaces will often want to "grab" all input, for example to allow the
-user to use the arrow keys to select different menu items. This is facilitated
-through the grab request:
+팝업 서피스는 종종 모든 입력을 “그랩(grab)”하고 싶어 합니다. 예를 들어 사용자가 화살표 키로 서로 다른 메뉴 항목을 선택할 수 있게 하기 위해서입니다. 이는 `grab` 요청을 통해 가능해집니다.
 
 ```xml
 <request name="grab">
@@ -82,33 +57,24 @@ through the grab request:
 </request>
 ```
 
-A prerequisite of this request is having received a qualifying input event, such
-as a right click. The serial from this input event should be used in this
-request. These semantics are covered in detail in chapter 9. The compositor can
-cancel this grab later, for example if the user presses escape or clicks outside
-of your popup.
+이 요청의 전제 조건은 오른쪽 클릭 같은 적격 입력 이벤트를 받은 적이 있어야 한다는 것입니다. 이 입력 이벤트의 시리얼을 이 요청에 사용해야 합니다. 이러한 의미론은 9장에서 자세히 다룹니다. 컴포지터는 나중에 이 그랩을 취소할 수 있습니다. 예를 들어 사용자가 Escape 키를 누르거나 팝업 바깥을 클릭하는 경우입니다.
 
-## Dismissal
+## 해제
 
-In these cases where the compositor dismisses your popup, such as when the
-escape key is pressed, the following event is sent:
+Escape 키를 눌렀을 때처럼 컴포지터가 팝업을 해제하는 경우에는 다음 이벤트가 전송됩니다.
 
 ```xml
 <event name="popup_done" />
 ```
 
-To avoid race conditions, the compositor keeps the popup structures in memory
-and services requests for them even after their dismissal. For more detail about
-object lifetimes and race conditions, see chapter 2.4.
+경쟁 조건를 피하기 위해 컴포지터는 팝업이 해제된 뒤에도 팝업 구조를 메모리에 유지하고 그에 대한 요청을 처리합니다. 객체 수명과 경쟁 조건에 대한 더 자세한 내용은 2.4장을 참조하십시오.
 
-## Destroying popups
+## 팝업 파괴하기
 
-Client-initiated destruction of a popup is fairly straightforward:
+클라이언트가 시작한 팝업 파괴는 상당히 직관적입니다.
 
 ```xml
 <request name="destroy" type="destructor" />
 ```
 
-However, one detail bears mentioning: you must destroy all popups from the
-top-down. The only popup you can destroy at any given moment is the top-most
-one. If you don't, you'll be disconnected with a protocol error.
+그러나 언급할 가치가 있는 세부 사항이 하나 있습니다. 모든 팝업은 위에서 아래로 파괴해야 합니다. 어느 순간이든 파괴할 수 있는 팝업은 가장 위에 있는 팝업뿐입니다. 그렇지 않으면 프로토콜 오류로 연결이 끊어집니다.

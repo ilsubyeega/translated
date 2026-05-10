@@ -1,1 +1,1 @@
-# Accurate timing
+# 정확한 타이밍

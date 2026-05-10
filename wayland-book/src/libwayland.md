@@ -1,14 +1,7 @@
-# The libwayland implementation
+# libwayland 구현
 
-We spoke briefly about libwayland in chapter 1.3 &mdash; the most popular 
-Wayland implementation. Much of this book is applicable to any implementation,
-but we're going to spend the next two chapters familiarizing you with this one.
+1.3장에서 Wayland의 가장 인기 있는 구현인 libwayland에 대해 간단히 이야기했습니다. 이 책의 많은 내용은 어떤 구현에도 적용되지만, 앞으로 두 장에서는 이 구현에 익숙해지는 데 시간을 쓰겠습니다.
 
-The Wayland package includes pkg-config specs for wayland-client and
-wayland-server &mdash; consult your build system's documentation for 
-instructions on linking with them. Naturally, most applications will only link
-to one or the other. The library includes a few simple primitives (such as a
-linked list) and a pre-compiled version of `wayland.xml` &mdash; the core
-Wayland protocol.
+Wayland 패키지에는 wayland-client와 wayland-server를 위한 pkg-config 명세가 포함되어 있습니다. 이들과 링크하는 방법은 사용하는 빌드 시스템의 문서를 참조하십시오. 당연히 대부분의 애플리케이션은 둘 중 하나에만 링크합니다. 라이브러리에는 연결 리스트 같은 몇 가지 단순한 기본 요소와 `wayland.xml`—핵심 Wayland 프로토콜—의 미리 컴파일된 버전이 포함되어 있습니다.
 
-We'll start by introducing the primitives.
+먼저 기본 요소들을 소개하겠습니다.

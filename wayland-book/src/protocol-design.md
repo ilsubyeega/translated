@@ -1,11 +1,5 @@
-# Protocol design
+# 프로토콜 설계
 
-The Wayland protocol is built from several layers of abstraction. It starts with
-a basic wire protocol format, which is a stream of messages decodable with
-interfaces agreed upon in advance. Then we have higher level procedures for
-enumerating interfaces, creating resources which conform to these interfaces,
-and exchanging messages about them &mdash; the Wayland protocol and its 
-extensions. On top of this we have some broader patterns which are frequently
-used in Wayland protocol design. We'll cover all of these in this chapter.
+Wayland 프로토콜은 여러 추상화 계층으로 구성되어 있습니다. 먼저 기본 와이어 프로토콜 형식에서 시작합니다. 이는 사전에 합의된 인터페이스로 디코딩할 수 있는 메시지 스트림입니다. 그 다음에는 인터페이스를 열거하고, 그 인터페이스를 따르는 리소스를 만들고, 그에 관한 메시지를 교환하기 위한 더 높은 수준의 절차가 있습니다. 이것이 Wayland 프로토콜과 그 확장입니다. 그 위에는 Wayland 프로토콜 설계에서 자주 사용되는 더 넓은 패턴들이 있습니다. 이 장에서는 이 모든 것을 다룹니다.
 
-Let's work our way from the bottom-up.
+아래에서 위로 올라가며 살펴봅시다.

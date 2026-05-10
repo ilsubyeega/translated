@@ -1,39 +1,24 @@
-# Touch input
+# 터치 입력
 
-On the surface, touchscreen input is fairly simple, and your implementation can
-be simple as well. However, the protocol offers you a lot of depth, which
-applications may take advantage of to provide more nuanced touch-driven gestures
-and feedback.
+겉으로 보기에는 터치스크린 입력이 꽤 단순하며, 구현도 단순할 수 있습니다. 그러나 프로토콜은 상당한 깊이를 제공하며, 애플리케이션은 이를 활용해 더 미묘한 터치 기반 제스처와 피드백을 제공할 수 있습니다.
 
-Most touch-screen devices support *multitouch*: they can track multiple
-locations where the screen has been touched. Each of these "touch points" is
-assigned an ID which is unique among all currently active points where the
-screen is being touched, but might be reused if you lift your finger and press
-again.[^1]
+대부분의 터치스크린 장치는 *멀티터치*를 지원합니다. 화면이 터치된 여러 위치를 추적할 수 있다는 뜻입니다. 이러한 “터치 지점(touch point)” 각각에는 현재 활성 상태인 모든 터치 지점 사이에서 고유한 ID가 할당됩니다. 하지만 손가락을 떼고 다시 누르면 이 ID는 재사용될 수도 있습니다.[^1]
 
-Similarly to other input devices, you may obtain a `wl_touch` resource with
-`wl_seat.get_touch`, and you should send a "release" request when you're
-finished with it.
+다른 입력 장치와 비슷하게 `wl_seat.get_touch`로 `wl_touch` 리소스를 얻을 수 있으며, 사용을 마치면 `release` 요청을 보내야 합니다.
 
-## Touch frames
+## 터치 프레임
 
-Like pointers, a single frame of touch processing on the server might carry
-information about many changes, but the server sends these as discrete Wayland
-events. The `wl_touch.frame` event is used to group these together.
+포인터와 마찬가지로, 서버에서의 한 프레임 터치 처리는 많은 변경 정보를 담을 수 있지만, 서버는 이를 개별 Wayland 이벤트로 보냅니다. `wl_touch.frame` 이벤트는 이들을 묶는 데 사용됩니다.
 
 ```
 <event name="frame"></event>
 ```
 
-Clients should accumulate all `wl_touch` events as they're received, then
-process pending inputs as a single touch event when the "frame" event is
-received.
+클라이언트는 수신한 모든 `wl_touch` 이벤트를 누적한 뒤, `frame` 이벤트를 받으면 대기 중인 입력들을 하나의 터치 이벤트로 처리해야 합니다.
 
-## Touch and release
+## 터치와 해제
 
-The first events we'll look at are "down" and "up", which are respectively
-raised when you press your finger against the device, and remove your finger
-from the device.
+먼저 살펴볼 이벤트는 `down`과 `up`입니다. 각각 손가락을 장치에 댈 때와 장치에서 뗄 때 발생합니다.
 
 ```
 <event name="down">
@@ -52,17 +37,11 @@ from the device.
 </event>
 ```
 
-The "x" and "y" coordinates are fixed-point coordinates in the coordinate space
-of the surface which was touched &mdash; which is given in the "surface" 
-argument. The time is a monotonically increasing timestamp with an arbitrary 
-epoch, in milliseconds.[^2] Note also the inclusion of a serial, which can be 
-included in future requests to associate them with this input event.
+`x`와 `y` 좌표는 터치된 서피스의 좌표 공간에서의 고정소수점 좌표입니다. 터치된 서피스는 `surface` 인자로 제공됩니다. 시간은 임의의 epoch를 가진 단조 증가 타임스탬프이며, 밀리초 단위입니다.[^2] 또한 시리얼이 포함되어 있다는 점에 유의하십시오. 이는 이후 요청에 포함하여 해당 요청을 이 입력 이벤트와 연결할 수 있습니다.
 
-## Motion
+## 모션
 
-After you receive a "down" event with a specific touch ID, you will begin to
-receive motion events which describe the movement of that touch point across the
-device.
+특정 터치 ID에 대해 `down` 이벤트를 받은 뒤에는, 그 터치 지점이 장치 위에서 움직이는 것을 설명하는 `motion` 이벤트를 받기 시작합니다.
 
 ```
 <event name="motion">
@@ -73,35 +52,23 @@ device.
 </event>
 ```
 
-The "x" and "y" coordinates here are in the relative coordinate space of the
-surface which the "enter" event was sent for.
+여기서 `x`와 `y` 좌표는 `enter` 이벤트가 전송된 서피스의 상대 좌표 공간에 있습니다.
 
-## Gesture cancellation
+## 제스처 취소
 
-Touch events often have to meet some threshold before they're recognized as a
-gesture. For example, swiping across the screen from left to right could be used
-by the Wayland compositor to switch between applications. However, it's not
-until some threshold has been crossed &mdash; say, reaching the midpoint of the
-screen in a certain amount of time &mdash; that the compositor recognizes this
-behavior as a gesture.
+터치 이벤트는 제스처로 인식되기 전에 어떤 임계값을 충족해야 하는 경우가 많습니다. 예를 들어 화면을 왼쪽에서 오른쪽으로 스와이프하는 동작은 Wayland 컴포지터가 애플리케이션 사이를 전환하는 데 사용할 수 있습니다. 그러나 어느 정도의 임계값—예를 들어 일정 시간 안에 화면 중간 지점에 도달하는 것—을 넘기 전까지 컴포지터는 이 동작을 제스처로 인식하지 않습니다.
 
-Until this threshold is reached, the compositor will be sending normal touch
-events for the surface that is being touched. Once the gesture is identified,
-the compositor will send a "cancel" event to let you know that the compositor is
-taking over.
+이 임계값에 도달하기 전까지 컴포지터는 터치되고 있는 서피스에 일반 터치 이벤트를 보냅니다. 제스처가 식별되면 컴포지터는 자신이 제어를 넘겨받는다는 것을 알리기 위해 `cancel` 이벤트를 보냅니다.
 
 ```
 <event name="cancel"></event>
 ```
 
-When you receive this event, all active touch points are cancelled.
+이 이벤트를 받으면 모든 활성 터치 지점이 취소됩니다.
 
-## Shape and orientation
+## 모양과 방향
 
-Some high-end touch hardware is capable of determining more information about
-the way the user is interacting with it. For users of suitable hardware and
-applications wishing to employ more advanced interactions or touch feedback, the
-"shape" and "orientation" events are provided.
+일부 고급 터치 하드웨어는 사용자가 장치와 상호작용하는 방식에 대해 더 많은 정보를 판단할 수 있습니다. 적합한 하드웨어의 사용자와 더 고급 상호작용 또는 터치 피드백을 사용하려는 애플리케이션을 위해 `shape`와 `orientation` 이벤트가 제공됩니다.
 
 ```
 <event name="shape" since="6">
@@ -116,17 +83,12 @@ applications wishing to employ more advanced interactions or touch feedback, the
 </event>
 ```
 
-The "shape" event defines an elliptical approximation of the shape of the object
-which is touching the screen, with a major and minor axis represented in units
-in the coordinate space of the touched surface. The orientation event rotates
-this ellipse by specifying the angle between the major axis and the Y-axis of
-the touched surface, in degrees.
+`shape` 이벤트는 화면을 터치하는 물체의 모양을 타원형 근사로 정의합니다. 장축과 단축은 터치된 서피스의 좌표 공간 단위로 표현됩니다. `orientation` 이벤트는 터치된 서피스의 Y축과 장축 사이의 각도를 도 단위로 지정하여 이 타원을 회전합니다.
 
 ---
 
-Touch is the last of the input devices supported by the Wayland protocol. With
-this knowledge in hand, let's update our example code.
+터치는 Wayland 프로토콜이 지원하는 입력 장치 중 마지막입니다. 이 지식을 바탕으로 예제 코드를 갱신해 보겠습니다.
 
-[^1]: Emphasis on "might" &mdash; don't make any assumptions based on the repeated use of a touch point ID.
+[^1]: “수도 있다”에 강조를 둡니다. 터치 포인트 ID가 반복 사용된다는 사실을 바탕으로 아무 가정도 하지 마십시오.
 
-[^2]: This means that separate timestamps can be compared to each other to obtain the time between events, but are not comparable to wall-clock time.
+[^2]: 이는 별도의 타임스탬프끼리는 서로 비교하여 이벤트 사이의 시간을 얻을 수 있지만, 벽시계 시간과는 비교할 수 없다는 뜻입니다.

@@ -1,9 +1,3 @@
-# Surfaces in depth
+# 서피스 자세히 보기
 
-The basic areas of the surface interface that we've shown until now are
-sufficient to present data to the user, but the surface interface offers many
-additional requests and events for more efficient use. Many &mdash; if not most 
-&mdash; applications do not need to redraw the entire surface each frame. Even 
-deciding *when* to draw the next frame is best done with the assistance of the
-compositor. In this chapter, we'll explore the features of `wl_surface` in
-depth.
+지금까지 보여 준 서피스 인터페이스의 기본 기능만으로도 사용자에게 데이터를 제시하기에는 충분하지만, 서피스 인터페이스는 더 효율적으로 사용하기 위한 추가 요청과 이벤트를 많이 제공합니다. 많은 애플리케이션—아마 대부분의 애플리케이션—은 매 프레임 전체 서피스를 다시 그릴 필요가 없습니다. 다음 프레임을 *언제* 그릴지 결정하는 것조차 컴포지터의 도움을 받는 편이 가장 좋습니다. 이 장에서는 `wl_surface`의 기능을 깊이 살펴봅니다.

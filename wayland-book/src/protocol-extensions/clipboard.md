@@ -1,1 +1,1 @@
-# Extended clipboard
+# 확장 클립보드

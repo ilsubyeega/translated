@@ -1,17 +1,8 @@
-# Interfaces & listeners
+# 인터페이스와 리스너
 
-Finally, we reach the summit of libwayland's abstractions: interfaces and
-listeners. The ideas discussed in previous chapters &mdash; `wl_proxy` and
-`wl_resource`, and the primitives &mdash; are singular implementations which 
-live in libwayland, and they exist to provide support to this layer. When you
-run an XML file through wayland-scanner, it generates *interfaces* and
-*listeners*, as well as glue code between them and the low-level wire protocol
-interfaces, all specific to each interface in the high-level protocols.
+마침내 libwayland 추상화의 최상위 계층인 인터페이스와 리스너에 도달했습니다. 이전 장에서 논의한 개념들—`wl_proxy`와 `wl_resource`, 그리고 기본 요소들—은 libwayland 안에 존재하는 단일 구현이며, 이 계층을 지원하기 위해 존재합니다. XML 파일을 `wayland-scanner`에 넘기면, 고수준 프로토콜의 각 인터페이스에 특정한 *인터페이스*와 *리스너*, 그리고 이들과 저수준 와이어 프로토콜 인터페이스 사이의 글루 코드가 생성됩니다.
 
-Recall that each actor on a Wayland connection can both receive and send
-messages. A client is listening for events and sending requests, and a server
-listens for requests and sends events. Each side listens for the messages of the
-other using an aptly-named `wl_listener`. Here's an example of this interface:
+Wayland 연결의 각 행위자는 메시지를 받을 수도 있고 보낼 수도 있다는 점을 떠올리면 됩니다. 클라이언트는 이벤트를 듣고 요청을 보내며, 서버는 요청을 듣고 이벤트를 보냅니다. 각 쪽은 적절하게 이름 붙은 `wl_listener`를 사용해 상대방의 메시지를 듣습니다. 다음은 이 인터페이스의 예입니다.
 
 ```c
 struct wl_surface_listener {
@@ -27,8 +18,7 @@ struct wl_surface_listener {
 };
 ```
 
-This is a client-side listener for a `wl_surface`. The XML that wayland-scanner
-uses to generate this is:
+이것은 `wl_surface`에 대한 클라이언트 측 리스너입니다. `wayland-scanner`가 이를 생성하는 데 사용하는 XML은 다음과 같습니다.
 
 ```xml
 <interface name="wl_surface" version="4">
@@ -47,10 +37,7 @@ uses to generate this is:
 </interface>
 ```
 
-It should be fairly clear how these events become a listener interface. Each
-function pointer takes some arbitrary user data, a reference to the resource
-which the event pertains to, and the arguments to that event. We can bind a
-listener to a `wl_surface` like so:
+이 이벤트들이 어떻게 리스너 인터페이스가 되는지는 꽤 분명할 것입니다. 각 함수 포인터는 임의의 사용자 데이터, 이벤트가 관련된 리소스에 대한 참조, 그리고 그 이벤트의 인자를 받습니다. 리스너는 다음과 같이 `wl_surface`에 바인딩할 수 있습니다.
 
 ```c
 static void wl_surface_enter(void *data,
@@ -74,8 +61,7 @@ struct wl_surface *surf;
 wl_surface_add_listener(surf, &surface_listener, NULL);
 ```
 
-The `wl_surface` interface also defines some requests that the client can make
-for that surface:
+`wl_surface` 인터페이스는 클라이언트가 해당 서피스에 대해 보낼 수 있는 몇 가지 요청도 정의합니다.
 
 ```xml
 <interface name="wl_surface" version="4">
@@ -91,23 +77,13 @@ for that surface:
 </interface>
 ```
 
-wayland-scanner generates the following prototype, as well as glue code which
-marshalls this message.
+`wayland-scanner`는 다음 프로토타입과 함께 이 메시지를 마샬링하는 글루 코드를 생성합니다.
 
 ```c
 void wl_surface_attach(struct wl_surface *wl_surface,
     struct wl_buffer *buffer, int32_t x, int32_t y);
 ```
 
-The server-side code for interfaces and listeners is identical, but reversed 
-&mdash; it generates listeners for requests and glue code for events. When 
-libwayland receives a message, it looks up the object ID, and its interface, 
-then uses that to decode the rest of the message. Then it looks for listeners on
-this object and invokes your functions with the arguments to the message.
+인터페이스와 리스너에 대한 서버 측 코드는 동일하지만 방향이 반대입니다. 요청에 대한 리스너와 이벤트를 위한 글루 코드가 생성됩니다. libwayland가 메시지를 받으면 객체 ID와 그 인터페이스를 조회하고, 이를 사용해 메시지의 나머지를 디코딩합니다. 그런 다음 이 객체에 등록된 리스너를 찾아 메시지의 인자와 함께 여러분의 함수를 호출합니다.
 
-That's all there is to it! It took us a couple of layers of abstraction to get
-here, but you should now understand how an event starts in your server code,
-becomes a message on the wire, is understood by the client, and dispatched to
-your client code. There remains one unanswered question, however. All of this
-presupposes that you already have references to Wayland objects. How do you get
-those?
+그게 전부입니다! 여기까지 오는 데 몇 계층의 추상화를 거쳤지만, 이제 서버 코드에서 시작된 이벤트가 어떻게 와이어 위의 메시지가 되고, 클라이언트가 이를 이해하고, 클라이언트 코드로 디스패치되는지 이해했을 것입니다. 그러나 아직 답하지 않은 질문이 하나 남아 있습니다. 이 모든 것은 이미 Wayland 객체에 대한 참조를 가지고 있다고 전제합니다. 그런 참조는 어떻게 얻을까요?

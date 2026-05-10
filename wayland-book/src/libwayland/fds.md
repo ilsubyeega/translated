@@ -1,1 +1,1 @@
-# File descriptor passing
+# 파일 디스크립터 전달

@@ -1,26 +1,10 @@
-# Frame callbacks
+# 프레임 콜백
 
-The simplest way to update your surface is to simply render and attach new
-frames when it needs to change. This approach works well, for example, with
-event-driven applications. The user presses a key and the textbox needs to be
-re-rendered, so you can just re-render it immediately, damage the appropriate
-area, and attach a new buffer to be presented on the next frame.
+서피스를 갱신하는 가장 단순한 방법은 변경이 필요할 때 새 프레임을 렌더링하고 붙이는 것입니다. 이 접근 방식은 예를 들어 이벤트 기반 애플리케이션과 잘 맞습니다. 사용자가 키를 누르면 텍스트 상자를 다시 렌더링해야 하므로, 즉시 다시 렌더링하고 적절한 영역을 대미지로 표시한 뒤 다음 프레임에 제시할 새 버퍼를 붙이면 됩니다.
 
-However, some applications may want to render frames continuously. You might be
-rendering frames of a video game, playing back a video, or rendering an
-animation. Your display has an inherent *refresh rate*, or the fastest rate at
-which it's able to display updates (generally this is a number like 60 Hz, 144
-Hz, etc). It doesn't make sense to render frames any faster than this, and doing
-so would be a waste of resources &mdash; CPU, GPU, even the user's battery. If 
-you send several frames between each display refresh, all but the last will be
-discarded and have been rendered for naught.
+그러나 어떤 애플리케이션은 프레임을 계속 렌더링하고 싶을 수 있습니다. 비디오 게임의 프레임을 렌더링하거나, 비디오를 재생하거나, 애니메이션을 렌더링하는 경우입니다. 디스플레이에는 본질적인 *새로 고침 빈도*가 있습니다. 이는 디스플레이가 갱신 내용을 표시할 수 있는 가장 빠른 속도이며, 보통 60 Hz, 144 Hz 같은 숫자입니다. 이보다 빠르게 프레임을 렌더링하는 것은 의미가 없고 리소스 낭비입니다. CPU, GPU, 심지어 사용자의 배터리까지 낭비합니다. 각 디스플레이 새로 고침 사이에 여러 프레임을 보내면 마지막 프레임을 제외한 나머지는 버려지고, 헛되이 렌더링된 셈이 됩니다.
 
-Additionally, the compositor might not even want to show new frames for you.
-Your application might be off-screen, minimized, or hidden behind other windows;
-or only a small thumbnail of your application is being shown, so they might want
-to render you at a slower framerate to conserve resources. For this reason, the
-best way to continuously render frames in a Wayland client is to let the
-compositor tell you when it's ready for a new frame: using *frame callbacks*.
+게다가 컴포지터가 여러분을 위해 새 프레임을 보여 주고 싶지 않을 수도 있습니다. 애플리케이션이 화면 밖에 있거나, 최소화되어 있거나, 다른 창 뒤에 숨겨져 있을 수 있습니다. 또는 애플리케이션의 작은 썸네일만 표시되고 있어 리소스를 절약하기 위해 더 낮은 프레임레이트로 렌더링하고 싶을 수도 있습니다. 이런 이유로 Wayland 클라이언트에서 프레임을 계속 렌더링하는 가장 좋은 방법은 컴포지터가 새 프레임을 받을 준비가 되었을 때 알려 주도록 하는 것입니다. 바로 *프레임 콜백*을 사용하는 것입니다.
 
 ```xml
 <interface name="wl_surface" version="4">
@@ -34,8 +18,7 @@ compositor tell you when it's ready for a new frame: using *frame callbacks*.
 </interface>
 ```
 
-This request will allocate a `wl_callback` object, which has a pretty simple
-interface:
+이 요청은 꽤 단순한 인터페이스를 가진 `wl_callback` 객체를 할당합니다.
 
 ```xml
 <interface name="wl_callback" version="1">
@@ -45,16 +28,9 @@ interface:
 </interface>
 ```
 
-When you request a frame callback on a surface, the compositor will send a
-`done` event to the callback object once it's ready for a new frame for this
-surface. In the case of `frame` events, the `callback_data` is set to the
-current time in millisecond, from an unspecified epoch. You can compare this
-with your last frame to calculate the progress of an animation or to scale input
-events.[^1]
+서피스에 대해 프레임 콜백을 요청하면, 컴포지터는 이 서피스에 대한 새 프레임을 받을 준비가 되었을 때 콜백 객체로 `done` 이벤트를 보냅니다. `frame` 이벤트의 경우 `callback_data`는 지정되지 않은 epoch에서 시작한 현재 시간(밀리초)으로 설정됩니다. 이를 마지막 프레임과 비교해 애니메이션의 진행 정도를 계산하거나 입력 이벤트를 스케일할 수 있습니다.[^1]
 
-With frame callbacks in our toolbelt, why don't we update our application from
-chapter 7.3 so it scrolls a bit each frame? Let's start by adding a little bit
-of state to our `client_state` struct:
+프레임 콜백을 도구 상자에 넣었으니, 7.3장의 애플리케이션이 매 프레임 조금씩 스크롤되도록 갱신해 보지 않을 이유가 없습니다. 먼저 `client_state` 구조체에 약간의 상태를 추가합니다.
 
 ```diff
 --- a/client.c
@@ -70,7 +46,7 @@ of state to our `client_state` struct:
  static void wl_buffer_release(void *data, struct wl_buffer *wl_buffer) {
 ```
 
-Then we'll update our `draw_frame` function to take the offset into account:
+그런 다음 `draw_frame` 함수가 오프셋을 고려하도록 갱신합니다.
 
 ```diff
 @@ -107,9 +109,10 @@ draw_frame(struct client_state *state)
@@ -87,7 +63,7 @@ Then we'll update our `draw_frame` function to take the offset into account:
  				data[y * width + x] = 0xFFEEEEEE;
 ```
 
-In the `main` function, let's register a callback for our first new frame:
+`main` 함수에서는 첫 새 프레임을 위한 콜백을 등록합니다.
 
 ```diff
 @@ -195,6 +230,9 @@ main(int argc, char *argv[])
@@ -102,7 +78,7 @@ In the `main` function, let's register a callback for our first new frame:
  	}
 ```
 
-Then implement it like so:
+그리고 다음과 같이 구현합니다.
 
 ```diff
 @@ -147,6 +150,38 @@ static const struct xdg_wm_base_listener xdg_wm_base_listener = {
@@ -146,26 +122,20 @@ Then implement it like so:
  		uint32_t name, const char *interface, uint32_t version)
 ```
 
-Now, with each frame, we'll
+이제 각 프레임마다 다음을 수행합니다.
 
-1. Destroy the now-used frame callback.
-2. Request a new callback for the next frame.
-3. Render and submit the new frame.
+1. 이제 사용한 프레임 콜백을 파괴합니다.
+2. 다음 프레임을 위한 새 콜백을 요청합니다.
+3. 새 프레임을 렌더링하고 제출합니다.
 
-The third step, broken down, is:
+세 번째 단계는 나누어 보면 다음과 같습니다.
 
-1. Update our state with a new offset, using the time since the last frame to
-   scroll at a consistent rate.
-2. Prepare a new `wl_buffer` and render a frame for it.
-3. Attach the new `wl_buffer` to our surface.
-4. Damage the entire surface.
-5. Commit the surface.
+1. 지난 프레임 이후 흐른 시간을 사용해 일정한 속도로 스크롤하도록 새 오프셋으로 상태를 갱신합니다.
+2. 새 `wl_buffer`를 준비하고 그 안에 프레임을 렌더링합니다.
+3. 새 `wl_buffer`를 서피스에 붙입니다.
+4. 전체 서피스를 대미지로 표시합니다.
+5. 서피스를 커밋합니다.
 
-Steps 3 and 4 update the *pending* state for the surface, giving it a new buffer
-and indicating the entire surface has changed. Step 5 commits this pending
-state, applying it to the surface's current state, and using it on the following
-frame. Applying this new buffer atomically means that we never show half of the
-last frame, resulting in a nice tear-free experience. Compile and run the
-updated client to try it out for yourself!
+3단계와 4단계는 서피스의 *대기 중인* 상태를 갱신하여 새 버퍼를 제공하고 전체 서피스가 바뀌었음을 나타냅니다. 5단계는 이 대기 중인 상태를 커밋해 서피스의 현재 상태에 적용하고, 다음 프레임에서 사용하게 합니다. 새 버퍼를 원자적으로 적용한다는 것은 이전 프레임의 절반만 보이는 일이 없다는 뜻이며, 결과적으로 보기 좋은 찢김 없는 경험이 됩니다. 갱신된 클라이언트를 컴파일하고 실행하면 직접 확인할 수 있습니다.
 
-[^1]: Want something more accurate? In chapter 12.1 we talk about a protocol extension which tells you with nanosecond resolution exactly when each frame was presented to the user.
+[^1]: 더 정확한 정보가 필요하다면 12.1장에서 각 프레임이 사용자에게 정확히 언제 제시되었는지 나노초 해상도로 알려 주는 프로토콜 확장을 이야기합니다.

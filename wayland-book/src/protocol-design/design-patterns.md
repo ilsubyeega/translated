@@ -1,68 +1,32 @@
-# Protocol design patterns
+# 프로토콜 설계 패턴
 
-There are some key concepts which have been applied in the design of most
-Wayland protocols that we should briefly cover here. These patterns are found
-throughout the high-level Wayland protocol and protocol extensions (well, in the
-Wayland protocol, at least[^1]). If you find yourself writing your own
-protocol extensions, you'd be wise to apply these patterns yourself.
+대부분의 Wayland 프로토콜 설계에 적용된 몇 가지 핵심 개념이 있으며, 여기서 간단히 다룰 필요가 있습니다. 이러한 패턴은 고수준 Wayland 프로토콜과 프로토콜 확장 전반에서 발견됩니다. 적어도 Wayland 프로토콜에서는 그렇습니다[^1]. 직접 프로토콜 확장을 작성하게 된다면, 이런 패턴을 적용하는 것이 현명합니다.
 
-## Atomicity
+## 원자성
 
-The most important of the Wayland protocol design patterns is *atomicity*. A
-stated goal of Wayland is "every frame is perfect". To this end, most interfaces
-allow you to update them transactionally, using several requests to build up a
-new representation of its state, then committing them all at once. For example,
-there are several properties that may be configured on a `wl_surface`:
+Wayland 프로토콜 설계 패턴 중 가장 중요한 것은 *원자성*입니다. Wayland의 명시된 목표 중 하나는 “모든 프레임은 완벽하다”입니다. 이를 위해 대부분의 인터페이스는 트랜잭션 방식으로 갱신할 수 있게 되어 있습니다. 여러 요청을 사용해 새 상태 표현을 쌓아 올린 다음, 한 번에 커밋하는 방식입니다. 예를 들어 `wl_surface`에는 구성할 수 있는 여러 속성이 있습니다.
 
-- An attached pixel buffer
-- A damaged area that needs to be redrawn
-- A region defined as opaque, for optimization purposes
-- A region where input events are acceptable
-- A transformation, like rotating 90 degrees
-- A buffer scale, used for HiDPI
+- 연결된 픽셀 버퍼
+- 다시 그려야 하는 대미지 영역
+- 최적화를 위해 불투명하다고 정의된 영역
+- 입력 이벤트가 허용되는 영역
+- 90도 회전 같은 변환
+- HiDPI에 사용되는 버퍼 스케일
 
-The interface includes separate requests for configuring each of these, but
-these are applied to a *pending* state. Only when the **commit** request is sent
-does the pending state get merged into the *current* state, allowing you to
-atomically update all of these properties within a single frame. Combined with a
-few other key design decisions, this allows Wayland compositors to render
-everything perfectly in every frame &mdash; no tearing or partially updated 
-windows, just every pixel in its place and every place in its pixel.
+인터페이스에는 이 각각을 구성하기 위한 별도의 요청이 포함되어 있지만, 이들은 *대기 중인* 상태에 적용됩니다. **commit** 요청이 전송될 때에만 대기 중인 상태가 *현재* 상태로 병합되며, 이를 통해 한 프레임 안에서 이러한 속성들을 원자적으로 갱신할 수 있습니다. 몇 가지 다른 핵심 설계 결정과 결합하면, Wayland 컴포지터는 모든 프레임에서 모든 것을 완벽하게 렌더링할 수 있습니다. 찢김도 없고 부분적으로 갱신된 창도 없습니다. 모든 픽셀은 제자리에 있고, 모든 자리는 자신의 픽셀을 갖습니다.
 
-## Resource lifetimes
+## 리소스 수명
 
-Another important design pattern is avoiding a situation where the server or
-client is sending events or requests that pertain to an invalid object. For this
-reason, interfaces which define resources that have finite lifetimes will often
-include requests and events through which the client or server can state their
-intention to no longer send requests or events for that object. Only once both
-sides have agreed to this &mdash; asynchronously &mdash; do they destroy the 
-resources they allocated for that object.
+또 다른 중요한 설계 패턴은 서버나 클라이언트가 유효하지 않은 객체와 관련된 이벤트나 요청을 보내는 상황을 피하는 것입니다. 이 때문에 유한한 수명을 가진 리소스를 정의하는 인터페이스는, 클라이언트나 서버가 해당 객체에 대해 더 이상 요청이나 이벤트를 보내지 않겠다는 의도를 밝힐 수 있는 요청과 이벤트를 포함하는 경우가 많습니다. 양쪽이 비동기적으로 이 점에 합의한 뒤에야 해당 객체를 위해 할당했던 리소스를 파괴합니다.
 
-Wayland is a fully asynchronous protocol. Messages are guaranteed to arrive in
-the order they were sent, but only with respect to one sender. For example, the
-server may have several input events queued up when the client decides to
-destroy its keyboard device. The client must correctly deal with events for an
-object it no longer needs until the server catches up. Likewise, had the client
-queued up some requests for an object before destroying it, it would have had to
-send these requests in the correct order so that the object is no longer used
-after the client agreed it had been destroyed.
+Wayland는 완전히 비동기적인 프로토콜입니다. 메시지는 보낸 순서대로 도착한다는 보장을 받지만, 이는 한 송신자에 대해서만 성립합니다. 예를 들어 클라이언트가 키보드 장치를 파괴하기로 결정했을 때 서버에는 이미 여러 입력 이벤트가 큐에 들어 있을 수 있습니다. 클라이언트는 서버가 따라잡을 때까지 더 이상 필요하지 않은 객체에 대한 이벤트를 올바르게 처리해야 합니다. 마찬가지로 클라이언트가 객체를 파괴하기 전에 그 객체에 대한 요청을 몇 개 큐에 넣었다면, 객체가 파괴되었다는 데 클라이언트가 동의한 뒤에는 더 이상 그 객체가 사용되지 않도록 올바른 순서로 요청을 보내야 했을 것입니다.
 
-## Versioning
+## 버전 관리
 
-There are two versioning models in use in Wayland protocols: unstable and
-stable. Both models only allow for backwards-compatible changes, but when a
-protocol transitions from unstable to stable, one last breaking change is
-permitted. This gives protocols an incubation period during which we can test
-them in practice, then apply our insights in one last big set of breaking
-changes to make a protocol that should stand the test of time[^2].
+Wayland 프로토콜에는 두 가지 버전 관리 모델이 사용됩니다. 불안정(unstable) 모델과 안정(stable) 모델입니다. 두 모델 모두 하위 호환 변경만 허용하지만, 프로토콜이 불안정에서 안정으로 전환될 때는 마지막으로 한 번의 호환성을 깨는 변경이 허용됩니다. 이는 프로토콜에 실제 사용 환경에서 시험할 수 있는 인큐베이션 기간을 주고, 그 뒤 얻은 통찰을 마지막 대규모 호환성 파괴 변경에 적용해 오래 유지될 수 있는 프로토콜을 만들 수 있게 합니다[^2].
 
-To make a backwards-compatible change, you may only add new events or requests
-to the end of an interface, or new members to the end of an enum. Additionally,
-each implementation must limit itself to using only the messages supported by
-the other end of the connection. We'll discuss in chapter 5 how we establish
-which versions of each interface are in use by each party.
+하위 호환 변경을 하려면 인터페이스 끝에 새 이벤트나 요청을 추가하거나, enum 끝에 새 멤버를 추가하는 것만 가능합니다. 또한 각 구현은 연결의 반대편이 지원하는 메시지만 사용하도록 자신을 제한해야 합니다. 각 당사자가 어떤 버전의 각 인터페이스를 사용하는지 확립하는 방법은 5장에서 설명합니다.
 
-[^1]: Except for that one interface. Look, at least we tried, right?
+[^1]: 한 인터페이스만 제외하면 그렇습니다. 적어도 노력은 했습니다.
 
-[^2]: Note that many useful protocols are still unstable at the time of writing. They may be a little kludgy, but they still see widespread use, which is why backwards compatibility is important. When promoting a protocol from unstable to stable, it's done in a way that allows software to support both the unstable and stable protocols simultaneously, allowing for a smoother transition.
+[^2]: 이 글을 쓰는 시점에도 유용한 프로토콜 다수가 아직 불안정 상태라는 점에 유의하세요. 조금 투박할 수는 있지만 널리 사용되고 있으며, 그렇기 때문에 하위 호환성이 중요합니다. 프로토콜을 불안정에서 안정으로 승격할 때는 소프트웨어가 불안정 프로토콜과 안정 프로토콜을 동시에 지원할 수 있는 방식으로 진행하여 전환을 더 부드럽게 만듭니다.

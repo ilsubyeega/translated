@@ -1,55 +1,30 @@
-# Interfaces, requests, and events
+# 인터페이스, 요청, 이벤트
 
-The Wayland protocol works by issuing *requests* and *events* that act on
-*objects*. Each object has an *interface* which defines what requests and events
-are possible, and the *signature* of each. Let's consider an example interface:
-`wl_surface`.
+Wayland 프로토콜은 *객체*에 작용하는 *요청*과 *이벤트*를 발행하는 방식으로 동작합니다. 각 객체에는 가능한 요청과 이벤트, 그리고 각각의 *시그니처*를 정의하는 *인터페이스*가 있습니다. 예시 인터페이스로 `wl_surface`를 살펴봅시다.
 
-## Requests
+## 요청
 
-A surface is a box of pixels that can be displayed on-screen. It's one of the
-primitives we build things like application windows out of. One of its
-*requests*, sent from the client to the server, is "damage", which the client
-uses to indicate that some part of the surface has changed and needs to be
-redrawn. Here's an annotated example of a "damage" message on the wire (in
-hexadecimal):
+서피스는 화면에 표시될 수 있는 픽셀 상자입니다. 애플리케이션 창 같은 것을 만들 때 사용하는 기본 요소 중 하나입니다. 서피스의 *요청* 중 하나는 클라이언트에서 서버로 보내는 “damage”입니다. 클라이언트는 이를 사용해 서피스의 어떤 부분이 바뀌었고 다시 그려져야 하는지 나타냅니다. 다음은 와이어 위의 “damage” 메시지에 주석을 붙인 예입니다(16진수).
 
-    0000000A    Object ID (10)
-    00180002    Message length (24) and request opcode (2)
-    00000000    X coordinate (int): 0
-    00000000    Y coordinate (int): 0
-    00000100    Width        (int): 256
-    00000100    Height       (int): 256
+    0000000A    객체 ID (10)
+    00180002    메시지 길이 (24)와 요청 opcode (2)
+    00000000    X 좌표 (int): 0
+    00000000    Y 좌표 (int): 0
+    00000100    너비        (int): 256
+    00000100    높이        (int): 256
 
-This is a snippet of a session &mdash; the surface was allocated earlier and 
-assigned an ID of 10. When the server receives this message, it looks up the 
-object with ID 10 and finds that it's a `wl_surface` instance. Knowing this, 
-it looks up the signature for the request with opcode 2. It then knows to expect 
-four integers as the arguments, and it can decode the message and dispatch it 
-for processing internally.
+이것은 세션의 일부입니다. 서피스는 앞서 할당되었고 ID 10을 받았습니다. 서버가 이 메시지를 받으면 ID 10인 객체를 찾아 그것이 `wl_surface` 인스턴스임을 확인합니다. 이를 알게 되면 opcode 2에 해당하는 요청의 시그니처를 조회합니다. 그러면 인자로 네 개의 정수를 기대해야 한다는 것을 알 수 있고, 메시지를 디코딩한 뒤 내부 처리를 위해 디스패치할 수 있습니다.
 
-## Events
+## 이벤트
 
-The server can also send messages back to the client &mdash; events. One event
-that the server can send regarding a `wl_surface` is "enter", which it sends
-when that surface is being displayed on a specific output (the client might
-respond to this, for example, by adjusting its scale factor for a HiDPI
-display). Here's an example of such a message:
+서버도 클라이언트로 메시지를 되돌려 보낼 수 있습니다. 이를 이벤트라고 합니다. 서버가 `wl_surface`와 관련해 보낼 수 있는 이벤트 중 하나는 “enter”입니다. 이 이벤트는 해당 서피스가 특정 출력 장치에 표시되고 있을 때 보내집니다. 클라이언트는 예를 들어 HiDPI 디스플레이를 위해 스케일 팩터를 조정하는 방식으로 이에 응답할 수 있습니다. 다음은 그런 메시지의 예입니다.
 
-    0000000A    Object ID (10)
-    000C0000    Message length (12) and event opcode (0)
-    00000005    Output (object ID): 5
+    0000000A    객체 ID (10)
+    000C0000    메시지 길이 (12)와 이벤트 opcode (0)
+    00000005    출력 (객체 ID): 5
 
-This message references another object, by its ID: the `wl_output` object which
-the surface is being shown on. The client receives this and dances to a similar
-tune as the server did. It looks up object 10, associates it with the
-`wl_surface` interface, and looks up the signature of the event corresponding to
-opcode 0. It decodes the rest of the message accordingly, looking up the
-`wl_output` with ID 5 as well, then dispatches it for processing internally.
+이 메시지는 다른 객체를 ID로 참조합니다. 바로 서피스가 표시되고 있는 `wl_output` 객체입니다. 클라이언트도 서버가 했던 것과 비슷한 절차를 밟습니다. 객체 10을 조회하고, 이를 `wl_surface` 인터페이스와 연결한 다음, opcode 0에 대응하는 이벤트의 시그니처를 조회합니다. 그러고 나서 메시지의 나머지를 그에 맞게 디코딩하고, ID 5인 `wl_output`도 조회한 뒤 내부 처리를 위해 디스패치합니다.
 
-## Interfaces
+## 인터페이스
 
-The interfaces which define the list of requests and events, the opcodes
-associated with each, and the signatures with which you can decode the messages,
-are agreed upon in advance. I'm sure you're dying to know how &mdash; 
-simply turn the page to end the suspense.
+요청과 이벤트 목록, 각각에 연결된 opcode, 그리고 메시지를 디코딩하는 데 사용할 수 있는 시그니처를 정의하는 인터페이스들은 사전에 합의되어 있습니다. 어떻게 합의하는지 궁금할 것입니다. 그 답은 다음 페이지에서 다룹니다.

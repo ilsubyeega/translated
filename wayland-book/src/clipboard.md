@@ -1,1 +1,1 @@
-# Clipboard access
+# 클립보드 접근

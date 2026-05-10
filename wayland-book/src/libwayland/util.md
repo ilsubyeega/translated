@@ -1,18 +1,11 @@
-# wayland-util primitives
+# wayland-util 기본 요소
 
-Common to both the client and server libraries is `wayland-util.h`, which
-defines a number of structs, utility functions, and macros that establish a
-handful of primitives for use in Wayland applications. Among these are:
+클라이언트와 서버 라이브러리 모두에 공통으로 포함되는 것은 `wayland-util.h`입니다. 이 헤더는 Wayland 애플리케이션에서 사용할 몇 가지 기본 요소를 세우는 여러 구조체, 유틸리티 함수, 매크로를 정의합니다. 그중에는 다음과 같은 것들이 있습니다.
 
-- Structures for marshalling & unmarshalling Wayland protocol messages in
-  generated code
-- A linked list (`wl_list`) implementation
-- An array (`wl_array`) implementation (rigged up to the
-  corresponding Wayland primitive)
-- Utilities for conversion between Wayland scalars (such as fixed-point
-  numbers) and C types
-- Debug logging facilities to bubble up information from libwayland internals
+- 생성된 코드에서 Wayland 프로토콜 메시지를 마샬링하고 언마샬링하기 위한 구조체
+- 연결 리스트(`wl_list`) 구현
+- 배열(`wl_array`) 구현(대응하는 Wayland 기본 타입에 맞게 연결됨)
+- 고정소수점 수 같은 Wayland 스칼라와 C 타입 사이의 변환 유틸리티
+- libwayland 내부 정보를 외부로 노출하는 디버그 로깅 기능
 
-The header itself contains many comments with quite good documentation &mdash;
-you should read through them yourself. We'll go into detail on how to apply
-these primitives in the next several pages.
+헤더 자체에는 꽤 좋은 문서 역할을 하는 주석이 많이 포함되어 있습니다. 직접 읽어 보기를 권합니다. 다음 몇 페이지에서는 이러한 기본 요소를 어떻게 적용하는지 자세히 살펴보겠습니다.

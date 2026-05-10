@@ -1,18 +1,8 @@
-# Using wl_compositor
+# `wl_compositor` 사용하기
 
-They say naming things is one of the most difficult problems in computer
-science, and here we are, with evidence in hand. The `wl_compositor` global is
-the Wayland compositor's, er, compositor. Through this interface, you may
-send the server your windows for presentation, to be *composited* with the
-other windows being shown alongside it. The compositor has two jobs: the
-creation of surfaces and regions.
+컴퓨터 과학에서 가장 어려운 문제 중 하나가 이름 짓기라고들 하는데, 여기에도 그 증거가 있습니다. `wl_compositor` 글로벌은 Wayland 컴포지터의, 말 그대로, 컴포지터입니다. 이 인터페이스를 통해 서버에 창을 보내 표시하게 하고, 옆에 표시되는 다른 창들과 함께 *합성*되도록 할 수 있습니다. 컴포지터에는 두 가지 일이 있습니다. 서피스와 영역을 만드는 것입니다.
 
-To quote the spec, a Wayland *surface* has a rectangular area which may be
-displayed on zero or more outputs, present buffers, receive user input, and
-define a local coordinate system. We'll take all of these apart in detail later,
-but let's start with the basics: obtaining a surface and attaching a buffer to
-it. To obtain a surface, we first bind to the `wl_compositor` global. By
-extending the example from chapter 5.1 we get the following:
+명세를 인용하자면, Wayland *서피스*는 0개 이상의 출력 장치에 표시될 수 있고, 버퍼를 제시하고, 사용자 입력을 받고, 로컬 좌표계를 정의할 수 있는 직사각형 영역을 가집니다. 이 모든 것은 나중에 자세히 분해해 보겠지만, 우선 기초부터 시작하겠습니다. 서피스를 얻고 버퍼를 붙이는 일입니다. 서피스를 얻으려면 먼저 `wl_compositor` 글로벌에 바인딩합니다. 5.1장의 예제를 확장하면 다음과 같습니다.
 
 ```
 struct our_state {
@@ -42,13 +32,10 @@ main(int argc, char *argv[])
 }
 ```
 
-Note that we've specified version 4 when calling `wl_registry_bind`, which is
-the latest version at the time of writing. With this reference secured, we can
-create a `wl_surface`:
+`wl_registry_bind`를 호출할 때 버전 4를 지정했다는 점에 주목하세요. 이 글을 쓰는 시점의 최신 버전입니다. 이 참조를 확보했으니 `wl_surface`를 만들 수 있습니다.
 
 ```
 struct wl_surface *surface = wl_compositor_create_surface(state.compositor);
 ```
 
-Before we can present it, we must first attach a source of pixels to it: a
-`wl_buffer`.
+이를 표시하려면 먼저 픽셀의 출처, 즉 `wl_buffer`를 붙여야 합니다.

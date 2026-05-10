@@ -1,17 +1,7 @@
-# Surface roles
+# 서피스 역할
 
-We have created a pixel buffer, sent it to the server, and attached it to a
-surface through which we can allegedly present it to the user. However, one
-crucial piece is missing to imbue the surface with meaning: its role.
+우리는 픽셀 버퍼를 만들고, 이를 서버로 보냈고, 사용자에게 표시할 수 있을 것 같은 서피스에 붙였습니다. 그러나 서피스에 의미를 부여하는 데 꼭 필요한 한 조각이 빠져 있습니다. 바로 역할입니다.
 
-There are a lot of different situations where a pixel buffer might be presented
-to the user, and each calls for different semantics. Some examples include
-application windows, sure, but others include a cursor image or your desktop
-wallpaper. To contrast the semantics of application windows with cursors,
-consider that your cursor cannot be minimized, and application windows should
-not be stuck to the mouse. For this reason, *roles* provide another layer of
-abstraction which allows you to assign the appropriate semantics to the surface.
+픽셀 버퍼가 사용자에게 표시될 수 있는 상황은 다양하며, 각각에는 다른 의미론이 필요합니다. 예를 들어 애플리케이션 창도 있지만, 커서 이미지나 데스크톱 배경화면도 있습니다. 애플리케이션 창과 커서의 의미론을 대조해 보자면, 커서는 최소화될 수 없고 애플리케이션 창은 마우스에 붙어 있어서는 안 됩니다. 이런 이유로 *역할*은 서피스에 적절한 의미를 부여할 수 있게 하는 또 다른 추상화 계층을 제공합니다.
 
-The role you're probably dying to assign to it, 6 chapters in, is an application
-window. The following chapter introduces the mechanism by which this is
-achieved: XDG shell.
+6장까지 온 여러분이 아마 간절히 부여하고 싶어 하는 역할은 애플리케이션 창일 것입니다. 다음 장에서는 이를 달성하는 메커니즘인 XDG 셸을 소개합니다.

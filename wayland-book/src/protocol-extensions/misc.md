@@ -1,1 +1,1 @@
-# Miscellaneous extensions
+# 기타 확장

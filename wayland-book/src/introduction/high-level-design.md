@@ -1,150 +1,65 @@
-# High-level design
+# 고수준 설계
 
-Your computer has *input* and *output* devices, which respectively are
-responsible for receiving information from you and displaying information to
-you. These input devices take the form of, for example:
+컴퓨터에는 각각 사용자로부터 정보를 받는 역할과 사용자에게 정보를 보여 주는 역할을 맡는 *입력* 장치와 *출력* 장치가 있습니다. 입력 장치의 예는 다음과 같습니다.
 
-- Keyboards
-- Mice
-- Touchpads
-- Touch screens
-- Drawing tablets
+- 키보드
+- 마우스
+- 터치패드
+- 터치스크린
+- 드로잉 태블릿
 
-Your output devices generally take the form of displays, on your desk or your
-laptop or mobile device. These resources are shared between all of your
-applications, and the role of the **Wayland compositor** is to dispatch input
-events to the appropriate **Wayland client** and to display their windows in
-their appropriate place on your outputs. The process of bringing together all of
-your application windows for display on an output is called *compositing* 
-&mdash; and thus we call the software which does this the *compositor*.
+출력 장치는 일반적으로 책상 위, 노트북, 모바일 기기에 있는 디스플레이의 형태를 띱니다. 이러한 리소스는 모든 애플리케이션이 공유하며, **Wayland 컴포지터**의 역할은 입력 이벤트를 알맞은 **Wayland 클라이언트**로 전달하고 각 클라이언트의 창을 출력 장치의 적절한 위치에 표시하는 것입니다. 출력 장치에 표시하기 위해 모든 애플리케이션 창을 한데 모으는 과정을 *합성(compositing)*이라고 하며, 그래서 이 작업을 수행하는 소프트웨어를 *컴포지터*라고 부릅니다.
 
-## In practice
+## 실제 환경에서는
 
-There are many distinct software components in desktop ecosystem. There are
-tools like Mesa for rendering (and each of its drivers), the Linux KMS/DRM
-subsystem, buffer allocation with GBM, the userspace libdrm library, libinput
-and evdev, and much more still. Don't worry &mdash; expertise with most of these
-systems is not required for understanding Wayland, and in any case are largely
-beyond the scope of this book. In fact, the Wayland protocol is quite
-conservative and abstract, and a Wayland-based desktop could easily be built &
-run most applications without implicating any of this software. That being said,
-a surface-level understanding of what these pieces are and how they work is
-useful. Let's start from the bottom and work our way up.
+데스크톱 생태계에는 서로 구분되는 많은 소프트웨어 구성 요소가 있습니다. 렌더링을 위한 Mesa와 그 드라이버들, Linux KMS/DRM 서브시스템, GBM을 통한 버퍼 할당, 사용자 공간 libdrm 라이브러리, libinput과 evdev 등 훨씬 많은 것들이 있습니다. 걱정하지 않아도 됩니다. Wayland를 이해하는 데 이런 시스템 대부분에 대한 전문 지식은 필요하지 않으며, 어쨌든 이 책의 범위를 크게 벗어납니다. 사실 Wayland 프로토콜은 꽤 보수적이고 추상적이어서, Wayland 기반 데스크톱은 이런 소프트웨어를 깊이 끌어들이지 않고도 쉽게 구축할 수 있고, 대부분의 애플리케이션을 실행할 수 있습니다. 그렇더라도 이 구성 요소들이 무엇이고 어떻게 동작하는지 개략적으로 이해하는 것은 유용합니다. 맨 아래부터 시작해 위로 올라가겠습니다.
 
-## The hardware
+## 하드웨어
 
-A typical computer is equipped with a few important pieces of hardware. Outside
-of the box, we have your displays, keyboard, mouse, perhaps some speakers and a
-cute USB cup warmer. There are several components *inside* the box for
-interfacing with these devices. Your keyboard and mouse, for example, are
-probably plugged into USB ports, for which your system has a dedicated USB
-controller. Your displays are plugged into your GPU.
+일반적인 컴퓨터에는 몇 가지 중요한 하드웨어가 갖추어져 있습니다. 컴퓨터 외부에는 디스플레이, 키보드, 마우스, 아마도 스피커 몇 개와 귀여운 USB 컵 워머가 있습니다. 컴퓨터 *내부*에는 이런 장치들과 인터페이스하기 위한 여러 구성 요소가 있습니다. 예를 들어 키보드와 마우스는 아마 USB 포트에 꽂혀 있을 것이며, 시스템에는 이를 위한 전용 USB 컨트롤러가 있습니다. 디스플레이는 GPU에 연결되어 있습니다.
 
-These systems have their own jobs and state. For example, your GPU has state
-in the form of memory for storing pixel buffers in, and jobs like *scanning
-out* these buffers to your displays. Your GPU also provides a processor which is
-specially tuned to be good at highly parallel jobs (such as calculating the
-right color for each of the 2,073,600 pixels on a 1080p display), and bad at
-everything else. The USB controller has the unenviable job of implementing the
-legendarily dry USB specification for receiving input events from your keyboard,
-or instructing your coaster to assume a temperature carefully selected to at
-once avoid lawsuits and frustrate you with cold coffee.
+이 시스템들은 각자 고유한 작업과 상태를 가집니다. 예를 들어 GPU에는 픽셀 버퍼를 저장하기 위한 메모리 형태의 상태가 있고, 이 버퍼를 디스플레이로 *스캔아웃*하는 작업이 있습니다. 또한 GPU는 1080p 디스플레이의 2,073,600개 픽셀 각각에 알맞은 색을 계산하는 것처럼 고도로 병렬적인 작업에는 뛰어나고 나머지 작업에는 적합하지 않도록 특별히 조정된 프로세서를 제공합니다. USB 컨트롤러는 악명 높을 만큼 무미건조한 USB 명세를 구현해 키보드에서 입력 이벤트를 받거나, 소송을 피하면서 동시에 식은 커피로 사용자를 좌절시키도록 세심하게 고른 온도로 컵 받침을 설정하라고 지시하는 달갑지 않은 일을 맡습니다.
 
-At this level, your hardware has little concept of what applications are running
-on your system. The hardware provides an interface with which it can be
-commanded to perform work, and does what it's told &mdash; regardless of who 
-tells it so. For this reason, only one component is allowed to talk to it...
+이 수준에서 하드웨어는 시스템에서 어떤 애플리케이션이 실행되고 있는지 거의 알지 못합니다. 하드웨어는 자신에게 일을 수행하라고 명령할 수 있는 인터페이스를 제공하며, 누가 지시하든 지시받은 일을 수행합니다. 바로 이 때문에 오직 하나의 구성 요소만 하드웨어와 대화할 수 있습니다...
 
-## The kernel
+## 커널
 
-This responsibility falls onto the kernel. The kernel is a complex beast, so
-we'll focus on only the parts which are relevant to Wayland. Linux's job is to
-provide an abstraction over your hardware, so that it can be safely accessed
-by *userspace* &mdash; where our Wayland compositors run. For graphics, this is
-called the **DRM**, or *direct rendering manager*, which efficiently tasks the
-GPU with work from userspace. An important subsystem of DRM is **KMS**, or
-*kernel mode setting*, for enumerating your displays and setting properties such
-as their selected resolution (also known as their "mode"). Input devices are
-abstracted through an interface called **evdev**.
+이 책임은 커널에 있습니다. 커널은 복잡한 시스템이므로, 여기서는 Wayland와 관련 있는 부분에만 집중하겠습니다. Linux의 역할은 하드웨어 위에 추상화를 제공해, 하드웨어가 *사용자 공간*—Wayland 컴포지터가 실행되는 곳—에서 안전하게 접근될 수 있도록 하는 것입니다. 그래픽에서는 이를 **DRM**, 즉 *Direct Rendering Manager*라고 하며, 사용자 공간의 작업을 GPU에 효율적으로 맡깁니다. DRM의 중요한 서브시스템으로는 **KMS**, 즉 *Kernel Mode Setting*이 있습니다. 이는 디스플레이를 열거하고 선택된 해상도(“모드”라고도 부릅니다) 같은 속성을 설정하는 데 사용됩니다. 입력 장치는 **evdev**라는 인터페이스를 통해 추상화됩니다.
 
-Most kernel interfaces are made available to userspace by way of special files
-in `/dev`. In the case of DRM, these files are in `/dev/dri/`, usually in the
-form of a primary node (e.g. `card0`) for privileged operations like
-modesetting, and a render node (e.g. `renderD128`), for unprivileged operations
-like rendering or video decoding. For evdev, the "device nodes" are
-`/dev/input/event*`.
+대부분의 커널 인터페이스는 `/dev` 안의 특수 파일을 통해 사용자 공간에 제공됩니다. DRM의 경우 이러한 파일은 `/dev/dri/` 안에 있으며, 보통 모드 설정(modesetting) 같은 권한 있는 작업을 위한 기본 노드(primary node, 예: `card0`)와 렌더링이나 비디오 디코딩 같은 권한 없는 작업을 위한 렌더 노드(render node, 예: `renderD128`) 형태입니다. evdev의 장치 노드(device node)는 `/dev/input/event*`입니다.
 
-## Userspace
+## 사용자 공간
 
-Now, we enter userspace. Here, applications are isolated from the hardware and
-must work via the device nodes provided by the kernel.
+이제 사용자 공간으로 들어갑니다. 여기서 애플리케이션은 하드웨어로부터 격리되어 있으며, 커널이 제공하는 장치 노드를 통해 작업해야 합니다.
 
 ### libdrm
 
-Most Linux interfaces have a userspace counterpart which provides a
-pleasant(ish) C API for working with these device nodes. One such library is
-libdrm, which is the userspace portion of the DRM subsystem. libdrm is used by
-Wayland compositors to do modesetting and other DRM operations, but is generally
-not used by Wayland clients directly.
+대부분의 Linux 인터페이스에는 이런 장치 노드를 다루기 위한 비교적 편리한 C API를 제공하는 사용자 공간 측 라이브러리가 있습니다. 그런 라이브러리 중 하나가 DRM 서브시스템의 사용자 공간 부분인 libdrm입니다. libdrm은 Wayland 컴포지터가 모드 설정과 기타 DRM 작업을 수행하는 데 사용하지만, 일반적으로 Wayland 클라이언트가 직접 사용하지는 않습니다.
 
 ### Mesa
 
-Mesa is one of the most important parts of the Linux graphics stack. It
-provides, among other things, vendor-optimized implementations of OpenGL (and
-Vulkan) for Linux and the **GBM** (Generic Buffer Management) library &mdash; an
-abstraction on top of libdrm for allocating buffers on the GPU. Most Wayland
-compositors will use both GBM and OpenGL via Mesa, and most Wayland clients will
-use at least its OpenGL or Vulkan implementations.
+Mesa는 Linux 그래픽 스택에서 가장 중요한 부분 중 하나입니다. 여러 기능 중에서도 Linux용 OpenGL(및 Vulkan)의 벤더 최적화 구현과 **GBM**(Generic Buffer Management) 라이브러리를 제공합니다. GBM은 GPU에 버퍼를 할당하기 위한, libdrm 위의 추상화입니다. 대부분의 Wayland 컴포지터는 Mesa를 통해 GBM과 OpenGL을 모두 사용하며, 대부분의 Wayland 클라이언트는 적어도 Mesa의 OpenGL 또는 Vulkan 구현을 사용합니다.
 
 ### libinput
 
-Like libdrm abstracts the DRM subsystem, libinput provides the userspace end of
-evdev. It's responsible for receiving input events from the kernel from your
-various input devices, decoding them into a usable form, and passing them on to
-the Wayland compositor. The Wayland compositor requires special permissions to
-use the evdev files, forcing Wayland clients to go through the compositor to
-receive input events &mdash; which, for example, prevents keylogging.
+libdrm이 DRM 서브시스템을 추상화하듯, libinput은 evdev의 사용자 공간 측 구현을 제공합니다. libinput은 여러 입력 장치에서 커널로부터 입력 이벤트를 받고, 이를 사용 가능한 형태로 디코딩한 뒤 Wayland 컴포지터로 전달하는 일을 맡습니다. Wayland 컴포지터는 evdev 파일을 사용하기 위해 특별한 권한이 필요하며, 이로 인해 Wayland 클라이언트는 입력 이벤트를 받기 위해 컴포지터를 거쳐야 합니다. 예를 들어 이는 키로깅을 방지합니다.
 
 ### (e)udev
 
-Dealing with the appearance of new devices from the kernel, configuring
-permissions for the resulting device nodes in `/dev`, and sending word of these
-changes to applications running on your system, is a responsibility that falls
-onto userspace. Most systems use udev (or eudev, a fork) for this purpose. Your
-Wayland compositor uses udev to enumerate input devices and GPUs, and to receive
-notifications when new ones appear or old ones are unplugged.
+커널에서 새 장치가 나타나는 일을 처리하고, 그 결과 생기는 `/dev` 장치 노드의 권한을 구성하고, 이런 변경 사실을 시스템에서 실행 중인 애플리케이션에 알리는 책임은 사용자 공간에 있습니다. 대부분의 시스템은 이를 위해 udev(또는 그 포크인 eudev)를 사용합니다. Wayland 컴포지터는 udev를 사용해 입력 장치와 GPU를 열거하고, 새 장치가 나타나거나 기존 장치가 분리될 때 알림을 받습니다.
 
 ### xkbcommon
 
-XKB, short for X keyboard, is the original keyboard handling subsystem of the
-Xorg server. Several years ago, it was extracted from the Xorg tree and made
-into an independent library for keyboard handling, and it no longer has any
-practical relationship with X. Libinput (along with the Wayland compositor)
-delivers keyboard events in the form of scancodes, whose precise meaning varies
-from keyboard to keyboard. It's the responsibility of xkbcommon to translate
-these scan codes into meaningful and generic key "symbols" &mdash; for example,
-converting `65` to `XKB_KEY_Space`. It also contains a state machine which knows
-that pressing "1" while shift is held emits "!".
+XKB는 X Keyboard의 줄임말로, 원래 Xorg 서버의 키보드 처리 서브시스템입니다. 몇 년 전 Xorg 트리에서 분리되어 키보드 처리를 위한 독립 라이브러리가 되었고, 이제는 X와 실질적인 관련이 없습니다. libinput은 Wayland 컴포지터에 스캔코드 형태의 키보드 이벤트를 전달합니다. 스캔코드의 정확한 의미는 키보드마다 다릅니다. 이 스캔코드를 의미 있고 일반적인 키 “심벌”로 변환하는 책임은 xkbcommon에 있습니다. 예를 들어 `65`를 `XKB_KEY_Space`로 바꾸는 일입니다. 또한 Shift를 누른 상태에서 “1”을 누르면 “!”가 나온다는 사실을 아는 상태 머신도 포함합니다.
 
 ### pixman
 
-A simple library used by clients and compositors alike for efficiently
-manipulating pixel buffers, doing math with intersecting rectangles, and
-performing other similar **pix**el **man**ipulation tasks.
+클라이언트와 컴포지터가 모두 픽셀 버퍼를 효율적으로 조작하고, 교차하는 사각형을 계산하고, 그 밖의 비슷한 **픽셀 조작** 작업을 수행하는 데 사용하는 단순한 라이브러리입니다.
 
 ### libwayland
 
-libwayland the most commonly used implementation of the Wayland protocol,
-is written in C, and handles much of the low-level wire protocol. It also
-provides a tool which generates high-level code from Wayland protocol
-definitions (which are XML files). We will be discussing libwayland in detail in
-chapter 1.3, and throughout this book.
+libwayland는 Wayland 프로토콜의 가장 널리 쓰이는 구현입니다. C로 작성되었고, 저수준 와이어 프로토콜의 많은 부분을 처리합니다. 또한 Wayland 프로토콜 정의(XML 파일)로부터 고수준 코드를 생성하는 도구도 제공합니다. 1.3장과 이 책 전반에서 libwayland를 자세히 다루겠습니다.
 
-### ...and all the rest.
+### ... 그리고 나머지 전부
 
-Each of the pieces mentioned so far are consistently found throughout the Linux
-desktop ecosystem. Beyond this, more components exist. Many graphical
-applications don't know about Wayland at all, choosing instead to allow
-libraries like GTK+, Qt, SDL, and GLFW &mdash; among many others &mdash; to deal 
-with it. Many compositors choose software like wlroots to abstract more of their
-responsibilities, while others implement everything in-house.
+지금까지 언급한 각 부분은 Linux 데스크톱 생태계 전반에서 일관되게 발견됩니다. 그 밖에도 더 많은 구성 요소가 있습니다. 많은 그래픽 애플리케이션은 Wayland에 대해 전혀 알지 못하고, GTK+, Qt, SDL, GLFW 같은 라이브러리가 이를 처리하도록 맡깁니다. 많은 컴포지터는 wlroots 같은 소프트웨어를 선택해 더 많은 책임을 추상화하고, 다른 컴포지터는 모든 것을 자체적으로 구현합니다.

@@ -1,24 +1,7 @@
-# Proxies & resources
+# 프록시와 리소스
 
-An *object* is an entity known to both the client and server that has some
-state, changes to which are negotiated over the wire. On the client side,
-libwayland refers to these objects through the `wl_proxy` interface. These are a
-concrete C-friendly "proxy" for the abstract object, and provides functions
-which are indirectly used by the client to marshall requests into the wire
-format. If you review the `wayland-client-core.h` file, you'll find a few
-low-level functions for this purpose. Generally, you don't use these directly.
+*객체*는 클라이언트와 서버 양쪽이 알고 있는 엔티티로, 어떤 상태를 가지며 그 상태의 변경은 와이어를 통해 협상됩니다. 클라이언트 쪽에서 libwayland는 이러한 객체를 `wl_proxy` 인터페이스를 통해 참조합니다. 이는 추상적인 객체에 대한 C 친화적인 구체적 “프록시”이며, 클라이언트가 요청을 와이어 형식으로 마샬링하는 데 간접적으로 사용하는 함수들을 제공합니다. `wayland-client-core.h` 파일을 살펴보면 이를 위한 몇 가지 저수준 함수를 찾을 수 있습니다. 일반적으로는 이를 직접 사용하지 않습니다.
 
-On the server, objects are abstracted through `wl_resource`, which is fairly
-similar, but have an extra degree of complexity &mdash; the server has to track
-which object belongs to which client. Each `wl_resource` is owned by a single 
-client. Aside from this, the interface is much the same, and provides low-level
-abstraction for marshalling events to send to the associated client. You will
-use `wl_resource` directly on a server more often than you'll use directly
-interface with `wl_proxy` on a client. One example of such a use is to obtain a
-reference to the `wl_client` which owns a resource that you're manipulating
-out-of-context, or send a protocol error when the client attempts an invalid
-operation.
+서버에서 객체는 `wl_resource`를 통해 추상화됩니다. 이는 상당히 비슷하지만 복잡도가 한 단계 더 있습니다. 서버는 어떤 객체가 어떤 클라이언트에 속하는지 추적해야 합니다. 각 `wl_resource`는 단일 클라이언트가 소유합니다. 이 점을 제외하면 인터페이스는 대체로 같으며, 연결된 클라이언트로 보낼 이벤트를 마샬링하기 위한 저수준 추상화를 제공합니다. 서버에서는 클라이언트에서 `wl_proxy`와 직접 인터페이스하는 것보다 `wl_resource`를 직접 사용할 일이 더 많습니다. 그런 사용의 예로는 문맥 밖에서 조작하고 있는 리소스를 소유한 `wl_client`에 대한 참조를 얻거나, 클라이언트가 유효하지 않은 작업을 시도할 때 프로토콜 오류를 보내는 일이 있습니다.
 
-Another level up is another set of higher-level interfaces, which most Wayland
-clients & servers interact with to accomplish a majority of their tasks. We will
-look at them in the next section.
+한 단계 더 올라가면 대부분의 Wayland 클라이언트와 서버가 작업의 상당 부분을 수행하기 위해 상호작용하는 또 다른 고수준 인터페이스 집합이 있습니다. 다음 절에서 이를 살펴보겠습니다.

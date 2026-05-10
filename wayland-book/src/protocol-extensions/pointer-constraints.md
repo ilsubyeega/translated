@@ -1,1 +1,1 @@
-# Pointer constraints
+# 포인터 제약

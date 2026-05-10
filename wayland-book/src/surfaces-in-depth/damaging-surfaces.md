@@ -1,30 +1,13 @@
-# Damaging surfaces
+# 서피스 대미지 지정
 
-You may have noticed in the last example that we added this line of code when we
-committed a new frame for the surface:
+지난 예제에서 서피스에 새 프레임을 커밋할 때 다음 코드 줄을 추가한 것을 눈치챘을지도 모릅니다.
 
 ```
 wl_surface_damage_buffer(state->wl_surface, 0, 0, INT32_MAX, INT32_MAX);
 ```
 
-If so, sharp eye! This code *damages* our surface, indicating to the compositor
-that it needs to be redrawn. Here we damage the entire surface (and well beyond
-it), but we could instead only damage part of it.
+그렇다면 예리한 눈썰미입니다! 이 코드는 서피스에 *대미지*를 지정하여 컴포지터에게 다시 그려야 한다고 알립니다. 여기서는 전체 서피스, 그리고 그 너머까지 대미지로 표시하지만, 대신 일부만 대미지로 표시할 수도 있습니다.
 
-Let's say, for example, that you've written a GUI toolkit and the user is typing
-into a textbox. That textbox probably only takes up a small part of the window,
-and each new character takes up a smaller part still. When the user presses a
-key, you could render just the new character appended to the text they're
-writing, then damage only that part of the surface. The compositor can then copy
-just a fraction of your surface, which can speed things up considerably -
-especially for embedded devices. As you blink the caret between characters,
-you'll want to submit damage for its updates, and when the user changes views,
-you'll likely damage the entire surface. This way, everyone does less work, and
-the user will thank you for their improved battery life.
+예를 들어 GUI 툴킷을 작성했고 사용자가 텍스트 상자에 타이핑하고 있다고 가정합니다. 그 텍스트 상자는 아마 창의 작은 부분만 차지할 것이고, 새 문자 하나는 그보다 더 작은 부분만 차지할 것입니다. 사용자가 키를 누르면, 쓰고 있는 텍스트 뒤에 추가된 새 문자만 렌더링한 뒤 서피스의 그 부분만 대미지로 표시할 수 있습니다. 그러면 컴포지터는 서피스의 작은 일부만 복사하면 되므로 성능이 상당히 향상될 수 있습니다. 특히 임베디드 장치에서는 그렇습니다. 문자 사이에서 캐럿이 깜박일 때는 그 갱신에 대한 대미지를 제출하고, 사용자가 보기를 바꿀 때는 전체 서피스를 대미지로 표시하게 될 가능성이 큽니다. 이런 방식으로 모두가 더 적게 일하고, 사용자는 향상된 배터리 수명에 감사할 것입니다.
 
-**Note**: The Wayland protocol provides two requests for damaging surfaces:
-`damage` and `damage_buffer`. The former is effectively deprecated, and you
-should only use the latter. The difference between them is that `damage` takes
-into account all of the transforms affecting the surface, such as rotations,
-scale factor, and buffer position and clipping. The latter instead applies
-damage relative to the buffer, which is generally easier to reason about.
+**참고**: Wayland 프로토콜은 서피스에 대미지를 지정하기 위한 두 요청, `damage`와 `damage_buffer`를 제공합니다. 전자는 사실상 더 이상 권장되지 않으며, 후자만 사용해야 합니다. 차이는 `damage`가 회전, 스케일 팩터, 버퍼 위치와 클리핑 등 서피스에 영향을 주는 모든 변환을 고려한다는 점입니다. 후자는 대신 버퍼를 기준으로 상대적인 대미지를 적용하며, 일반적으로 추론하기가 더 쉽습니다.

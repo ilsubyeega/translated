@@ -1,10 +1,3 @@
-# XDG shell in depth
+# XDG 셸 자세히 보기
 
-So far we've managed to display something on-screen in a top-level application
-window, but there's more to XDG shell that we haven't fully appreciated yet.
-Even the simplest application would be well-served to implement the
-configuration lifecycle correctly, and xdg-shell offers useful features to more
-complex application as well. The full breadth of xdg-shell's feature set
-includes client/server negotiation on window size, multi-window hierarchies,
-client-side decorations, and semantic positioning for windows like context
-menus.
+지금까지 최상위 애플리케이션 창에 무언가를 화면에 표시하는 데 성공했습니다. 하지만 XDG 셸에는 아직 다루지 않은 내용이 더 있습니다. 가장 단순한 애플리케이션조차 구성 수명 주기를 올바르게 구현하면 더 나은 데스크톱 구성원이 될 수 있으며, xdg-shell은 더 복잡한 애플리케이션에도 유용한 기능을 제공합니다. xdg-shell 기능 전체에는 창 크기에 대한 클라이언트/서버 협상, 다중 창 계층, 클라이언트 측 장식, 그리고 컨텍스트 메뉴 같은 창을 위한 의미론적 위치 지정이 포함됩니다.
