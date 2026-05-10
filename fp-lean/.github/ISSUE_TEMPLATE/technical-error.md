@@ -1,14 +1,14 @@
 ---
-name: Technical error
-about: Descriptions of technical mistakes in the content of the book
+name: 기술적 오류
+about: 책 내용에 있는 기술적 실수를 설명합니다
 title: ''
 labels: ''
 assignees: ''
 
 ---
 
-Please quote the text that is incorrect:
+잘못된 텍스트를 인용해 주세요:
 
-> MISTAKE GOES HERE
+> 여기에 오류를 적어 주세요
 
-In what way is this incorrect?
+어떤 점이 잘못되었나요?

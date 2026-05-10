@@ -3,7 +3,7 @@ open Lake DSL
 
 
 package «earlyreturn» {
-  -- add package configuration options here
+  -- 여기에 패키지(package) 설정 옵션(configuration options)을 추가하세요
 }
 
 

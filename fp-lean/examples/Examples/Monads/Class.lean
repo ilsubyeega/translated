@@ -201,7 +201,7 @@ example : List Int → Int → (Int × List Int) := mapM increment
 #eval mapM increment [1, 2, 3, 4, 5] 0
 -- ANCHOR_END: mapMincrementOut
 
--- TODO fix error about unknown universe levels here
+-- TODO 여기의 알 수 없는 우주 수준(universe level) 오류를 수정하기
 -- evaluation steps : (State Int (List Int) : Type) {{{ mapMincrOutSteps }}}
 --   mapM increment [1, 2]
 --   ===>
@@ -223,7 +223,7 @@ example : List Int → Int → (Int × List Int) := mapM increment
 --   pure (hd :: tl)
 -- end evaluation steps
 
--- TODO same
+-- TODO 위와 동일
 -- evaluation steps : (State Int (List Int) : Type) {{{ mapMincrOutSteps }}}
 --   mapM increment []
 --   ===>

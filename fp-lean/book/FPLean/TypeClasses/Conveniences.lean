@@ -12,22 +12,22 @@ set_option verso.exampleModule "Examples.Classes"
 set_option pp.rawOnError true
 
 
-#doc (Manual) "Additional Conveniences" =>
+#doc (Manual) "추가 편의 기능(Additional Conveniences)" =>
 %%%
 tag := "type-class-conveniences"
 %%%
 
-# Constructor Syntax for Instances
+# 인스턴스를 위한 생성자 구문(Constructor Syntax for Instances)
 %%%
 tag := "instance-constructor-syntax"
 %%%
 
-Behind the scenes, type classes are structure types and instances are values of these types.
-The only differences are that Lean stores additional information about type classes, such as which parameters are output parameters, and that instances are registered for searching.
-While values that have structure types are typically defined using either {lit}`⟨...⟩` syntax or with braces and fields, and instances are typically defined using {kw}`where`, both syntaxes work for both kinds of definition.
+내부적으로 보면 타입 클래스(type class)는 구조체 타입(structure type)이고, 인스턴스(instance)는 그 타입의 값(value)이다.
+차이점은 Lean이 어떤 매개변수(parameter)가 출력 매개변수(output parameter)인지 같은 추가 정보를 타입 클래스에 대해 저장한다는 점, 그리고 인스턴스는 검색(search)을 위해 등록된다는 점뿐이다.
+보통 구조체 타입의 값은 {lit}`⟨...⟩` 구문이나 중괄호와 필드(field)를 사용해 정의하고, 인스턴스는 대개 {kw}`where`를 사용해 정의하지만, 사실 두 종류의 정의 모두에서 이 모든 문법이 사용할 수 있다.
 
 :::paragraph
-For example, a forestry application might represent trees as follows:
+예를 들어, 임업(forestry) 응용 프로그램(application)은 나무를 다음과 같이 표현할 수 있다.
 
 ```anchor trees
 structure Tree : Type where
@@ -46,11 +46,11 @@ def sloe : Tree where
   latinName := "Prunus spinosa"
   commonNames := ["sloe", "blackthorn"]
 ```
-All three syntaxes are equivalent.
+세 가지 구문은 모두 동등하다.
 :::
 
 :::paragraph
-Similarly, type class instances can be defined using all three syntaxes:
+마찬가지로 타입 클래스 인스턴스도 세 가지 구문을 모두 사용해 정의할 수 있다.
 
 ```anchor Display
 class Display (α : Type) where
@@ -65,30 +65,28 @@ instance : Display Tree :=
 instance : Display Tree where
   displayName t := t.latinName
 ```
-
-The {kw}`where` syntax is typically used for instances, while structures use either the curly-brace syntax or the {kw}`where` syntax.
-The {lit}`⟨...⟩` syntax can be useful when emphasizing that a structure type is very much like a tuple in which the fields happen to be named, but the names are not important at the moment.
-However, there are situations where it can make sense to use other alternatives.
-In particular, a library might provide a function that constructs an instance value.
-Placing a call to this function after {lit}`:=` in an instance declaration is the easiest way to use such a function.
+보통 인스턴스에는 {kw}`where` 구문을 사용하고, 구조체에는 중괄호 구문이나 {kw}`where` 구문을 사용한다.
+{lit}`⟨...⟩` 구문은 구조체 타입이 사실상 이름 붙은 필드를 가진 튜플(tuple)과 매우 비슷하며, 지금 당장은 그 이름들이 중요하지 않다는 점을 강조할 때 유용할 수 있다.
+하지만 다른 대안을 쓰는 것이 더 자연스러운 상황도 있다.
+특히 라이브러리(library)가 인스턴스 값을 만드는 함수를 제공할 수도 있는데, 이런 함수를 사용하려면 인스턴스 선언에서 {lit}`:=` 뒤에 그 함수 호출을 두는 방식이 가장 간단하다.
 :::
 
-# Examples
+# 예제(Examples)
 %%%
 tag := "example-command"
 %%%
 
-When experimenting with Lean code, definitions can be more convenient to use than {kw}`#eval` or {kw}`#check` commands.
-First off, definitions don't produce any output, which can help keep the reader's focus on the most interesting output.
-Secondly, it's easiest to write most Lean programs by starting with a type signature, allowing Lean to provide more assistance and better error messages while writing the program itself.
-On the other hand, {kw}`#eval` and {kw}`#check` are easiest to use in contexts where Lean is able to determine the type from the provided expression.
-Thirdly, {kw}`#eval` cannot be used with expressions whose types don't have {moduleName}`ToString` or {moduleName}`Repr` instances, such as functions.
-Finally, multi-step {kw}`do` blocks, {kw}`let`-expressions, and other syntactic forms that take multiple lines are particularly difficult to write with a type annotation in {kw}`#eval` or {kw}`#check`, simply because the required parenthesization can be difficult to predict.
+Lean 코드를 실험(experiment)할 때는 {kw}`#eval`이나 {kw}`#check` 명령(command)보다 정의(definition)를 사용하는 편이 더 편리할 수 있다.
+첫째, 정의는 출력을 만들지 않으므로 독자의 주의를 가장 흥미로운 출력에 더 잘 집중시킬 수 있다.
+둘째, 대부분의 Lean 프로그램은 타입 서명(type signature)에서 시작하는 편이 가장 작성하기 쉽고, 이렇게 하면 프로그램 자체를 쓰는 동안 Lean이 더 많은 도움과 더 나은 오류 메시지(error message)를 제공할 수 있다.
+반면 {kw}`#eval`과 {kw}`#check`는 Lean이 주어진 식(expression)만으로 타입을 결정할 수 있는 상황에서 가장 쓰기 쉽다.
+셋째, {moduleName}`ToString`이나 {moduleName}`Repr` 인스턴스가 없는 타입, 예를 들어 함수(function) 타입을 가진 식에는 {kw}`#eval`을 사용할 수 없다.
+마지막으로 여러 단계의 {kw}`do` 블록, {kw}`let` 식(expression), 그리고 여러 줄을 차지하는 다른 문법 형태는 {kw}`#eval`이나 {kw}`#check`에서 타입 주석(type annotation)과 함께 쓰기가 특히 까다롭다. 필요한 괄호(parenthesization)를 미리 예측하기 어렵기 때문이다.
 
 :::paragraph
-To work around these issues, Lean supports the explicit indication of examples in a source file.
-An example is like a definition without a name.
-For instance, a non-empty list of birds commonly found in Copenhagen's green spaces can be written:
+이 문제들을 피하기 위해 Lean은 소스 파일(source file) 안에서 예제를 명시적으로 나타내는 기능을 지원한다.
+예제(example)는 이름이 없는 정의와 비슷하다.
+예를 들어 코펜하겐의 녹지(green space)에서 흔히 볼 수 있는 새들의 비어 있지 않은 리스트(non-empty list)는 다음처럼 쓸 수 있다.
 
 ```anchor birdExample
 example : NonEmptyList String :=
@@ -99,13 +97,13 @@ example : NonEmptyList String :=
 :::
 
 :::paragraph
-Examples may define functions by accepting arguments:
+예제는 인수(argument)를 받아 함수를 정의할 수도 있다.
 
 ```anchor commAdd
 example (n : Nat) (k : Nat) : Bool :=
   n + k == k + n
 ```
-While this creates a function behind the scenes, this function has no name and cannot be called.
-Nonetheless, this is useful for demonstrating how a library can be used with arbitrary or unknown values of some given type.
-In source files, {kw}`example` declarations are best paired with comments that explain how the example illustrates the concepts of the library.
+이 선언은 내부적으로 함수를 만들지만, 그 함수에는 이름이 없으므로 호출할 수는 없다.
+그럼에도 이것은, 어떤 라이브러리(library)를 주어진 타입의 임의의 값 또는 아직 알 수 없는 값과 함께 어떻게 사용할 수 있는지 보여 주는 데 유용하다.
+소스 파일에서 {kw}`example` 선언은, 그 예제가 라이브러리의 개념을 어떻게 보여 주는지 설명하는 주석(comment)과 함께 둘 때 가장 효과적이다.
 :::

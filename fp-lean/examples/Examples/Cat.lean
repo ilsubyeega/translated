@@ -200,7 +200,7 @@ def two : IO Nat := pure 2
 
 namespace HelloName1
 -- ANCHOR: helloOne
--- This version uses only whitespace-sensitive layout
+-- 이 버전은 공백 민감 레이아웃(whitespace-sensitive layout)만 사용합니다
 def main : IO Unit := do
   let stdin ← IO.getStdin
   let stdout ← IO.getStdout
@@ -213,7 +213,7 @@ end HelloName1
 
 namespace HelloName2
 -- ANCHOR: helloTwo
--- This version is as explicit as possible
+-- 이 버전은 가능한 한 명시적(explicit)입니다
 def main : IO Unit := do {
   let stdin ← IO.getStdin;
   let stdout ← IO.getStdout;
@@ -227,7 +227,7 @@ end HelloName2
 
 namespace HelloName3
 -- ANCHOR: helloThree
--- This version uses a semicolon to put two actions on the same line
+-- 이 버전은 세미콜론(semicolon)을 사용해 두 동작(action)을 같은 줄에 둡니다
 def main : IO Unit := do
   let stdin ← IO.getStdin; let stdout ← IO.getStdout
 

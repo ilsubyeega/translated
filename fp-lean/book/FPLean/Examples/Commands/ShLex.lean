@@ -43,17 +43,17 @@ def shlex (cmd : String) : Except String (Array String) := do
     | .inSingle, _ =>
       current := current.getD "" |>.push c |> some
   match state with
-  | .inSingle => throw "Unclosed single quote"
-  | .inDouble => throw "Unclosed double quote"
-  | .escaped _ => throw "Unterminated escape"
+  | .inSingle => throw "닫히지 않은 작은따옴표(single quote)"
+  | .inDouble => throw "닫히지 않은 큰따옴표(double quote)"
+  | .escaped _ => throw "끝나지 않은 이스케이프(escape)"
   | .normal =>
     if let some curr := current then
       out := out.push curr
     return out
 
-/-! # Tests -/
+/-! # 테스트(Tests) -/
 
-/-! ## Basic cases -/
+/-! ## 기본 사례(Basic cases) -/
 
 /-- info: Except.ok #["ls", "-la"] -/
 #guard_msgs in
@@ -67,7 +67,7 @@ def shlex (cmd : String) : Except String (Array String) := do
 #guard_msgs in
 #eval shlex "   "
 
-/-! ## Quote handling -/
+/-! ## 따옴표 처리(Quote handling) -/
 
 /-- info: Except.ok #["echo", "dont"] -/
 #guard_msgs in
@@ -93,7 +93,7 @@ def shlex (cmd : String) : Except String (Array String) := do
 #guard_msgs in
 #eval shlex "echo \"\""
 
-/-! ## Escaping -/
+/-! ## 이스케이프 처리(Escaping) -/
 
 /-- info: Except.ok #["echo", "a b"] -/
 #guard_msgs in
@@ -120,7 +120,7 @@ def shlex (cmd : String) : Except String (Array String) := do
 #eval shlex "echo a\\\nb"
 
 
-/-! ## Mixed quotes and escapes -/
+/-! ## 따옴표와 이스케이프의 혼합(Mixed quotes and escapes) -/
 
 /-- info: Except.ok #["echo", "mixed 'quotes'"] -/
 #guard_msgs in
@@ -142,7 +142,7 @@ def shlex (cmd : String) : Except String (Array String) := do
 #guard_msgs in
 #eval shlex "echo 'single quoted string with \\ backslash'"
 
-/-! ## Whitespace-/
+/-! ## 공백(Whitespace) -/
 
 /-- info: Except.ok #["cmd", "with", "multiple", "spaces"] -/
 #guard_msgs in
@@ -156,7 +156,7 @@ def shlex (cmd : String) : Except String (Array String) := do
 #guard_msgs in
 #eval shlex "cmd with\nnewlines"
 
-/-! ## Complex combinations -/
+/-! ## 복합 조합(Complex combinations) -/
 
 /-- info: Except.ok #["echo", "foobar"] -/
 #guard_msgs in
@@ -178,10 +178,10 @@ def shlex (cmd : String) : Except String (Array String) := do
 #guard_msgs in
 #eval shlex "find . -name \"*\\{1,2\\}*\""
 
-/-! ## Potentially problematic edge cases -/
+/-! ## 잠재적으로 문제가 될 수 있는 경계 사례(Potentially problematic edge cases) -/
 
 
-/-- info: Except.error "Unterminated escape" -/
+/-- info: Except.error "끝나지 않은 이스케이프(escape)" -/
 #guard_msgs in
 #eval shlex "\\"
 
@@ -201,17 +201,17 @@ def shlex (cmd : String) : Except String (Array String) := do
 #guard_msgs in
 #eval shlex "echo \"foo\\z\""
 
-/-! ## Tricky error cases -/
+/-! ## 까다로운 오류 사례(Tricky error cases) -/
 
-/-- info: Except.error "Unclosed double quote" -/
+/-- info: Except.error "닫히지 않은 큰따옴표(double quote)" -/
 #guard_msgs in
 #eval shlex "echo \"unterminated"
 
-/-- info: Except.error "Unclosed single quote" -/
+/-- info: Except.error "닫히지 않은 작은따옴표(single quote)" -/
 #guard_msgs in
 #eval shlex "echo 'unterminated"
 
-/-- info: Except.error "Unterminated escape" -/
+/-- info: Except.error "끝나지 않은 이스케이프(escape)" -/
 #guard_msgs in
 #eval shlex "echo \\"
 
@@ -219,7 +219,7 @@ def shlex (cmd : String) : Except String (Array String) := do
 #guard_msgs in
 #eval shlex "echo \"nested \"quotes\"\""
 
-/-! ## Boundary cases -/
+/-! ## 경계 사례(Boundary cases) -/
 
 /-- info: Except.ok #["ab"] -/
 #guard_msgs in

@@ -2,7 +2,7 @@ import ExampleSupport
 
 set_option guard_msgs.diff true
 
--- Names in the chapter introduction
+-- 장 도입부(chapter introduction)에 나오는 이름들
 -- ANCHOR: chapterIntro
 example := Add
 example := Nat
@@ -334,10 +334,10 @@ class One (α : Type) where
 example {α : Type} := [One α, OfNat α 1]
 -- ANCHOR_END: OneExamples
 
--- Test that One works with OfNat _ 1
+-- One이 `OfNat _ 1`과 함께 동작하는지 테스트
 example [_root_.One α] : α := 1
 
--- Test the other ways around
+-- 반대 방향의 경우도 테스트
 example [_root_.OfNat α 1] : _root_.One α := inferInstance
 
 example [_root_.OfNat α 0] : _root_.Zero α := inferInstance
@@ -942,7 +942,7 @@ failed to prove index is valid, possible solutions:
 -/
 #check_msgs in
 -- ANCHOR: northernTreesEight
--- TODO ensure correct quote in book
+-- TODO 책(book)에서 인용(quote)이 올바른지 확인
 example := northernTrees[8]
 -- ANCHOR_END: northernTreesEight
 
@@ -976,7 +976,7 @@ def idahoSpiders : NonEmptyList String := {
 -- ANCHOR_END: idahoSpiders
 
 -- ANCHOR: firstSpider
-example : -- TODO there was a name overlap - check it
+example : -- TODO 이름(name) 겹침(overlap)이 있었으니 확인하기
   idahoSpiders.head = "Banded Garden Spider" := rfl
 -- ANCHOR_END: firstSpider
 
@@ -1063,7 +1063,7 @@ failed to prove index is valid, possible solutions:
 -/
 #check_msgs in
 -- ANCHOR: tenthSpider
--- TODO ensure correct quote
+-- TODO 인용(quote)이 올바른지 확인
 example := idahoSpiders[9]
 -- ANCHOR_END: tenthSpider
 
@@ -1109,7 +1109,7 @@ Hint: Additional diagnostic information may be available using the `set_option d
 -/
 #check_msgs in
 -- ANCHOR: functionEq
--- TODO quote check
+-- TODO 인용(quote) 확인
 example := (fun (x : Nat) => 1 + x) == (Nat.succ ·)
 -- ANCHOR_END: functionEq
 
@@ -1153,7 +1153,7 @@ instance {x : Pos} {y : Pos} : Decidable (x ≤ y) :=
 
 example : (fun (x : Nat) => 1 + x) = (Nat.succ ·) := by ext; simp +arith
 
--- Example for exercise
+-- 연습문제(exercise)를 위한 예시
 inductive Method where
   | GET
   | POST
@@ -1181,7 +1181,7 @@ Hint: Additional diagnostic information may be available using the `set_option d
 -/
 #check_msgs in
 -- ANCHOR: funEqDec
--- TODO quote check
+-- TODO 인용(quote) 확인
 example := if (fun (x : Nat) => 1 + x) = (Nat.succ ·) then "yes" else "no"
 -- ANCHOR_END: funEqDec
 
@@ -1380,7 +1380,7 @@ example : Functor.map (· + 5) [1, 2, 3] = [6, 7, 8] := rfl
 -- ANCHOR_END: mapList
 
 -- ANCHOR: mapOption
-example : Functor.map toString (some (List.cons 5 List.nil)) = some "[5]" := by decide +native -- TODO verify text and perhaps replace
+example : Functor.map toString (some (List.cons 5 List.nil)) = some "[5]" := by decide +native -- TODO 텍스트(text)를 검토하고 필요하면 교체하기
 -- ANCHOR_END: mapOption
 
 -- ANCHOR: mapListList
@@ -1445,7 +1445,7 @@ def concat [Append α] (xs : NonEmptyList α) : α :=
   catList xs.head xs.tail
 -- ANCHOR_END: concat
 
--- Just a quick test, not used in the book
+-- 빠른 테스트일 뿐이며 책(book)에서는 사용하지 않음
 -- ANCHOR: concatText
 example : concat idahoSpiders = "Banded Garden SpiderLong-legged Sac SpiderWolf SpiderHobo SpiderCat-faced Spider" := rfl
 -- ANCHOR_END: concatText
@@ -1474,7 +1474,7 @@ example : f ∘ g = fun y => f (g y) := rfl
 -- ANCHOR_END: compDef
 
 end Whatevs
--- Coercions
+-- 강제 형변환(Coercions)
 
 
 -- ANCHOR: drop
@@ -1493,7 +1493,7 @@ in the application
 -/
 #check_msgs in
 -- ANCHOR: dropPos
--- TODO quote check
+-- TODO 인용(quote) 확인
 example := [1, 2, 3, 4].drop (2 : Pos)
 -- ANCHOR_END: dropPos
 

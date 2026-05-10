@@ -207,7 +207,7 @@ similar datatypes DirTree.MyMonadLift.MonadLift MonadLift
 
 namespace T
 
--- These are replicated here to make sure we don't forget any important declarations
+-- 중요한 선언(declaration)을 빠뜨리지 않도록 여기에도 복제해 둡니다
 -- ANCHOR: MyReaderT
 def ReaderT (ρ : Type u) (m : Type u → Type v) (α : Type u) :
     Type (max u v) :=

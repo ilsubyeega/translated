@@ -1254,7 +1254,7 @@ structure Iso (α : Type u) (β : Type u) : Type u where
   comp2 : outOf ∘ into = id
 
 
--- Standard library copies without universe parameters
+-- 우주 매개변수(universe parameters) 없이 표준 라이브러리(standard library)를 복사한 버전
 namespace StdLibNoUni
 open SubVerso.Examples
 
@@ -1286,7 +1286,7 @@ namespace Prod
 %show_name snd as fakeSnd
 end Prod
 
--- Justify the claim in the text that Prod could be used instead of PPoint
+-- 본문(text)에서 PPoint 대신 Prod를 사용할 수 있다고 한 주장을 정당화합니다
 def iso_Prod_PPoint {α : Type} : Iso (Prod α α) (PPoint α) := by
   constructor
   case into => apply (fun prod => PPoint.mk prod.fst prod.snd)
@@ -1531,7 +1531,7 @@ end Nested
 def sevens : String × Int × Nat := ("VII", 7, 4 + 3)
 -- ANCHOR_END: sevens
 
--- Backing up that they are equivalent
+-- 둘이 동치(equivalent)임을 뒷받침합니다
 example : Nested.sevens = sevens := by rfl
 
 
@@ -1627,7 +1627,7 @@ def take (n : Nat) (xs : List α) : List α :=
 -- ANCHOR_END: takeOne
 
 
--- sum notation
+-- sum 표기(notation)
 example : (Sum α β) = (α ⊕ β) := by rfl
 
 def Exhausts (α : Type) (xs : List α) := (x : α) → x ∈ xs
@@ -1772,7 +1772,7 @@ def allFirewood : List Firewood := [
 
 end
 
--- Example solution
+-- 예시 해답(example solution)
 def zip {α β : Type} (xs : List α) (ys : List β) : List (α × β) :=
   match xs with
   | [] => []
@@ -2559,13 +2559,13 @@ end
 namespace Ex
 -- ANCHOR: RectangularPrism
 structure RectangularPrism where
-  -- Exercise
+  -- 연습문제(Exercise)
 
-def volume : RectangularPrism → Float := fun _ => 0.0 -- Exercise
+def volume : RectangularPrism → Float := fun _ => 0.0 -- 연습문제(Exercise)
 
 structure Segment where
-  -- Exercise
+  -- 연습문제(Exercise)
 
-def length : Segment → Float := fun _ => 0.0 -- Exercise
+def length : Segment → Float := fun _ => 0.0 -- 연습문제(Exercise)
 
 -- ANCHOR_END: RectangularPrism

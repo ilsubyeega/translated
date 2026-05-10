@@ -12,25 +12,25 @@ set_option verso.exampleProject "../examples"
 
 set_option verso.exampleModule "Examples.Intro"
 
-#doc (Manual) "Polymorphism" =>
+#doc (Manual) "다형성" =>
 %%%
 tag := "polymorphism"
 %%%
 
-Just as in most languages, types in Lean can take arguments.
-For instance, the type {anchorTerm fragments}`List Nat` describes lists of natural numbers, {anchorTerm fragments}`List String` describes lists of strings, and {anchorTerm fragments}`List (List Point)` describes lists of lists of points.
-This is very similar to {CSharp}`List<Nat>`, {CSharp}`List<String>`, or {CSharp}`List<List<Point>>` in a language like C# or Java.
-Just as Lean uses a space to pass an argument to a function, it uses a space to pass an argument to a type.
+대부분의 언어와 마찬가지로, Lean의 타입(type)도 인수(argument)를 받을 수 있다.
+예를 들어 {anchorTerm fragments}`List Nat`는 자연수(natural number) 리스트를 설명하고, {anchorTerm fragments}`List String`은 문자열(string) 리스트를 설명하며, {anchorTerm fragments}`List (List Point)`는 점(point) 리스트들의 리스트를 설명한다.
+이는 C#이나 Java 같은 언어의 {CSharp}`List<Nat>`, {CSharp}`List<String>`, {CSharp}`List<List<Point>>`와 매우 비슷하다.
+Lean이 함수(function)에 인수를 전달할 때 공백(space)을 사용하듯, 타입에 인수를 전달할 때도 공백을 사용한다.
 
-In functional programming, the term _polymorphism_ typically refers to datatypes and definitions that take types as arguments.
-This is different from the object-oriented programming community, where the term typically refers to subclasses that may override some behavior of their superclass.
-In this book, “polymorphism” always refers to the first sense of the word.
-These type arguments can be used in the datatype or definition, which allows the same datatype or definition to be used with any type that results from replacing the arguments' names with some other types.
+함수형 프로그래밍(functional programming)에서 _다형성(polymorphism)_ 이라는 용어는 보통 타입을 인수로 받는 데이터형(datatype)과 정의(definition)를 가리킨다.
+이는 객체지향 프로그래밍(object-oriented programming) 공동체에서 이 용어가 대개 슈퍼클래스(superclass)의 일부 동작을 재정의(override)할 수 있는 하위 클래스(subclass)를 가리키는 것과는 다르다.
+이 책에서 “다형성”은 항상 첫 번째 의미만을 뜻한다.
+이런 타입 인수(type argument)는 데이터형이나 정의 안에서 사용할 수 있으므로, 인수 이름을 다른 타입으로 바꿔 넣기만 하면 같은 데이터형이나 정의를 임의의 타입과 함께 사용할 수 있다.
 
 :::paragraph
-The {anchorName Point}`Point` structure requires that both the {anchorName Point}`x` and {anchorName Point}`y` fields are {anchorName Point}`Float`s.
-There is, however, nothing about points that require a specific representation for each coordinate.
-A polymorphic version of {anchorName Point}`Point`, called {anchorName PPoint}`PPoint`, can take a type as an argument, and then use that type for both fields:
+{anchorName Point}`Point` 구조체는 {anchorName Point}`x`, {anchorName Point}`y` 필드가 모두 {anchorName Point}`Float`이어야 한다.
+하지만 점(point)이라는 개념 자체가 각 좌표(coordinate)의 구체적 표현(representation)을 특정하지는 않는다.
+{anchorName Point}`Point`의 다형적 버전인 {anchorName PPoint}`PPoint`는 타입을 하나의 인수로 받아, 그 타입을 두 필드 모두에 사용할 수 있다.
 
 ```anchor PPoint
 structure PPoint (α : Type) where
@@ -40,41 +40,40 @@ structure PPoint (α : Type) where
 
 :::
 
-Just as a function definition's arguments are written immediately after the name being defined, a structure's arguments are written immediately after the structure's name.
-It is customary to use Greek letters to name type arguments in Lean when no more specific name suggests itself.
-{anchorTerm PPoint}`Type` is a type that describes other types, so {anchorName Nat}`Nat`, {anchorTerm fragments}`List String`, and {anchorTerm fragments}`PPoint Int` all have type {anchorTerm PPoint}`Type`.
+함수 정의(definition)의 인수를 정의되는 이름 바로 뒤에 쓰는 것처럼, 구조체의 인수도 구조체 이름 바로 뒤에 쓴다.
+보다 구체적인 이름이 떠오르지 않을 때 Lean에서는 타입 인수 이름으로 그리스 문자(Greek letter)를 쓰는 것이 관례이다.
+{anchorTerm PPoint}`Type`은 다른 타입을 설명하는 타입이므로, {anchorName Nat}`Nat`, {anchorTerm fragments}`List String`, {anchorTerm fragments}`PPoint Int`는 모두 {anchorTerm PPoint}`Type` 타입을 가진다.
 
 :::paragraph
-Just like {anchorName fragments}`List`, {anchorName PPoint}`PPoint` can be used by providing a specific type as its argument:
+{anchorName fragments}`List`와 마찬가지로 {anchorName PPoint}`PPoint`도 구체적인 타입을 인수로 주어 사용할 수 있다.
 
 ```anchor natPoint
 def natOrigin : PPoint Nat :=
   { x := Nat.zero, y := Nat.zero }
 ```
 
-In this example, both fields are expected to be {anchorName natPoint}`Nat`s.
-Just as a function is called by replacing its argument variables with its argument values, providing {anchorName PPoint}`PPoint` with the type {anchorName fragments}`Nat` as an argument yields a structure in which the fields {anchorName PPoint}`x` and {anchorName PPoint}`y` have the type {anchorName fragments}`Nat`, because the argument name {anchorName PPoint}`α` has been replaced by the argument type {anchorName fragments}`Nat`.
-Types are ordinary expressions in Lean, so passing arguments to polymorphic types (like {anchorName PPoint}`PPoint`) doesn't require any special syntax.
+이 예에서 두 필드는 모두 {anchorName natPoint}`Nat`일 것으로 기대된다.
+함수 호출(function call)이 인수 변수(argument variable)를 실제 인수 값으로 바꿔 넣는 것처럼, {anchorName PPoint}`PPoint`에 타입 {anchorName fragments}`Nat`을 인수로 제공하면 필드 {anchorName PPoint}`x`, {anchorName PPoint}`y`의 타입이 {anchorName fragments}`Nat`인 구조체가 된다. 인수 이름 {anchorName PPoint}`α`가 인수 타입 {anchorName fragments}`Nat`으로 치환되기 때문이다.
+Lean에서 타입은 보통의 식(expression)이므로, {anchorName PPoint}`PPoint` 같은 다형적 타입에 인수를 전달하는 데 별도 문법은 필요하지 않다.
 :::
 
 :::paragraph
-Definitions may also take types as arguments, which makes them polymorphic.
-The function {anchorName replaceX}`replaceX` replaces the {anchorName replaceX}`x` field of a {anchorName replaceX}`PPoint` with a new value.
-In order to allow {anchorName replaceX}`replaceX` to work with _any_ polymorphic point, it must be polymorphic itself.
-This is achieved by having its first argument be the type of the point's fields, with later arguments referring back to the first argument's name.
+정의도 타입을 인수로 받을 수 있으며, 그러면 그 정의 역시 다형적이 된다.
+함수 {anchorName replaceX}`replaceX`는 {anchorName replaceX}`PPoint`의 {anchorName replaceX}`x` 필드를 새 값으로 바꾼다.
+{anchorName replaceX}`replaceX`가 _모든_ 다형적 점에서 동작하게 하려면, 이 함수 자체도 다형적이어야 한다.
+이를 위해 첫 번째 인수를 점의 필드 타입으로 두고, 이후 인수들이 첫 번째 인수의 이름을 참조하도록 한다.
 
 ```anchor replaceX
 def replaceX (α : Type) (point : PPoint α) (newX : α) : PPoint α :=
   { point with x := newX }
 ```
 
-In other words, when the types of the arguments {anchorName replaceX}`point` and {anchorName replaceX}`newX` mention {anchorName replaceX}`α`, they are referring to _whichever type was provided as the first argument_.
-This is similar to the way that function argument names refer to the values that were provided when they occur in the function's body.
+즉, 인수 {anchorName replaceX}`point`, {anchorName replaceX}`newX`의 타입이 {anchorName replaceX}`α`를 언급할 때, 그것은 _첫 번째 인수로 제공된 바로 그 타입_ 을 가리킨다.
+이는 함수 본문(body)에서 함수 인수 이름이 호출 시 제공된 값을 가리키는 방식과 비슷하다.
 :::
 
 :::paragraph
-
-This can be seen by asking Lean to check the type of {anchorName replaceX}`replaceX`, and then asking it to check the type of {anchorTerm replaceXNatOriginFiveT}`replaceX Nat`.
+이는 Lean에게 {anchorName replaceX}`replaceX`의 타입을 확인하게 하고, 이어서 {anchorTerm replaceXNatOriginFiveT}`replaceX Nat`의 타입을 확인하게 해 보면 알 수 있다.
 
 ```anchorTerm replaceXT
 #check (replaceX)
@@ -84,9 +83,9 @@ This can be seen by asking Lean to check the type of {anchorName replaceX}`repla
 replaceX : (α : Type) → PPoint α → α → PPoint α
 ```
 
-This function type includes the _name_ of the first argument, and later arguments in the type refer back to this name.
-Just as the value of a function application is found by replacing the argument name with the provided argument value in the function's body, the type of a function application is found by replacing the argument's name with the provided value in the function's return type.
-Providing the first argument, {anchorName replaceXNatT}`Nat`, causes all occurrences of {anchorName replaceX}`α` in the remainder of the type to be replaced with {anchorName replaceXNatT}`Nat`:
+이 함수 타입(function type)은 첫 번째 인수의 _이름(name)_ 을 포함하고 있으며, 이후 인수 타입들은 이 이름을 다시 참조한다.
+함수 적용(function application)의 값이 함수 본문에서 인수 이름을 실제 값으로 치환하여 구해지듯, 함수 적용의 타입은 반환 타입(return type) 안에서 인수 이름을 실제 값으로 치환하여 구해진다.
+첫 번째 인수 {anchorName replaceXNatT}`Nat`을 제공하면, 타입의 나머지 부분에 있는 모든 {anchorName replaceX}`α`가 {anchorName replaceXNatT}`Nat`으로 치환된다.
 
 ```anchorTerm replaceXNatT
 #check replaceX Nat
@@ -96,7 +95,7 @@ Providing the first argument, {anchorName replaceXNatT}`Nat`, causes all occurre
 replaceX Nat : PPoint Nat → Nat → PPoint Nat
 ```
 
-Because the remaining arguments are not explicitly named, no further substitution occurs as more arguments are provided:
+남은 인수들은 이름이 명시되어 있지 않으므로, 더 많은 인수를 제공해도 추가 치환은 일어나지 않는다.
 
 ```anchorTerm replaceXNatOriginT
 #check replaceX Nat natOrigin
@@ -117,7 +116,7 @@ replaceX Nat natOrigin 5 : PPoint Nat
 :::
 
 :::paragraph
-The fact that the type of the whole function application expression was determined by passing a type as an argument has no bearing on the ability to evaluate it.
+전체 함수 적용식(function application expression)의 타입이 타입 인수를 전달하여 결정되었다는 사실은, 그 식을 평가할 수 있는지 여부와는 관계가 없다.
 
 ```anchorTerm replaceXNatOriginFiveV
 #eval replaceX Nat natOrigin 5
@@ -130,9 +129,9 @@ The fact that the type of the whole function application expression was determin
 :::
 
 :::paragraph
-Polymorphic functions work by taking a named type argument and having later types refer to the argument's name.
-However, there's nothing special about type arguments that allows them to be named.
-Given a datatype that represents positive or negative signs:
+다형적 함수는 이름 붙은 타입 인수(named type argument)를 받고, 이후 타입이 그 이름을 참조하는 방식으로 동작한다.
+하지만 이름을 붙일 수 있다는 점에서 타입 인수만 특별한 것은 아니다.
+양수 또는 음수 부호(sign)를 나타내는 데이터형(datatype)이 있다고 하자.
 
 ```anchor Sign
 inductive Sign where
@@ -143,8 +142,8 @@ inductive Sign where
 :::
 
 :::paragraph
-it is possible to write a function whose argument is a sign.
-If the argument is positive, the function returns a {anchorName posOrNegThree}`Nat`, while if it's negative, it returns an {anchorName posOrNegThree}`Int`:
+그러면 인수로 부호를 받는 함수를 작성할 수 있다.
+인수가 양수면 함수는 {anchorName posOrNegThree}`Nat`를 반환하고, 음수면 {anchorName posOrNegThree}`Int`를 반환한다.
 
 ```anchor posOrNegThree
 def posOrNegThree (s : Sign) :
@@ -154,14 +153,14 @@ def posOrNegThree (s : Sign) :
   | Sign.neg => (-3 : Int)
 ```
 
-Because types are first class and can be computed using the ordinary rules of the Lean language, they can be computed by pattern-matching against a datatype.
-When Lean is checking this function, it uses the fact that the {kw}`match`-expression in the function's body corresponds to the {kw}`match`-expression in the type to make {anchorName posOrNegThree}`Nat` be the expected type for the {anchorName Sign}`pos` case and to make {anchorName posOrNegThree}`Int` be the expected type for the {anchorName Sign}`neg` case.
+타입이 일급(first-class)이므로, Lean 언어의 일반 규칙으로 계산될 수 있고, 따라서 데이터형에 대한 패턴 매칭(pattern matching)을 통해서도 계산될 수 있다.
+Lean이 이 함수를 검사할 때는 함수 본문의 {kw}`match` 식이 타입의 {kw}`match` 식에 대응한다는 사실을 이용하여, {anchorName Sign}`pos` 경우에는 {anchorName posOrNegThree}`Nat`이 기대 타입(expected type)이 되게 하고, {anchorName Sign}`neg` 경우에는 {anchorName posOrNegThree}`Int`가 기대 타입이 되게 한다.
 
 :::
 
 :::paragraph
-Applying {anchorName posOrNegThree}`posOrNegThree` to {anchorName Sign}`pos` results in the argument name {anchorName posOrNegThree}`s` in both the body of the function and its return type being replaced by {anchorName Sign}`pos`.
-Evaluation can occur both in the expression and its type:
+{anchorName posOrNegThree}`posOrNegThree`를 {anchorName Sign}`pos`에 적용하면, 함수 본문과 반환 타입 양쪽에 있는 인수 이름 {anchorName posOrNegThree}`s`가 모두 {anchorName Sign}`pos`로 치환된다.
+식과 그 타입 양쪽에서 평가가 일어날 수 있다.
 
 ```anchorEvalSteps posOrNegThreePos
 (posOrNegThree Sign.pos :
@@ -179,15 +178,15 @@ Evaluation can occur both in the expression and its type:
 
 :::
 
-# Linked Lists
+# 연결 리스트(linked list)
 %%%
 tag := "linked-lists"
 %%%
 
 :::paragraph
-Lean's standard library includes a canonical linked list datatype, called {anchorName fragments}`List`, and special syntax that makes it more convenient to use.
-Lists are written in square brackets.
-For instance, a list that contains the prime numbers less than 10 can be written:
+Lean의 표준 라이브러리에는 정준 연결 리스트 데이터형(canonical linked list datatype)인 {anchorName fragments}`List`가 포함되어 있고, 이를 더 편하게 쓰게 해 주는 특별한 문법도 있다.
+리스트는 대괄호(square bracket)로 쓴다.
+예를 들어 10보다 작은 소수(prime number)를 담은 리스트는 다음처럼 쓸 수 있다.
 
 ```anchor primesUnder10
 def primesUnder10 : List Nat := [2, 3, 5, 7]
@@ -196,7 +195,7 @@ def primesUnder10 : List Nat := [2, 3, 5, 7]
 :::
 
 :::paragraph
-Behind the scenes, {anchorName List}`List` is an inductive datatype, defined like this:
+내부적으로 {anchorName List}`List`는 귀납적 데이터형이며, 다음과 같이 정의된다.
 
 ```anchor List
 inductive List (α : Type) where
@@ -204,34 +203,34 @@ inductive List (α : Type) where
   | cons : α → List α → List α
 ```
 
-The actual definition in the standard library is slightly different, because it uses features that have not yet been presented, but it is substantially similar.
-This definition says that {anchorName List}`List` takes a single type as its argument, just as {anchorName PPoint}`PPoint` did.
-This type is the type of the entries stored in the list.
-According to the constructors, a {anchorTerm List}`List α` can be built with either {anchorName List}`nil` or {anchorName List}`cons`.
-The constructor {anchorName List}`nil` represents empty lists and the constructor {anchorName List}`cons` is used for non-empty lists.
-The first argument to {anchorName List}`cons` is the head of the list, and the second argument is its tail.
-A list that contains $`n` entries contains $`n` {anchorName List}`cons` constructors, the last of which has {anchorName List}`nil` as its tail.
+표준 라이브러리에 있는 실제 정의는 아직 소개하지 않은 기능을 사용하기 때문에 약간 다르지만, 본질적으로는 매우 비슷하다.
+이 정의는 {anchorName List}`List`가 {anchorName PPoint}`PPoint`와 마찬가지로 하나의 타입을 인수로 받는다고 말해 준다.
+이 타입은 리스트에 저장되는 원소(entry)의 타입이다.
+생성자(constructor)에 따르면 {anchorTerm List}`List α`는 {anchorName List}`nil` 또는 {anchorName List}`cons`로 만들어질 수 있다.
+{anchorName List}`nil` 생성자는 빈 리스트(empty list)를 나타내고, {anchorName List}`cons` 생성자는 비어 있지 않은 리스트에 사용된다.
+{anchorName List}`cons`의 첫 번째 인수는 리스트의 머리(head)이고, 두 번째 인수는 꼬리(tail)이다.
+$`n`개의 원소를 담은 리스트는 $`n`개의 {anchorName List}`cons` 생성자를 가지며, 마지막 생성자의 꼬리는 {anchorName List}`nil`이다.
 
 :::
 
 :::paragraph
-The {anchorName primesUnder10}`primesUnder10` example can be written more explicitly by using {anchorName List}`List`'s constructors directly:
+{anchorName primesUnder10}`primesUnder10` 예제는 {anchorName List}`List`의 생성자를 직접 사용해 더 명시적으로 쓸 수도 있다.
 
 ```anchor explicitPrimesUnder10
 def explicitPrimesUnder10 : List Nat :=
   List.cons 2 (List.cons 3 (List.cons 5 (List.cons 7 List.nil)))
 ```
 
-These two definitions are completely equivalent, but {anchorName primesUnder10}`primesUnder10` is much easier to read than {anchorName explicitPrimesUnder10}`explicitPrimesUnder10`.
+이 두 정의는 완전히 동등하지만, {anchorName explicitPrimesUnder10}`explicitPrimesUnder10`보다 {anchorName primesUnder10}`primesUnder10` 쪽이 훨씬 읽기 쉽다.
 :::
 
 :::paragraph
-Functions that consume {anchorName List}`List`s can be defined in much the same way as functions that consume {anchorName Nat}`Nat`s.
-Indeed, one way to think of a linked list is as a {anchorName Nat}`Nat` that has an extra data field dangling off each {anchorName Nat}`succ` constructor.
-From this point of view, computing the length of a list is the process of replacing each {anchorName List}`cons` with a {anchorName Nat}`succ` and the final {anchorName List}`nil` with a {anchorName Nat}`zero`.
-Just as {anchorName replaceX}`replaceX` took the type of the fields of the point as an argument, {anchorName length1EvalSummary}`length` takes the type of the list's entries.
-For example, if the list contains strings, then the first argument is {anchorName length1EvalSummary}`String`: {anchorEvalStep length1EvalSummary 0}`length String ["Sourdough", "bread"]`.
-It should compute like this:
+{anchorName List}`List`를 소비하는 함수는 {anchorName Nat}`Nat`을 소비하는 함수와 거의 같은 방식으로 정의할 수 있다.
+실제로 연결 리스트를, 각 {anchorName Nat}`succ` 생성자에 추가 데이터 필드 하나가 매달린 {anchorName Nat}`Nat`이라고 생각할 수도 있다.
+이 관점에서 리스트의 길이(length)를 계산하는 일은 각 {anchorName List}`cons`를 {anchorName Nat}`succ`로, 마지막 {anchorName List}`nil`을 {anchorName Nat}`zero`로 바꾸는 과정이다.
+{anchorName replaceX}`replaceX`가 점의 필드 타입을 인수로 받았던 것처럼, {anchorName length1EvalSummary}`length`도 리스트 원소 타입을 인수로 받는다.
+예를 들어 리스트가 문자열을 담고 있다면 첫 번째 인수는 {anchorName length1EvalSummary}`String`이다. 즉, {anchorEvalStep length1EvalSummary 0}`length String ["Sourdough", "bread"]`이다.
+이 계산은 다음처럼 진행되어야 한다.
 
 ```anchorEvalSteps length1EvalSummary
 length String ["Sourdough", "bread"]
@@ -250,9 +249,8 @@ Nat.succ (Nat.succ Nat.zero)
 :::
 
 :::paragraph
-
-The definition of {anchorName length1}`length` is both polymorphic (because it takes the list entry type as an argument) and recursive (because it refers to itself).
-Generally, functions follow the shape of the data: recursive datatypes lead to recursive functions, and polymorphic datatypes lead to polymorphic functions.
+{anchorName length1}`length`의 정의는 다형적(리스트 원소 타입을 인수로 받기 때문)인 동시에 재귀적(자기 자신을 참조하기 때문)이기도 하다.
+일반적으로 함수는 데이터의 모양(shape)을 따른다. 재귀적 데이터형은 재귀 함수로 이어지고, 다형적 데이터형은 다형적 함수로 이어진다.
 
 ```anchor length1
 def length (α : Type) (xs : List α) : Nat :=
@@ -263,11 +261,11 @@ def length (α : Type) (xs : List α) : Nat :=
 
 :::
 
-Names such as {lit}`xs` and {lit}`ys` are conventionally used to stand for lists of unknown values.
-The {lit}`s` in the name indicates that they are plural, so they are pronounced “exes” and “whys” rather than “x s” and “y s”.
+{lit}`xs`, {lit}`ys` 같은 이름은 관례적으로 알 수 없는 값들의 리스트를 뜻하는 데 사용된다.
+이름 끝의 {lit}`s`는 복수(plural)임을 나타내므로, 이는 “x s”, “y s”가 아니라 “exes”, “whys”처럼 발음한다.
 
 :::paragraph
-To make it easier to read functions on lists, the bracket notation {anchorTerm length2}`[]` can be used to pattern-match against {anchorName List}`nil`, and an infix {anchorTerm length2}`::` can be used in place of {anchorName List}`cons`:
+리스트에 대한 함수를 더 읽기 쉽게 만들기 위해, 대괄호 표기 {anchorTerm length2}`[]`를 {anchorName List}`nil`에 대한 패턴 매칭에 사용할 수 있고, 중위(infix) 연산자 {anchorTerm length2}`::`를 {anchorName List}`cons` 대신 사용할 수도 있다.
 
 ```anchor length2
 def length (α : Type) (xs : List α) : Nat :=
@@ -278,24 +276,24 @@ def length (α : Type) (xs : List α) : Nat :=
 
 :::
 
-# Implicit Arguments
+# 암시적 인수
 %%%
 tag := "implicit-parameters"
 %%%
 
 :::paragraph
-Both {anchorName replaceX}`replaceX` and {anchorName length1}`length` are somewhat bureaucratic to use, because the type argument is typically uniquely determined by the later values.
-Indeed, in most languages, the compiler is perfectly capable of determining type arguments on its own, and only occasionally needs help from users.
-This is also the case in Lean.
-Arguments can be declared _implicit_ by wrapping them in curly braces instead of parentheses when defining a function.
-For example, a version of {anchorName replaceXImp}`replaceX` with an implicit type argument looks like this:
+{anchorName replaceX}`replaceX`와 {anchorName length1}`length`는 둘 다 사용하기에 다소 관료적(bureaucratic)이다. 타입 인수는 대개 뒤의 값들에 의해 유일하게 결정되기 때문이다.
+실제로 대부분의 언어에서 컴파일러는 타입 인수를 스스로 결정할 수 있으며, 사용자 도움이 필요한 경우는 드물다.
+Lean도 마찬가지이다.
+함수를 정의할 때 괄호 대신 중괄호로 감싸면 인수를 _암시적(implicit)_ 으로 선언할 수 있다.
+예를 들어 타입 인수를 암시적으로 만든 {anchorName replaceXImp}`replaceX` 버전은 다음과 같다.
 
 ```anchor replaceXImp
 def replaceX {α : Type} (point : PPoint α) (newX : α) : PPoint α :=
   { point with x := newX }
 ```
 
-It can be used with {anchorName replaceXImpNat}`natOrigin` without providing {anchorName NatDoubleFour}`Nat` explicitly, because Lean can _infer_ the value of {anchorName replaceXImp}`α` from the later arguments:
+이 버전은 {anchorName replaceXImpNat}`natOrigin`과 함께 사용할 때 {anchorName NatDoubleFour}`Nat`를 명시하지 않아도 된다. Lean이 뒤의 인수들로부터 {anchorName replaceXImp}`α`의 값을 _추론(infer)_ 할 수 있기 때문이다.
 
 ```anchor replaceXImpNat
 #eval replaceX natOrigin 5
@@ -308,8 +306,7 @@ It can be used with {anchorName replaceXImpNat}`natOrigin` without providing {an
 :::
 
 :::paragraph
-
-Similarly, {anchorName lengthImp}`length` can be redefined to take the entry type implicitly:
+비슷하게 {anchorName lengthImp}`length`도 원소 타입을 암시적으로 받도록 다시 정의할 수 있다.
 
 ```anchor lengthImp
 def length {α : Type} (xs : List α) : Nat :=
@@ -318,7 +315,7 @@ def length {α : Type} (xs : List α) : Nat :=
   | y :: ys => Nat.succ (length ys)
 ```
 
-This {anchorName lengthImp}`length` function can be applied directly to {anchorName lengthImpPrimes}`primesUnder10`:
+이 {anchorName lengthImp}`length` 함수는 {anchorName lengthImpPrimes}`primesUnder10`에 직접 적용할 수 있다.
 
 ```anchor lengthImpPrimes
 #eval length primesUnder10
@@ -331,7 +328,7 @@ This {anchorName lengthImp}`length` function can be applied directly to {anchorN
 :::
 
 :::paragraph
-In the standard library, Lean calls this function {anchorName lengthExpNat}`List.length`, which means that the dot syntax that is used for structure field access can also be used to find the length of a list:
+표준 라이브러리에서 Lean은 이 함수를 {anchorName lengthExpNat}`List.length`라고 부른다. 즉, 구조체 필드 접근에 쓰이는 점 표기법(dot syntax)을 리스트 길이를 구하는 데에도 사용할 수 있다.
 
 ```anchor lengthDotPrimes
 #eval primesUnder10.length
@@ -344,9 +341,9 @@ In the standard library, Lean calls this function {anchorName lengthExpNat}`List
 :::
 
 :::paragraph
-Just as C# and Java require type arguments to be provided explicitly from time to time, Lean is not always capable of finding implicit arguments.
-In these cases, they can be provided using their names.
-For example, a version of {anchorName lengthExpNat}`List.length` that only works for lists of integers can be specified by setting {anchorTerm lengthExpNat}`α` to {anchorName lengthExpNat}`Int`:
+C#과 Java에서 가끔 타입 인수를 명시적으로 제공해야 하듯이, Lean도 항상 암시적 인수를 찾아낼 수 있는 것은 아니다.
+이런 경우에는 이름을 사용해 암시적 인수를 제공할 수 있다.
+예를 들어 정수 리스트에만 작동하는 {anchorName lengthExpNat}`List.length` 버전은 {anchorTerm lengthExpNat}`α`를 {anchorName lengthExpNat}`Int`로 설정하여 지정할 수 있다.
 
 ```anchor lengthExpNat
 #check List.length (α := Int)
@@ -358,30 +355,30 @@ List.length : List Int → Nat
 
 :::
 
-# More Built-In Datatypes
+# 더 많은 내장 데이터형
 %%%
 tag := "more-built-in-types"
 %%%
 
-In addition to lists, Lean's standard library contains a number of other structures and inductive datatypes that can be used in a variety of contexts.
+리스트 외에도 Lean의 표준 라이브러리에는 다양한 맥락(context)에서 사용할 수 있는 여러 구조체와 귀납적 데이터형이 들어 있다.
 
 ## {lit}`Option`
 %%%
 tag := "Option"
 %%%
-Not every list has a first entry—some lists are empty.
-Many operations on collections may fail to find what they are looking for.
-For instance, a function that finds the first entry in a list may not find any such entry.
-It must therefore have a way to signal that there was no first entry.
+모든 리스트에 첫 번째 원소가 있는 것은 아니다. 어떤 리스트는 비어 있다.
+컬렉션(collection)에 대한 많은 연산은 원하는 것을 찾지 못할 수 있다.
+예를 들어 리스트에서 첫 번째 원소를 찾는 함수는 아무 원소도 찾지 못할 수 있다.
+그러므로 “첫 번째 원소가 없었다”는 사실을 알릴 방법이 필요하다.
 
-Many languages have a {CSharp}`null` value that represents the absence of a value.
-Instead of equipping existing types with a special {CSharp}`null` value, Lean provides a datatype called {anchorName Option}`Option` that equips some other type with an indicator for missing values.
-For instance, a nullable {anchorName fragments}`Int` is represented by {anchorTerm nullOne}`Option Int`, and a nullable list of strings is represented by the type {anchorTerm fragments}`Option (List String)`.
-Introducing a new type to represent nullability means that the type system ensures that checks for {CSharp}`null` cannot be forgotten, because an {anchorTerm nullOne}`Option Int` can't be used in a context where an {anchorName nullOne}`Int` is expected.
+많은 언어에는 값이 없음을 나타내는 {CSharp}`null` 값이 있다.
+Lean은 기존 타입에 특별한 {CSharp}`null` 값을 넣는 대신, 다른 타입에 “값 없음” 표시자를 덧붙이는 {anchorName Option}`Option`이라는 데이터형을 제공한다.
+예를 들어 nullable {anchorName fragments}`Int`는 {anchorTerm nullOne}`Option Int`로 표현되고, 문자열 리스트의 nullable 버전은 {anchorTerm fragments}`Option (List String)`으로 표현된다.
+nullability를 표현하기 위해 새로운 타입을 도입하면 타입 시스템이 {CSharp}`null` 검사(check)를 잊지 않도록 보장한다. {anchorTerm nullOne}`Option Int`는 {anchorName nullOne}`Int`가 기대되는 문맥(context)에서 사용할 수 없기 때문이다.
 
 :::paragraph
-{anchorName Option}`Option` has two constructors, called {anchorName Option}`some` and {anchorName Option}`none`, that respectively represent the non-null and null versions of the underlying type.
-The non-null constructor, {anchorName Option}`some`, contains the underlying value, while {anchorName Option}`none` takes no arguments:
+{anchorName Option}`Option`에는 {anchorName Option}`some`, {anchorName Option}`none`이라는 두 생성자가 있다. 이 둘은 각각 기반 타입(underlying type)의 non-null 버전과 null 버전을 나타낸다.
+non-null 생성자 {anchorName Option}`some`은 실제 값을 담고 있으며, {anchorName Option}`none`은 인수를 받지 않는다.
 
 ```anchor Option
 inductive Option (α : Type) : Type where
@@ -391,20 +388,20 @@ inductive Option (α : Type) : Type where
 
 :::
 
-The {anchorName Option}`Option` type is very similar to nullable types in languages like C# and Kotlin, but it is not identical.
-In these languages, if a type (say, {CSharp}`Boolean`) always refers to actual values of the type ({CSharp}`true` and {CSharp}`false`), the type {CSharp}`Boolean?` or {CSharp}`Nullable<Boolean>` additionally admits the {CSharp}`null` value.
-Tracking this in the type system is very useful: the type checker and other tooling can help programmers remember to check for {CSharp}`null`, and APIs that explicitly describe nullability through type signatures are more informative than ones that don't.
-However, these nullable types differ from Lean's {anchorName Option}`Option` in one very important way, which is that they don't allow multiple layers of optionality.
-{anchorTerm nullThree}`Option (Option Int)` can be constructed with {anchorTerm nullOne}`none`, {anchorTerm nullTwo}`some none`, or {anchorTerm nullThree}`some (some 360)`.
-Kotlin, on the other hand, treats {Kotlin}`T??` as being equivalent to {Kotlin}`T?`.
-This subtle difference is rarely relevant in practice, but it can matter from time to time.
+{anchorName Option}`Option` 타입은 C#이나 Kotlin의 nullable type과 매우 비슷하지만 동일하지는 않다.
+이들 언어에서 어떤 타입(예를 들어 {CSharp}`Boolean`)이 항상 실제 값({CSharp}`true`, {CSharp}`false`)만을 가리킨다면, {CSharp}`Boolean?` 또는 {CSharp}`Nullable<Boolean>`는 여기에 더해 {CSharp}`null` 값도 허용한다.
+이를 타입 시스템으로 추적하는 일은 매우 유용하다. 타입 검사기(type checker)와 다른 도구(tooling)가 프로그래머에게 {CSharp}`null` 검사를 기억하도록 도와주고, 타입 시그니처(type signature)로 nullability를 명시하는 API는 그렇지 않은 API보다 더 많은 정보를 주기 때문이다.
+하지만 이런 nullable type은 Lean의 {anchorName Option}`Option`과 매우 중요한 점 하나에서 다르다. 여러 층의 optionality를 허용하지 않는다는 점이다.
+{anchorTerm nullThree}`Option (Option Int)`는 {anchorTerm nullOne}`none`, {anchorTerm nullTwo}`some none`, {anchorTerm nullThree}`some (some 360)`으로 만들 수 있다.
+반면 Kotlin은 {Kotlin}`T??`를 {Kotlin}`T?`와 동등하게 취급한다.
+이 미묘한 차이는 실제로는 드물게 중요하지만, 때때로 차이를 만들어 낸다.
 
 :::paragraph
-To find the first entry in a list, if it exists, use {anchorName headHuh}`List.head?`.
-The question mark is part of the name, and is not related to the use of question marks to indicate nullable types in C# or Kotlin.
-In the definition of {anchorName headHuh}`List.head?`, an underscore is used to represent the tail of the list.
-In patterns, underscores match anything at all, but do not introduce variables to refer to the matched data.
-Using underscores instead of names is a way to clearly communicate to readers that part of the input is ignored.
+리스트의 첫 번째 원소가 존재할 경우 그것을 찾으려면 {anchorName headHuh}`List.head?`를 사용한다.
+물음표는 이름의 일부이며, C#이나 Kotlin에서 nullable type을 나타낼 때 쓰는 물음표와는 관계가 없다.
+{anchorName headHuh}`List.head?` 정의에서 밑줄(underscore)은 리스트의 꼬리를 나타내는 데 사용된다.
+패턴(pattern)에서 밑줄은 무엇이든 매치되지만, 매치된 데이터에 이름을 붙이지는 않는다.
+이름 대신 밑줄을 쓰는 것은 입력의 해당 부분을 무시한다는 점을 독자에게 분명히 전달하는 방법이다.
 
 ```anchor headHuh
 def List.head? {α : Type} (xs : List α) : Option α :=
@@ -415,13 +412,12 @@ def List.head? {α : Type} (xs : List α) : Option α :=
 
 :::
 
-A Lean naming convention is to define operations that might fail in groups using the suffixes {lit}`?` for a version that returns an {anchorName Option}`Option`, {lit}`!` for a version that crashes when provided with invalid input, and {lit}`D` for a version that returns a default value when the operation would otherwise fail.
-Following this pattern, {anchorName fragments}`List.head` requires the caller to provide mathematical evidence that the list is not empty, {anchorName fragments}`List.head?` returns an {anchorName Option}`Option`, {anchorName fragments}`List.head!` crashes the program when passed an empty list, and {anchorName fragments}`List.headD` takes a default value to return in case the list is empty.
-The question mark and exclamation mark are part of the name, not special syntax, as Lean's naming rules are more liberal than many languages.
+실패할 수 있는 연산을 모아 이름 짓는 Lean의 관례는, {lit}`?`를 {anchorName Option}`Option`을 반환하는 버전, {lit}`!`를 잘못된 입력에서 프로그램을 중단(crash)시키는 버전, {lit}`D`를 실패 대신 기본값(default value)을 반환하는 버전에 붙이는 것이다.
+이 패턴에 따르면 {anchorName fragments}`List.head`는 호출자가 리스트가 비어 있지 않다는 수학적 증거(mathematical evidence)를 제공해야 하고, {anchorName fragments}`List.head?`는 {anchorName Option}`Option`을 반환하며, {anchorName fragments}`List.head!`는 빈 리스트를 받으면 프로그램을 중단시키고, {anchorName fragments}`List.headD`는 리스트가 비어 있을 때 반환할 기본값을 받는다.
+물음표와 느낌표는 특별 문법이 아니라 이름의 일부이다. Lean의 명명 규칙(naming rule)이 많은 언어보다 더 자유롭기 때문이다.
 
 :::paragraph
-
-Because {anchorName fragments}`head?` is defined in the {lit}`List` namespace, it can be used with accessor notation:
+{anchorName fragments}`head?`는 {lit}`List` 네임스페이스(namespace)에 정의되어 있으므로, 접근자 표기법(accessor notation)과 함께 사용할 수 있다.
 
 ```anchor headSome
 #eval primesUnder10.head?
@@ -431,35 +427,35 @@ Because {anchorName fragments}`head?` is defined in the {lit}`List` namespace, i
 some 2
 ```
 
-However, attempting to test it on the empty list leads to two errors:
+하지만 빈 리스트에 대해 시험하려고 하면 두 개의 오류가 발생한다.
 
 ```anchor headNoneBad
 #eval [].head?
 ```
 
 ```anchorError headNoneBad
-don't know how to synthesize implicit argument `α`
+암시적 인수(implicit argument) `α`를 합성(synthesize)하는 방법을 알 수 없습니다
   @List.nil ?m.3
-context:
+문맥(context):
 ⊢ Type ?u.71462
 ```
 
 ```anchorError headNoneBad
-don't know how to synthesize implicit argument `α`
+암시적 인수(implicit argument) `α`를 합성(synthesize)하는 방법을 알 수 없습니다
   @_root_.List.head? ?m.3 []
-context:
+문맥(context):
 ⊢ Type ?u.71462
 ```
 
 :::
 
 :::paragraph
-This is because Lean was unable to fully determine the expression's type.
-In particular, it could neither find the implicit type argument to {anchorName fragments}`List.head?`, nor the implicit type argument to {anchorName fragments}`List.nil`.
-In Lean's output, {lit}`?m.XYZ` represents a part of a program that could not be inferred.
-These unknown parts are called _metavariables_, and they occur in some error messages.
-In order to evaluate an expression, Lean needs to be able to find its type, and the type was unavailable because the empty list does not have any entries from which the type can be found.
-Explicitly providing a type allows Lean to proceed:
+이는 Lean이 식의 타입을 완전히 판정하지 못했기 때문이다.
+특히 {anchorName fragments}`List.head?`의 암시적 타입 인수도, {anchorName fragments}`List.nil`의 암시적 타입 인수도 찾지 못했다.
+Lean의 출력에서 {lit}`?m.XYZ`는 추론할 수 없었던 프로그램의 일부를 나타낸다.
+이런 미지의 부분을 _메타변수(metavariable)_ 라고 하며, 일부 오류 메시지에 등장한다.
+식(expression)을 평가하려면 Lean이 그 타입을 알아낼 수 있어야 하는데, 빈 리스트에는 타입을 추론할 원소가 하나도 없기 때문에 타입을 알 수 없었던 것이다.
+타입을 명시적으로 제공하면 Lean이 계속 진행할 수 있다.
 
 ```anchor headNone
 #eval [].head? (α := Int)
@@ -469,7 +465,7 @@ Explicitly providing a type allows Lean to proceed:
 none
 ```
 
-The type can also be provided with a type annotation:
+타입은 타입 주석(type annotation)으로도 제공할 수 있다.
 
 ```anchor headNoneTwo
 #eval ([] : List Int).head?
@@ -479,8 +475,8 @@ The type can also be provided with a type annotation:
 none
 ```
 
-The error messages provide a useful clue.
-Both messages use the _same_ metavariable to describe the missing implicit argument, which means that Lean has determined that the two missing pieces will share a solution, even though it was unable to determine the actual value of the solution.
+오류 메시지는 유용한 단서를 제공한다.
+두 메시지 모두 빠진 암시적 인수를 설명하기 위해 _같은_ 메타변수를 사용한다. 이는 Lean이 실제 해(solution)의 값을 결정하지는 못했더라도, 빠진 두 부분이 동일한 해를 공유해야 한다는 점은 알아냈다는 뜻이다.
 
 :::
 
@@ -489,19 +485,19 @@ Both messages use the _same_ metavariable to describe the missing implicit argum
 tag := "prod"
 %%%
 
-The {anchorName Prod}`Prod` structure, short for “Product”, is a generic way of joining two values together.
-For instance, a {anchorTerm fragments}`Prod Nat String` contains a {anchorName fragments}`Nat` and a {anchorName fragments}`String`.
-In other words, {anchorTerm natPoint}`PPoint Nat` could be replaced by {anchorTerm fragments}`Prod Nat Nat`.
-{anchorName fragments}`Prod` is very much like C#'s tuples, the {Kotlin}`Pair` and {Kotlin}`Triple` types in Kotlin, and {cpp}`tuple` in C++.
-Many applications are best served by defining their own structures, even for simple cases like {anchorName Point}`Point`, because using domain terminology can make it easier to read the code.
-Additionally, defining structure types helps catch more errors by assigning different types to different domain concepts, preventing them from being mixed up.
+{anchorName Prod}`Prod` 구조체는 “Product”의 줄임말로, 두 값을 함께 묶는 일반적인(generic) 방법이다.
+예를 들어 {anchorTerm fragments}`Prod Nat String`은 {anchorName fragments}`Nat` 하나와 {anchorName fragments}`String` 하나를 담는다.
+다시 말해 {anchorTerm natPoint}`PPoint Nat`는 {anchorTerm fragments}`Prod Nat Nat`로 대체할 수도 있다.
+{anchorName fragments}`Prod`는 C#의 tuple, Kotlin의 {Kotlin}`Pair`, {Kotlin}`Triple`, C++의 {cpp}`tuple`과 매우 비슷하다.
+하지만 많은 애플리케이션은 {anchorName Point}`Point`처럼 단순한 경우에도 자신만의 구조체를 정의하는 편이 더 낫다. 도메인 용어(domain terminology)를 사용하면 코드를 읽기가 쉬워지기 때문이다.
+또한 구조체 타입을 정의하면 서로 다른 도메인 개념에 서로 다른 타입을 부여하게 되어, 그것들이 뒤섞이는 일을 막고 더 많은 오류를 잡을 수 있다.
 
-On the other hand, there are some cases where it is not worth the overhead of defining a new type.
-Additionally, some libraries are sufficiently generic that there is no more specific concept than “pair”.
-Finally, the standard library contains a variety of convenience functions that make it easier to work with the built-in pair type.
+반면, 새 타입을 정의하는 수고(overhead)를 들일 가치가 없는 경우도 있다.
+또한 어떤 라이브러리(library)는 너무 일반적이어서 “쌍(pair)”보다 더 구체적인 개념이 없을 수 있다.
+마지막으로 표준 라이브러리에는 내장 쌍 타입과 작업하기 쉽게 해 주는 다양한 편의 함수(convenience function)가 들어 있다.
 
 :::paragraph
-The structure {anchorName Prod}`Prod` is defined with two type arguments:
+구조체 {anchorName Prod}`Prod`는 두 개의 타입 인수로 정의된다.
 
 ```anchor Prod
 structure Prod (α : Type) (β : Type) : Type where
@@ -512,17 +508,17 @@ structure Prod (α : Type) (β : Type) : Type where
 :::
 
 :::paragraph
-Lists are used so frequently that there is special syntax to make them more readable.
-For the same reason, both the product type and its constructor have special syntax.
-The type {anchorTerm ProdSugar}`Prod α β` is typically written {anchorTerm ProdSugar}`α × β`, mirroring the usual notation for a Cartesian product of sets.
-Similarly, the usual mathematical notation for pairs is available for {anchorName ProdSugar}`Prod`.
-In other words, instead of writing:
+리스트는 너무 자주 사용되기 때문에 더 읽기 쉬운 특별 문법이 있다.
+같은 이유로 곱 타입(product type)과 그 생성자에도 특별 문법이 있다.
+타입 {anchorTerm ProdSugar}`Prod α β`는 보통 집합의 데카르트 곱(Cartesian product) 표기를 본뜬 {anchorTerm ProdSugar}`α × β`로 쓴다.
+마찬가지로 쌍(pair)에 대한 일반적인 수학 표기도 {anchorName ProdSugar}`Prod`에 사용할 수 있다.
+즉, 다음처럼 쓰는 대신
 
 ```anchor fivesStruct
 def fives : String × Int := { fst := "five", snd := 5 }
 ```
 
-it suffices to write:
+다음처럼 쓰면 충분하다.
 
 ```anchor fives
 def fives : String × Int := ("five", 5)
@@ -531,9 +527,8 @@ def fives : String × Int := ("five", 5)
 :::
 
 :::paragraph
-
-Both notations are right-associative.
-This means that the following definitions are equivalent:
+두 표기 모두 오른쪽 결합(right-associative)이다.
+이는 다음 정의들이 서로 동등함을 뜻한다.
 
 ```anchor sevens
 def sevens : String × Int × Nat := ("VII", 7, 4 + 3)
@@ -543,7 +538,7 @@ def sevens : String × Int × Nat := ("VII", 7, 4 + 3)
 def sevens : String × (Int × Nat) := ("VII", (7, 4 + 3))
 ```
 
-In other words, all products of more than two types, and their corresponding constructors, are actually nested products and nested pairs behind the scenes.
+즉, 두 개보다 많은 타입의 모든 곱(product)과 그에 대응하는 생성자(constructor)는 내부적으로는 중첩된 곱과 중첩된 쌍(nested pair)이다.
 
 :::
 
@@ -553,13 +548,13 @@ In other words, all products of more than two types, and their corresponding con
 tag := "Sum"
 %%%
 
-The {anchorName Sum}`Sum` datatype is a generic way of allowing a choice between values of two different types.
-For instance, a {anchorTerm fragments}`Sum String Int` is either a {anchorName fragments}`String` or an {anchorName fragments}`Int`.
-Like {anchorName Prod}`Prod`, {anchorName Sum}`Sum` should be used either when writing very generic code, for a very small section of code where there is no sensible domain-specific type, or when the standard library contains useful functions.
-In most situations, it is more readable and maintainable to use a custom inductive type.
+{anchorName Sum}`Sum` 데이터형(datatype)은 서로 다른 두 타입의 값 가운데 하나를 허용하는 일반적인 방법이다.
+예를 들어 {anchorTerm fragments}`Sum String Int`는 {anchorName fragments}`String`이거나 {anchorName fragments}`Int`이다.
+{anchorName Prod}`Prod`와 마찬가지로 {anchorName Sum}`Sum`은 매우 일반적인 코드를 작성할 때, 도메인 특화(domain-specific) 타입이 적절하지 않은 아주 작은 코드 구간에서, 혹은 표준 라이브러리에 유용한 함수가 있을 때 사용하는 편이 좋다.
+대부분의 상황에서는 사용자 정의 귀납 타입(custom inductive type)을 사용하는 편이 더 읽기 쉽고 유지보수도 쉽다.
 
 :::paragraph
-Values of type {anchorTerm Sumαβ}`Sum α β` are either the constructor {anchorName Sum}`inl` applied to a value of type {anchorName Sum}`α` or the constructor {anchorName Sum}`inr` applied to a value of type {anchorName Sum}`β`:
+타입 {anchorTerm Sumαβ}`Sum α β`의 값은, 타입 {anchorName Sum}`α`의 값에 생성자 {anchorName Sum}`inl`을 적용한 것이거나, 타입 {anchorName Sum}`β`의 값에 생성자 {anchorName Sum}`inr`을 적용한 것이다.
 
 ```anchor Sum
 inductive Sum (α : Type) (β : Type) : Type where
@@ -567,22 +562,22 @@ inductive Sum (α : Type) (β : Type) : Type where
   | inr : β → Sum α β
 ```
 
-These names are abbreviations for “left injection” and “right injection”, respectively.
-Just as the Cartesian product notation is used for {anchorName Prod}`Prod`, a “circled plus” notation is used for {anchorName SumSugar}`Sum`, so {anchorTerm SumSugar}`α ⊕ β` is another way to write {anchorTerm SumSugar}`Sum α β`.
-There is no special syntax for {anchorName FakeSum}`Sum.inl` and {anchorName FakeSum}`Sum.inr`.
+이 이름들은 각각 “left injection”, “right injection”의 줄임말이다.
+{anchorName Prod}`Prod`에 데카르트 곱 표기가 쓰이는 것처럼, {anchorName SumSugar}`Sum`에는 “원 안의 플러스(circled plus)” 표기가 쓰인다. 따라서 {anchorTerm SumSugar}`α ⊕ β`는 {anchorTerm SumSugar}`Sum α β`를 쓰는 또 다른 방법이다.
+{anchorName FakeSum}`Sum.inl`, {anchorName FakeSum}`Sum.inr`에 대해서는 별도의 특별 문법이 없다.
 
 :::
 
 :::paragraph
-As an example, if pet names can either be dog names or cat names, then a type for them can be introduced as a sum of strings:
+예를 들어 반려동물 이름이 개 이름이거나 고양이 이름일 수 있다고 하면, 그 타입은 문자열의 합(sum)으로 도입할 수 있다.
 
 ```anchor PetName
 def PetName : Type := String ⊕ String
 ```
 
-In a real program, it would usually be better to define a custom inductive datatype for this purpose with informative constructor names.
-Here, {anchorName animals}`Sum.inl` is to be used for dog names, and {anchorName animals}`Sum.inr` is to be used for cat names.
-These constructors can be used to write a list of animal names:
+실제 프로그램에서는 보통 더 정보가 풍부한 생성자 이름을 가진 사용자 정의 귀납 데이터형을 이 목적으로 정의하는 편이 낫다.
+여기서는 {anchorName animals}`Sum.inl`을 개 이름에, {anchorName animals}`Sum.inr`을 고양이 이름에 사용한다.
+이 생성자들은 다음과 같은 동물 이름 리스트를 작성하는 데 사용할 수 있다.
 
 ```anchor animals
 def animals : List PetName :=
@@ -593,8 +588,8 @@ def animals : List PetName :=
 :::
 
 :::paragraph
-Pattern matching can be used to distinguish between the two constructors.
-For instance, a function that counts the number of dogs in a list of animal names (that is, the number of {anchorName howManyDogs}`Sum.inl` constructors) looks like this:
+패턴 매칭은 두 생성자를 구별하는 데 사용할 수 있다.
+예를 들어 동물 이름 리스트에서 개의 수({anchorName howManyDogs}`Sum.inl` 생성자의 수)를 세는 함수는 다음과 같다.
 
 ```anchor howManyDogs
 def howManyDogs (pets : List PetName) : Nat :=
@@ -604,8 +599,8 @@ def howManyDogs (pets : List PetName) : Nat :=
   | Sum.inr _ :: morePets => howManyDogs morePets
 ```
 
-Function calls are evaluated before infix operators, so {anchorTerm howManyDogsAdd}`howManyDogs morePets + 1` is the same as {anchorTerm howManyDogsAdd}`(howManyDogs morePets) + 1`.
-As expected, {anchor dogCount}`#eval howManyDogs animals` yields {anchorInfo dogCount}`3`.
+함수 호출은 중위 연산자보다 먼저 평가되므로, {anchorTerm howManyDogsAdd}`howManyDogs morePets + 1`은 {anchorTerm howManyDogsAdd}`(howManyDogs morePets) + 1`과 같다.
+예상대로 {anchor dogCount}`#eval howManyDogs animals`는 {anchorInfo dogCount}`3`을 산출한다.
 :::
 
 ## {anchorName Unit}`Unit`
@@ -614,9 +609,9 @@ tag := "Unit"
 %%%
 
 :::paragraph
-{anchorName Unit}`Unit` is a type with just one argumentless constructor, called {anchorName Unit}`unit`.
-In other words, it describes only a single value, which consists of said constructor applied to no arguments whatsoever.
-{anchorName Unit}`Unit` is defined as follows:
+{anchorName Unit}`Unit`은 인수를 받지 않는 생성자 하나만 가진 타입이며, 그 이름은 {anchorName Unit}`unit`이다.
+즉, 이 타입은 그 생성자를 아무 인수 없이 적용한 하나의 값만을 설명한다.
+{anchorName Unit}`Unit`은 다음과 같이 정의된다.
 
 ```anchor Unit
 inductive Unit : Type where
@@ -626,9 +621,9 @@ inductive Unit : Type where
 :::
 
 :::paragraph
-On its own, {anchorName Unit}`Unit` is not particularly useful.
-However, in polymorphic code, it can be used as a placeholder for data that is missing.
-For instance, the following inductive datatype represents arithmetic expressions:
+그 자체로는 {anchorName Unit}`Unit`이 그다지 유용하지 않다.
+하지만 다형적 코드(polymorphic code)에서는 빠진 데이터를 나타내는 자리표시자(placeholder)로 사용할 수 있다.
+예를 들어 다음 귀납적 데이터형은 산술 식(arithmetic expression)을 나타낸다.
 
 ```anchor ArithExpr
 inductive ArithExpr (ann : Type) : Type where
@@ -638,99 +633,100 @@ inductive ArithExpr (ann : Type) : Type where
   | times : ann → ArithExpr ann → ArithExpr ann → ArithExpr ann
 ```
 
-The type argument {anchorName ArithExpr}`ann` stands for annotations, and each constructor is annotated.
-Expressions coming from a parser might be annotated with source locations, so a return type of {anchorTerm ArithExprEx}`ArithExpr SourcePos` ensures that the parser put a {anchorName ArithExprEx}`SourcePos` at each subexpression.
-Expressions that don't come from the parser, however, will not have source locations, so their type can be {anchorTerm ArithExprEx}`ArithExpr Unit`.
+타입 인수 {anchorName ArithExpr}`ann`은 annotation을 뜻하며, 각 생성자에는 annotation이 붙는다.
+파서(parser)에서 온 식은 소스 위치(source location)로 주석(annotation)될 수 있으므로, 반환 타입이 {anchorTerm ArithExprEx}`ArithExpr SourcePos`이면 파서가 각 부분식(subexpression)에 {anchorName ArithExprEx}`SourcePos`를 붙였음을 보장할 수 있다.
+반면 파서에서 오지 않은 식은 소스 위치가 없으므로, 그 타입은 {anchorTerm ArithExprEx}`ArithExpr Unit`이 될 수 있다.
 
 :::
 
-Additionally, because all Lean functions have arguments, zero-argument functions in other languages can be represented as functions that take a {anchorName ArithExprEx}`Unit` argument.
-In a return position, the {anchorName ArithExprEx}`Unit` type is similar to {CSharp}`void` in languages derived from C.
-In the C family, a function that returns {CSharp}`void` will return control to its caller, but it will not return any interesting value.
-By being an intentionally uninteresting value, {anchorName ArithExprEx}`Unit` allows this to be expressed without requiring a special-purpose {CSharp}`void` feature in the type system.
-Unit's constructor can be written as empty parentheses: {anchorTerm unitParens}`() : Unit`.
+또한 모든 Lean 함수가 인수를 가지므로, 다른 언어의 0인수 함수(zero-argument function)는 {anchorName ArithExprEx}`Unit` 인수를 받는 함수로 표현할 수 있다.
+반환 위치(return position)에서 {anchorName ArithExprEx}`Unit` 타입은 C 계열 언어의 {CSharp}`void`와 비슷하다.
+C 계열에서 {CSharp}`void`를 반환하는 함수는 호출자(caller)에게 제어(control)를 돌려주지만, 의미 있는 값은 돌려주지 않는다.
+{anchorName ArithExprEx}`Unit`은 의도적으로 흥미 없는 값이기 때문에, 타입 시스템에 특별한 {CSharp}`void` 기능을 추가하지 않고도 이를 표현할 수 있게 해 준다.
+Unit의 생성자는 빈 괄호로 쓸 수 있다: {anchorTerm unitParens}`() : Unit`.
 
 ## {lit}`Empty`
 %%%
 tag := "Empty"
 %%%
 
-The {anchorName fragments}`Empty` datatype has no constructors whatsoever.
-Thus, it indicates unreachable code, because no series of calls can ever terminate with a value at type {anchorName fragments}`Empty`.
+{anchorName fragments}`Empty` 데이터형은 생성자가 전혀 없다.
+따라서 이 타입은 도달 불가능한 코드(unreachable code)를 뜻한다. 어떤 호출 연쇄(series of calls)도 {anchorName fragments}`Empty` 타입의 값으로 끝날 수 없기 때문이다.
 
-{anchorName fragments}`Empty` is not used nearly as often as {anchorName fragments}`Unit`.
-However, it is useful in some specialized contexts.
-Many polymorphic datatypes do not use all of their type arguments in all of their constructors.
-For instance, {anchorName animals}`Sum.inl` and {anchorName animals}`Sum.inr` each use only one of {anchorName fragments}`Sum`'s type arguments.
-Using {anchorName fragments}`Empty` as one of the type arguments to {anchorName fragments}`Sum` can rule out one of the constructors at a particular point in a program.
-This can allow generic code to be used in contexts that have additional restrictions.
+{anchorName fragments}`Empty`는 {anchorName fragments}`Unit`만큼 자주 쓰이진 않는다.
+하지만 특수한 몇몇 맥락에서는 유용하다.
+많은 다형적 데이터형은 모든 생성자에서 모든 타입 인수를 다 사용하지 않는다.
+예를 들어 {anchorName animals}`Sum.inl`, {anchorName animals}`Sum.inr`은 각각 {anchorName fragments}`Sum`의 타입 인수 중 하나만 사용한다.
+프로그램의 어떤 지점에서 {anchorName fragments}`Sum`의 타입 인수 중 하나로 {anchorName fragments}`Empty`를 사용하면 생성자 중 하나를 배제할 수 있다.
+이 덕분에 추가 제약이 있는 맥락에서도 일반 코드를 사용할 수 있게 된다.
 
-## Naming: Sums, Products, and Units
+## 이름 붙이기: 합, 곱, 그리고 단위
 %%%
 tag := "sum-products-units"
 %%%
 
-Generally speaking, types that offer multiple constructors are called _sum types_, while types whose single constructor takes multiple arguments are called {deftech}_product types_.
-These terms are related to sums and products used in ordinary arithmetic.
-The relationship is easiest to see when the types involved contain a finite number of values.
-If {anchorName SumProd}`α` and {anchorName SumProd}`β` are types that contain $`n` and $`k` distinct values, respectively, then {anchorTerm SumProd}`α ⊕ β` contains $`n + k` distinct values and {anchorTerm SumProd}`α × β` contains $`n \times k` distinct values.
-For instance, {anchorName fragments}`Bool` has two values: {anchorName BoolNames}`true` and {anchorName BoolNames}`false`, and {anchorName Unit}`Unit` has one value: {anchorName BooloUnit}`Unit.unit`.
-The product {anchorTerm fragments}`Bool × Unit` has the two values {anchorTerm BoolxUnit}`(true, Unit.unit)` and {anchorTerm BoolxUnit}`(false, Unit.unit)`, and the sum {anchorTerm fragments}`Bool ⊕ Unit` has the three values {anchorTerm BooloUnit}`Sum.inl true`, {anchorTerm BooloUnit}`Sum.inl false`, and {anchorTerm BooloUnit}`Sum.inr Unit.unit`.
-Similarly, $`2 \times 1 = 2`, and $`2 + 1 = 3`.
+일반적으로 여러 생성자를 제공하는 타입을 _합 타입(sum type)_ 이라고 하고, 하나의 생성자가 여러 인수를 받는 타입을 {deftech}_곱 타입(product type)_ 이라고 한다.
+이 용어는 보통의 산술에서 쓰는 합(sum)과 곱(product)과 관련이 있다.
+관련된 타입이 유한 개의 값만 담을 때 그 관계가 가장 쉽게 드러난다.
+타입 {anchorName SumProd}`α`, {anchorName SumProd}`β`가 각각 $`n`, $`k`개의 서로 다른 값을 가진다면, {anchorTerm SumProd}`α ⊕ β`는 $`n + k`개의 서로 다른 값을 담고, {anchorTerm SumProd}`α × β`는 $`n \times k`개의 서로 다른 값을 담는다.
+예를 들어 {anchorName fragments}`Bool`에는 {anchorName BoolNames}`true`, {anchorName BoolNames}`false`라는 두 값이 있고, {anchorName Unit}`Unit`에는 {anchorName BooloUnit}`Unit.unit`이라는 한 값이 있다.
+곱 {anchorTerm fragments}`Bool × Unit`에는 {anchorTerm BoolxUnit}`(true, Unit.unit)`, {anchorTerm BoolxUnit}`(false, Unit.unit)`라는 두 값이 있고, 합 {anchorTerm fragments}`Bool ⊕ Unit`에는 {anchorTerm BooloUnit}`Sum.inl true`, {anchorTerm BooloUnit}`Sum.inl false`, {anchorTerm BooloUnit}`Sum.inr Unit.unit`이라는 세 값이 있다.
+마찬가지로 $`2 \times 1 = 2`이고, $`2 + 1 = 3`이다.
 
-# Messages You May Meet
+# 마주칠 수 있는 메시지
 %%%
 tag := "polymorphism-messages"
 %%%
 
 :::paragraph
-Not all definable structures or inductive types can have the type {anchorTerm Prod}`Type`.
-In particular, if a constructor takes an arbitrary type as an argument, then the inductive type must have a different type.
-These errors usually state something about “universe levels”.
-For example, for this inductive type:
+정의 가능한 모든 구조체나 귀납 타입이 {anchorTerm Prod}`Type` 타입을 가질 수 있는 것은 아니다.
+특히 생성자가 임의의 타입을 인수로 받는다면, 그 귀납 타입은 다른 타입을 가져야 한다.
+이런 오류는 보통 “우주 수준(universe level)”에 대해 말한다.
+예를 들어 다음 귀납 타입에 대해
 
 ```anchor TypeInType
 inductive MyType : Type where
   | ctor : (α : Type) → α → MyType
 ```
 
-Lean gives the following error:
+Lean은 다음 오류를 낸다.
 
 ```anchorError TypeInType
-Invalid universe level in constructor `MyType.ctor`: Parameter `α` has type
+생성자 `MyType.ctor`의 우주 수준(universe level)이 잘못되었습니다: 매개변수(parameter) `α`의 타입은
   Type
-at universe level
+이며 우주 수준은
   2
-which is not less than or equal to the inductive type's resulting universe level
+입니다. 이는 귀납 타입 결과의 우주 수준
   1
+보다 작거나 같지 않습니다
 ```
 
-A later chapter describes why this is the case, and how to modify definitions to make them work.
-For now, try making the type an argument to the inductive type as a whole, rather than to the constructor.
+뒤의 장에서 왜 이런 일이 생기는지, 그리고 정의를 어떻게 고쳐야 하는지 설명한다.
+지금은 생성자에 타입을 넣는 대신, 귀납 타입 전체의 인수로 타입을 두어 보라.
 :::
 
 :::paragraph
-Similarly, if a constructor's argument is a function that takes the datatype being defined as an argument, then the definition is rejected.
-For example:
+비슷하게 생성자의 인수가 지금 정의 중인 데이터형을 인수로 받는 함수(function)라면, 그 정의는 거부된다.
+예를 들어
 
 ```anchor Positivity
 inductive MyType : Type where
   | ctor : (MyType → Int) → MyType
 ```
 
-yields the message:
+는 다음 메시지를 낸다.
 
 ```anchorError Positivity
-(kernel) arg #1 of 'MyType.ctor' has a non positive occurrence of the datatypes being declared
+(kernel) 'MyType.ctor'의 인수 #1에 선언 중인 데이터형의 비양(非陽) 출현(non positive occurrence)이 있습니다
 ```
 
-For technical reasons, allowing these datatypes could make it possible to undermine Lean's internal logic, making it unsuitable for use as a theorem prover.
+기술적인 이유로 이런 데이터형을 허용하면 Lean의 내부 논리(internal logic)를 무너뜨릴 수 있으며, 그러면 Lean을 정리 증명기(theorem prover)로 사용하기 부적절해질 수 있다.
 :::
 
 :::paragraph
-Recursive functions that take two parameters should not match against the pair, but rather match each parameter independently.
-Otherwise, the mechanism in Lean that checks whether recursive calls are made on smaller values is unable to see the connection between the input value and the argument in the recursive call.
-For example, this function that determines whether two lists have the same length is rejected:
+매개변수(parameter)를 두 개 받는 재귀 함수는 그 쌍(pair)에 대해 매치하기보다, 각 매개변수에 대해 독립적으로 매치해야 한다.
+그렇지 않으면 재귀 호출이 더 작은 값에 대해 수행되는지 확인하는 Lean의 메커니즘(mechanism)이 입력 값과 재귀 호출 인수 사이의 연결을 볼 수 없게 된다.
+예를 들어 두 리스트의 길이가 같은지 판단하는 다음 함수는 거부된다.
 
 ```anchor sameLengthPair
 def sameLength (xs : List α) (ys : List β) : Bool :=
@@ -740,34 +736,33 @@ def sameLength (xs : List α) (ys : List β) : Bool :=
   | _ => false
 ```
 
-The error message is:
+오류 메시지는 다음과 같다.
 
 ```anchorError sameLengthPair
-fail to show termination for
+다음 함수의 종료(termination)를 보일 수 없습니다
   sameLength
-with errors
-failed to infer structural recursion:
-Not considering parameter α of sameLength:
-  it is unchanged in the recursive calls
-Not considering parameter β of sameLength:
-  it is unchanged in the recursive calls
-Cannot use parameter xs:
-  failed to eliminate recursive application
+오류:
+구조적 재귀(structural recursion)를 추론하지 못했습니다:
+sameLength의 매개변수 α는 고려하지 않습니다:
+  재귀 호출에서 바뀌지 않기 때문입니다
+sameLength의 매개변수 β는 고려하지 않습니다:
+  재귀 호출에서 바뀌지 않기 때문입니다
+매개변수 xs를 사용할 수 없습니다:
+  재귀 적용(recursive application)을 제거하지 못했습니다
     sameLength xs' ys'
-Cannot use parameter ys:
-  failed to eliminate recursive application
+매개변수 ys를 사용할 수 없습니다:
+  재귀 적용(recursive application)을 제거하지 못했습니다
     sameLength xs' ys'
 
-
-Could not find a decreasing measure.
-The basic measures relate at each recursive call as follows:
-(<, ≤, =: relation proved, ? all proofs failed, _: no proof attempted)
+감소하는 척도(decreasing measure)를 찾을 수 없습니다.
+기본 척도들은 각 재귀 호출에서 다음과 같이 관련됩니다:
+(<, ≤, =: 증명된 관계, ? 모든 증명 실패, _: 증명 시도 안 함)
               xs ys
 1) 1760:28-46  ?  ?
-Please use `termination_by` to specify a decreasing measure.
+감소하는 척도를 지정하려면 `termination_by`를 사용하세요.
 ```
 
-The problem can be fixed through nested pattern matching:
+이 문제는 중첩 패턴 매칭(nested pattern matching)을 통해 고칠 수 있다.
 
 ```anchor sameLengthOk1
 def sameLength (xs : List α) (ys : List β) : Bool :=
@@ -782,32 +777,32 @@ def sameLength (xs : List α) (ys : List β) : Bool :=
     | _ => false
 ```
 
-{ref "simultaneous-matching"}[Simultaneous matching], described in the next section, is another way to solve the problem that is often more elegant.
+다음 절에서 설명하는 {ref "simultaneous-matching"}[동시 매칭(simultaneous matching)]도, 이 문제를 해결하는 또 다른 방법이며 흔히 더 우아하다.
 :::
 
 :::paragraph
-Forgetting an argument to an inductive type can also yield a confusing message.
-For example, when the argument {anchorName MissingTypeArg}`α` is not passed to {anchorName MissingTypeArg}`MyType` in {anchorTerm MissingTypeArg}`ctor`'s type:
+귀납 타입에 대한 인수를 빼먹어도 혼란스러운 메시지가 나올 수 있다.
+예를 들어 인수 {anchorName MissingTypeArg}`α`를 {anchorTerm MissingTypeArg}`ctor`의 타입 안에서 {anchorName MissingTypeArg}`MyType`에 전달하지 않으면
 
 ```anchor MissingTypeArg
 inductive MyType (α : Type) : Type where
   | ctor : α → MyType
 ```
 
-Lean replies with the following error:
+Lean은 다음 오류를 돌려준다.
 
 ```anchorError MissingTypeArg
-type expected, got
+type이 필요하지만 다음을 얻었습니다
   (MyType : Type → Type)
 ```
 
-The error message is saying that {anchorName MissingTypeArg}`MyType`'s type, which is {anchorTerm MissingTypeArgT}`Type → Type`, does not itself describe types.
-{anchorName MissingTypeArg}`MyType` requires an argument to become an actual honest-to-goodness type.
+이 오류 메시지는 {anchorName MissingTypeArg}`MyType`의 타입인 {anchorTerm MissingTypeArgT}`Type → Type`이 그 자체로는 타입을 설명하지 않는다고 말하는 것이다.
+{anchorName MissingTypeArg}`MyType`는 실제 타입이 되려면 인수가 하나 필요하다.
 
 :::
 
 :::paragraph
-The same message can appear when type arguments are omitted in other contexts, such as in a type signature for a definition:
+정의의 타입 시그니처처럼 다른 맥락에서 타입 인수를 생략해도 같은 메시지가 나타날 수 있다.
 
 ```anchor MyTypeDef
 inductive MyType (α : Type) : Type where
@@ -819,17 +814,17 @@ def ofFive : MyType := ctor 5
 ```
 
 ```anchorError MissingTypeArg2
-type expected, got
+type이 필요하지만 다음을 얻었습니다
   (MyType : Type → Type)
 ```
 
 :::
 
 :::paragraph
-Evaluating expressions that use polymorphic types may trigger a situation in which Lean is incapable of displaying a value.
-The {anchorTerm evalAxe}`#eval` command evaluates the provided expression, using the expression's type to determine how to display the result.
-For some types, such as functions, this process fails, but Lean is perfectly capable of automatically generating display code for most other types.
-There is no need, for example, to provide Lean with any specific display code for {anchorName WoodSplittingTool}`WoodSplittingTool`:
+다형적 타입을 사용하는 식을 평가할 때, Lean이 값을 표시할 수 없는 상황이 발생할 수 있다.
+{anchorTerm evalAxe}`#eval` 명령은 주어진 식을 평가하고, 식의 타입을 사용해 결과를 어떻게 표시할지 결정한다.
+함수(function) 같은 일부 타입에서는 이 과정이 실패하지만, 대부분의 다른 타입에 대해서는 Lean이 표시 코드를 자동으로 생성할 수 있다.
+예를 들어 {anchorName WoodSplittingTool}`WoodSplittingTool`에 대해서는 별도의 표시 코드를 제공할 필요가 없다.
 ```anchor WoodSplittingTool
 inductive WoodSplittingTool where
   | axe
@@ -842,8 +837,8 @@ inductive WoodSplittingTool where
 ```anchorInfo evalAxe
 WoodSplittingTool.axe
 ```
-There are limits to the automation that Lean uses here, however.
-{anchorName allTools}`allTools` is a list of all three tools:
+하지만 여기에도 자동화의 한계가 있다.
+{anchorName allTools}`allTools`는 세 도구 모두를 담은 리스트이다.
 ```anchor allTools
 def allTools : List WoodSplittingTool := [
   WoodSplittingTool.axe,
@@ -851,16 +846,17 @@ def allTools : List WoodSplittingTool := [
   WoodSplittingTool.froe
 ]
 ```
-Evaluating it leads to an error:
+이것을 평가하면 오류가 발생한다.
 ```anchor evalAllTools
 #eval allTools
 ```
 ```anchorError evalAllTools
-could not synthesize a `ToExpr`, `Repr`, or `ToString` instance for type
+type
   List WoodSplittingTool
+에 대한 `ToExpr`, `Repr`, 또는 `ToString` 인스턴스(instance)를 합성(synthesize)할 수 없습니다
 ```
-This is because Lean attempts to use code from a built-in table to display a list, but this code demands that display code for {anchorName WoodSplittingTool}`WoodSplittingTool` already exists.
-This error can be worked around by instructing Lean to generate this display code when a datatype is defined, instead of at the last moment as part of {anchorTerm evalAllTools}`#eval`, by adding {anchorTerm Firewood}`deriving Repr` to its definition:
+이는 Lean이 리스트를 표시하기 위해 내장 표(built-in table)의 코드를 사용하려고 시도하지만, 그 코드는 {anchorName WoodSplittingTool}`WoodSplittingTool`에 대한 표시 코드가 이미 존재한다고 요구하기 때문이다.
+이 오류는 {anchorTerm evalAllTools}`#eval`을 수행하는 마지막 순간에 표시 코드를 만들게 두는 대신, 데이터형이 정의될 때 {anchorTerm Firewood}`deriving Repr`을 덧붙여 Lean에게 표시 코드를 생성하라고 지시함으로써 우회할 수 있다.
 ```anchor Firewood
 inductive Firewood where
   | birch
@@ -868,7 +864,7 @@ inductive Firewood where
   | beech
 deriving Repr
 ```
-Evaluating a list of {anchorName Firewood}`Firewood` succeeds:
+{anchorName Firewood}`Firewood`의 리스트를 평가하면 성공한다.
 ```anchor allFirewood
 def allFirewood : List Firewood := [
   Firewood.birch,
@@ -884,16 +880,16 @@ def allFirewood : List Firewood := [
 ```
 :::
 
-# Exercises
+# 연습문제
 %%%
 tag := "polymorphism-exercises"
 %%%
 
- * Write a function to find the last entry in a list. It should return an {anchorName fragments}`Option`.
- * Write a function that finds the first entry in a list that satisfies a given predicate. Start the definition with {anchorTerm List.findFirst?Ex}`def List.findFirst? {α : Type} (xs : List α) (predicate : α → Bool) : Option α := …`.
- * Write a function {anchorName Prod.switchEx}`Prod.switch` that switches the two fields in a pair for each other. Start the definition with {anchor Prod.switchEx}`def Prod.switch {α β : Type} (pair : α × β) : β × α := …`.
- * Rewrite the {anchorName PetName}`PetName` example to use a custom datatype and compare it to the version that uses {anchorName Sum}`Sum`.
- * Write a function {anchorName zipEx}`zip` that combines two lists into a list of pairs. The resulting list should be as long as the shortest input list. Start the definition with {anchor zipEx}`def zip {α β : Type} (xs : List α) (ys : List β) : List (α × β) := …`.
- * Write a polymorphic function {anchorName takeOne}`take` that returns the first $`n` entries in a list, where $`n` is a {anchorName fragments}`Nat`. If the list contains fewer than $`n` entries, then the resulting list should be the entire input list. {anchorTerm takeThree}`#eval take 3 ["bolete", "oyster"]` should yield {anchorInfo takeThree}`["bolete", "oyster"]`, and {anchor takeOne}`#eval take 1 ["bolete", "oyster"]` should yield {anchorInfo takeOne}`["bolete"]`.
- * Using the analogy between types and arithmetic, write a function that distributes products over sums. In other words, it should have type {anchorTerm distr}`α × (β ⊕ γ) → (α × β) ⊕ (α × γ)`.
- * Using the analogy between types and arithmetic, write a function that turns multiplication by two into a sum. In other words, it should have type {anchorTerm distr}`Bool × α → α ⊕ α`.
+ * 리스트의 마지막 원소를 찾는 함수를 작성하라. 반환값은 {anchorName fragments}`Option`이어야 한다.
+ * 주어진 술어(predicate)를 만족하는 리스트의 첫 번째 원소를 찾는 함수를 작성하라. 정의는 {anchorTerm List.findFirst?Ex}`def List.findFirst? {α : Type} (xs : List α) (predicate : α → Bool) : Option α := …`로 시작하라.
+ * 쌍(pair)의 두 필드를 서로 바꾸는 함수 {anchorName Prod.switchEx}`Prod.switch`를 작성하라. 정의는 {anchor Prod.switchEx}`def Prod.switch {α β : Type} (pair : α × β) : β × α := …`로 시작하라.
+ * {anchorName PetName}`PetName` 예제를 사용자 정의 데이터형(custom datatype)을 사용하도록 다시 작성하고, {anchorName Sum}`Sum`을 사용하는 버전과 비교하라.
+ * 두 리스트를 쌍의 리스트로 결합하는 함수 {anchorName zipEx}`zip`을 작성하라. 결과 리스트의 길이는 더 짧은 입력 리스트의 길이와 같아야 한다. 정의는 {anchor zipEx}`def zip {α β : Type} (xs : List α) (ys : List β) : List (α × β) := …`로 시작하라.
+ * 리스트의 처음 $`n`개 원소를 반환하는 다형적 함수 {anchorName takeOne}`take`를 작성하라. 여기서 $`n`은 {anchorName fragments}`Nat`이다. 리스트 원소 수가 $`n`보다 적다면 결과 리스트는 입력 리스트 전체여야 한다. {anchorTerm takeThree}`#eval take 3 ["bolete", "oyster"]`는 {anchorInfo takeThree}`["bolete", "oyster"]`를, {anchor takeOne}`#eval take 1 ["bolete", "oyster"]`는 {anchorInfo takeOne}`["bolete"]`를 산출해야 한다.
+ * 타입과 산술 사이의 비유를 사용하여, 곱이 합 위로 분배(distribute)되는 함수를 작성하라. 즉 타입은 {anchorTerm distr}`α × (β ⊕ γ) → (α × β) ⊕ (α × γ)`이어야 한다.
+ * 타입과 산술 사이의 비유를 사용하여, 2와의 곱을 합으로 바꾸는 함수를 작성하라. 즉 타입은 {anchorTerm distr}`Bool × α → α ⊕ α`이어야 한다.

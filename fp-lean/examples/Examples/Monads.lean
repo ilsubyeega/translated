@@ -453,7 +453,7 @@ def aTree :=
     (branch leaf "e" leaf)
 -- ANCHOR_END: aTree
 
--- TODO include in text
+-- TODO 본문(text)에 포함하기
 deriving instance Repr for BinTree
 
 -- ANCHOR: numberDirect

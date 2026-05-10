@@ -1,0 +1,157 @@
+이 번역본에서 수정된 주요 파일 목록
+
+문서/저장소 안내
+- README.md
+- CONTRIBUTING.md
+- .github/ISSUE_TEMPLATE/technical-error.md
+- .github/ISSUE_TEMPLATE/typo.md
+- book/README.md
+- book/lakefile.lean
+- book/FPLean.lean
+- TRANSLATION_NOTES_KO.md
+
+책 본문 및 장 서론
+- book/FPLean/Acks.lean
+- book/FPLean/Intro.lean
+- book/FPLean/GettingToKnow.lean
+- book/FPLean/HelloWorld.lean
+- book/FPLean/Monads.lean
+- book/FPLean/DependentTypes.lean
+- book/FPLean/FunctorApplicativeMonad.lean
+- book/FPLean/MonadTransformers.lean
+- book/FPLean/ProgramsProofs.lean
+- book/FPLean/TypeClasses.lean
+- book/FPLean/NextSteps.lean
+- book/FPLean/PropsProofsIndexing.lean
+- book/FPLean/TacticsInductionProofs.lean
+
+Getting to Know Lean 장
+- book/FPLean/GettingToKnow/Evaluating.lean
+- book/FPLean/GettingToKnow/Types.lean
+- book/FPLean/GettingToKnow/FunctionsDefinitions.lean
+- book/FPLean/GettingToKnow/Structures.lean
+- book/FPLean/GettingToKnow/DatatypesPatterns.lean
+- book/FPLean/GettingToKnow/Polymorphism.lean
+- book/FPLean/GettingToKnow/Conveniences.lean
+- book/FPLean/GettingToKnow/Summary.lean
+
+Hello, World! 장
+- book/FPLean/HelloWorld/RunningAProgram.lean
+- book/FPLean/HelloWorld/StepByStep.lean
+- book/FPLean/HelloWorld/StartingAProject.lean
+- book/FPLean/HelloWorld/Cat.lean
+- book/FPLean/HelloWorld/Conveniences.lean
+- book/FPLean/HelloWorld/Summary.lean
+
+Monads 장
+- book/FPLean/Monads/Class.lean
+- book/FPLean/Monads/Arithmetic.lean
+- book/FPLean/Monads/Do.lean
+- book/FPLean/Monads/IO.lean
+- book/FPLean/Monads/Conveniences.lean
+- book/FPLean/Monads/Summary.lean
+
+DependentTypes 장
+- book/FPLean/DependentTypes/IndexedFamilies.lean
+- book/FPLean/DependentTypes/UniversePattern.lean
+- book/FPLean/DependentTypes/TypedQueries.lean
+- book/FPLean/DependentTypes/IndicesParametersUniverses.lean
+- book/FPLean/DependentTypes/Pitfalls.lean
+- book/FPLean/DependentTypes/Summary.lean
+
+FunctorApplicativeMonad 장
+- book/FPLean/FunctorApplicativeMonad/Inheritance.lean
+- book/FPLean/FunctorApplicativeMonad/Alternative.lean
+- book/FPLean/FunctorApplicativeMonad/Applicative.lean
+- book/FPLean/FunctorApplicativeMonad/ApplicativeContract.lean
+- book/FPLean/FunctorApplicativeMonad/Complete.lean
+- book/FPLean/FunctorApplicativeMonad/Universes.lean
+- book/FPLean/FunctorApplicativeMonad/Summary.lean
+
+MonadTransformers 장
+- book/FPLean/MonadTransformers/Conveniences.lean
+- book/FPLean/MonadTransformers/Do.lean
+- book/FPLean/MonadTransformers/Order.lean
+- book/FPLean/MonadTransformers/ReaderIO.lean
+- book/FPLean/MonadTransformers/Transformers.lean
+- book/FPLean/MonadTransformers/Summary.lean
+
+TypeClasses 장
+- book/FPLean/TypeClasses/Conveniences.lean
+- book/FPLean/TypeClasses/Polymorphism.lean
+- book/FPLean/TypeClasses/OutParams.lean
+- book/FPLean/TypeClasses/Indexing.lean
+- book/FPLean/TypeClasses/Summary.lean
+- book/FPLean/TypeClasses/Pos.lean
+- book/FPLean/TypeClasses/StandardClasses.lean
+- book/FPLean/TypeClasses/Coercions.lean
+
+ProgramsProofs 장
+- book/FPLean/ProgramsProofs/Fin.lean
+- book/FPLean/ProgramsProofs/SpecialTypes.lean
+- book/FPLean/ProgramsProofs/Summary.lean
+- book/FPLean/ProgramsProofs/TailRecursion.lean
+- book/FPLean/ProgramsProofs/TailRecursionProofs.lean
+- book/FPLean/ProgramsProofs/ArraysTermination.lean
+- book/FPLean/ProgramsProofs/Inequalities.lean
+- book/FPLean/ProgramsProofs/InsertionSort.lean
+
+책 지원 파일
+- book/FPLean/Examples.lean
+- book/FPLean/Examples/Commands.lean
+- book/FPLean/Examples/Commands/Env.lean
+- book/FPLean/Examples/Commands/ShLex.lean
+- book/FPLean/Examples/OtherLanguages.lean
+
+examples 디렉터리에서 한국어화가 추가로 반영된 파일
+- examples/ExampleSupport.lean
+- examples/Examples/Cat.lean
+- examples/Examples/Classes.lean
+- examples/Examples/Classes/Even.lean
+- examples/Examples/HelloWorld.lean
+- examples/Examples/Intro.lean
+- examples/Examples/FunctorApplicativeMonad.lean
+- examples/Examples/MonadTransformers/Defs.lean
+- examples/Examples/MonadTransformers/Do.lean
+- examples/Examples/Monads.lean
+- examples/Examples/Monads/Class.lean
+- examples/Examples/ProgramsProofs/InsertionSort.lean
+- examples/Examples/ProgramsProofs/InstrumentedInsertionSort.lean
+- examples/Examples/ProgramsProofs/TCO.lean
+- examples/douglib/DirTree.lean
+- examples/early-return/lakefile.lean
+- examples/first-lake/expected/Greeting.lean
+- examples/hello-name/HelloName.lean
+- examples/lakefile.lean
+- examples/second-lake/greeting/lakefile.lean
+
+- examples/Examples.lean
+- examples/sort-demo/run-usage
+
+최종 검수(review) 라운드에서 추가로 손본 파일
+- book/FPLean/HelloWorld/Conveniences.lean
+- book/FPLean/HelloWorld/StartingAProject.lean
+- book/FPLean/Monads/Class.lean
+- book/FPLean/Monads/Arithmetic.lean
+- book/FPLean/DependentTypes/IndexedFamilies.lean
+- book/FPLean/DependentTypes/IndicesParametersUniverses.lean
+- book/FPLean/DependentTypes/Pitfalls.lean
+- book/FPLean/DependentTypes/TypedQueries.lean
+- book/FPLean/DependentTypes/UniversePattern.lean
+- book/FPLean/ProgramsProofs/ArraysTermination.lean
+- book/FPLean/ProgramsProofs/Inequalities.lean
+- book/FPLean/ProgramsProofs/InsertionSort.lean
+- book/FPLean/ProgramsProofs/TailRecursionProofs.lean
+- book/FPLean/PropsProofsIndexing.lean
+- book/FPLean/TacticsInductionProofs.lean
+- book/FPLean/TypeClasses/Coercions.lean
+- book/FPLean/TypeClasses/Indexing.lean
+- book/FPLean/TypeClasses/OutParams.lean
+- book/FPLean/TypeClasses/Polymorphism.lean
+- book/FPLean/TypeClasses/Pos.lean
+- book/FPLean/TypeClasses/StandardClasses.lean
+- examples/Examples.lean
+- examples/Examples/Classes.lean
+- examples/Examples/Monads/Class.lean
+- examples/Examples/ProgramsProofs/InstrumentedInsertionSort.lean
+- examples/sort-demo/run-usage

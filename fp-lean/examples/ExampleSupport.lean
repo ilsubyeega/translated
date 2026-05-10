@@ -17,7 +17,7 @@ def mkExampleStx (kind : Name) (name : Ident) (lastHeaderToken : Syntax) (comman
         $(commands.extract 1 commands.size)*
       %end)
   else
-    Macro.throwError "Expected at least one command"
+    Macro.throwError "명령(command) 적어도 하나를 기대했습니다"
 
 open Lean in
 def wrapExampleStx (kind : Name) (name : Ident) (lastHeaderToken : Syntax) (commands : MacroM Command) : MacroM Command := do
@@ -114,7 +114,7 @@ syntax withPosition("expect" "error" "{{{" ws ident ws "}}}" colGt term "message
 def List.containsBy (xs : List α) (pred : α → Bool) : Bool :=
   xs.find? pred |>.isSome
 
--- Locally modify a state for the scope of an action, undoing the modification later
+-- 어떤 동작(action)의 범위(scope) 안에서 상태(state)를 국소적으로 수정하고, 나중에 그 수정을 되돌립니다
 def withSavedState [Monad m] [MonadStateOf σ m] [MonadFinally m] (f : σ → σ) (act : m α) := do
   let saved ← get
   set (f saved)
@@ -150,7 +150,7 @@ elab_rules : command
         unless errStrings.containsBy (messagesMatch desiredError) do
           let desired := errStrings.map (· |> repr |>.pretty |>.replace "\\n" "\n")
           let desired := Std.Format.joinSep desired .line
-          throwErrorAt msg "The desired error {desiredError} was not found in:\n{desired}"
+          throwErrorAt msg "원하는 오류(error) {desiredError}를 다음에서 찾지 못했습니다:\n{desired}"
         pure <| highlighted.getState (← getEnv)
     modifyEnv (highlighted.setState · hls)
 
@@ -172,7 +172,7 @@ elab_rules : command
         unless errStrings.containsBy (messagesMatch desiredError) do
           let desired := errStrings.map (· |> repr |>.pretty |>.replace "\\n" "\n")
           let desired := Std.Format.joinSep desired .line
-          throwErrorAt msg "The desired error {desiredError} was not found in:\n{desired}"
+          throwErrorAt msg "원하는 오류(error) {desiredError}를 다음에서 찾지 못했습니다:\n{desired}"
         pure <| highlighted.getState (← getEnv)
     modifyEnv (highlighted.setState · hls)
 
@@ -208,7 +208,7 @@ elab_rules : command
         unless errStrings.containsBy (messagesMatch desiredInfo) do
           let desired := errStrings.map (· |> repr |>.pretty |>.replace "\\n" "\n")
           let desired := Std.Format.joinSep desired .line
-          throwErrorAt msg "The desired info {repr desiredInfo} was not found in\n{desired}"
+          throwErrorAt msg "원하는 정보(info) {repr desiredInfo}를 다음에서 찾지 못했습니다\n{desired}"
         pure <| highlighted.getState afterState.env
     modifyEnv (highlighted.setState · hls)
 
@@ -238,7 +238,7 @@ elab_rules : command
         unless errStrings.containsBy (messagesMatch desiredWarning) do
           let desired := errStrings.map (· |> repr |>.pretty |>.replace "\\n" "\n")
           let desired := Std.Format.joinSep desired .line
-          throwErrorAt msg "The desired warning {desiredWarning} was not found in\n{desired}"
+          throwErrorAt msg "원하는 경고(warning) {desiredWarning}를 다음에서 찾지 못했습니다\n{desired}"
         pure <| highlighted.getState afterState.env
       modifyEnv (highlighted.setState · hls)
 
@@ -258,21 +258,21 @@ elab_rules : command
         unless errStrings.containsBy (messagesMatch desiredWarning) do
           let desired := errStrings.map (· |> repr |>.pretty |>.replace "\\n" "\n")
           let desired := Std.Format.joinSep desired .line
-          throwErrorAt msg "The desired warning {desiredWarning} was not found in\n{desired}"
+          throwErrorAt msg "원하는 경고(warning) {desiredWarning}를 다음에서 찾지 못했습니다\n{desired}"
         pure <| highlighted.getState afterState.env
       modifyEnv (highlighted.setState · hls)
 
 
 /--
-A version of `#guard_msgs` that leaves the messages in the log for extraction.
+메시지(messages)를 추출(extraction)할 수 있도록 로그(log) 안에 남겨 두는 `#guard_msgs`의 변형입니다.
 
-The passthrough parts of the spec are ignored.
+명세(spec)의 passthrough 부분은 무시됩니다.
 -/
 syntax (name := checkMsgsCmd)
   (docComment)? "#check_msgs" (ppSpace guardMsgsSpec)? " in" ppLine command : command
 
-/-- Gives a string representation of a message without source position information.
-Ensures the message ends with a '\n'. -/
+/-- 소스 위치(source position) 정보 없이 메시지(message)의 문자열 표현(string representation)을 제공합니다.
+메시지가 `\n`으로 끝나도록 보장합니다. -/
 private def messageToStringWithoutPos (msg : Message) : BaseIO String := do
   let mut str ← msg.data.toString
   unless msg.caption == "" do
@@ -295,14 +295,14 @@ def elabCheckMsgs : CommandElab
         |>.trim |> removeTrailingWhitespaceMarker
     let {whitespace, ordering, filterFn, reportPositions := _} ← parseGuardMsgsSpec spec?
     let initMsgs ← modifyGet fun st => (st.messages, { st with messages := {} })
-    -- do not forward snapshot as we don't want messages assigned to it to leak outside
+    -- snapshot에 할당된 메시지(messages)가 바깥으로 새지 않도록 snapshot은 전달하지 않습니다
     withReader ({ · with snap? := none }) do
-      -- The `#guard_msgs` command is special-cased in `elabCommandTopLevel` to ensure linters only run once.
+      -- linter가 한 번만 실행되도록 `#guard_msgs` 명령은 `elabCommandTopLevel`에서 특별 취급됩니다.
       elabCommandTopLevel cmd
-    -- collect sync and async messages
+    -- 동기(sync) 및 비동기(async) 메시지(messages)를 수집합니다
     let msgs := (← get).messages ++
       (← get).snapshotTasks.foldl (· ++ ·.get.getAll.foldl (· ++ ·.diagnostics.msgLog) {}) {}
-    -- clear async messages as we don't want them to leak outside
+    -- 비동기(async) 메시지(messages)가 바깥으로 새지 않도록 지웁니다
     modify ({ · with snapshotTasks := #[] })
     let mut toCheck : MessageLog := .empty
     let mut toPassthrough : MessageLog := .empty
@@ -315,16 +315,16 @@ def elabCheckMsgs : CommandElab
     let strings := ordering.apply strings
     let res := "---\n".intercalate strings |>.trim
     if messagesMatch (whitespace.apply expected) (whitespace.apply res) then
-      -- Passed. Put messages back on the log, downgrading errors to warnings while recording their original status
+      -- 통과(Passed). 원래 상태를 기록하면서 오류(error)를 경고(warning)로 낮춰 메시지(messages)를 로그에 다시 넣습니다
       modify fun st => { st with messages := initMsgs ++ SubVerso.Highlighting.Messages.errorsToWarnings msgs }
     else
-      -- Failed. Put all the messages back on the message log and add an error
+      -- 실패(Failed). 모든 메시지(messages)를 메시지 로그(message log)에 다시 넣고 오류(error)를 추가합니다
       modify fun st => { st with messages := initMsgs ++ msgs }
       let feedback :=
         let diff := Diff.diff (expected.splitToList (· == '\n')).toArray (res.splitToList (· == '\n')).toArray
         Diff.linesToString diff
 
-      logErrorAt tk m!"❌️ Docstring on `#check_msgs` does not match generated message:\n\n{feedback}"
+      logErrorAt tk m!"❌️ `#check_msgs`의 문서 문자열(docstring)이 생성된 메시지와 일치하지 않습니다:\n\n{feedback}"
       pushInfoLeaf (.ofCustomInfo { stx := ← getRef, value := Dynamic.mk (GuardMsgFailure.mk res) })
   | _ => throwUnsupportedSyntax
 
@@ -352,7 +352,7 @@ elab_rules : command
         unless errStrings.containsBy (messagesMatch desiredInfo) do
           let desired := errStrings.map (· |> repr |>.pretty |>.replace "\\n" "\n")
           let desired := Std.Format.joinSep desired .line
-          throwErrorAt msg "The desired info {repr desiredInfo} was not found in\n{desired}"
+          throwErrorAt msg "원하는 정보(info) {repr desiredInfo}를 다음에서 찾지 못했습니다\n{desired}"
         pure <| highlighted.getState afterState.env
     modifyEnv (highlighted.setState · hls)
 
@@ -379,7 +379,7 @@ elab_rules : command
             let y <- elabTerm v none
             synthesizeSyntheticMVarsNoPostponing
             unless (← isDefEq x y) do
-              throwError "Example reduction step {y} ===> {x} is incorrect"
+              throwError "예시 축약 단계(example reduction step) {y} ===> {x}가 올바르지 않습니다"
         current := some item.raw
       let named : Array Term ← exprs.mapIdxM fun i e =>
         `(%ex{$(mkIdent s!"step{i}".toName)}{$e})
@@ -432,7 +432,7 @@ elab_rules : command
             let y <- elabTerm v (some expected)
             synthesizeSyntheticMVarsNoPostponing
             unless (← isDefEq x y) do
-              throwError "Example reduction step {y} ===> {x} is incorrect\n----------\n\t {(← whnf y)}\n ≠\n\t {(← whnf x)}\n----------\n\t {(← reduceAll y)}\n ≠\n\t {(← reduceAll x)}"
+              throwError "예시 축약 단계(example reduction step) {y} ===> {x}가 올바르지 않습니다\n----------\n\t {(← whnf y)}\n ≠\n\t {(← whnf x)}\n----------\n\t {(← reduceAll y)}\n ≠\n\t {(← reduceAll x)}"
         current := some item.raw
       let named : Array Term ← exprs.mapIdxM fun i e =>
         `((%ex{$(mkIdent s!"step{i}".toName)}{$e} : $ty))
@@ -483,7 +483,7 @@ partial def getSteps [Monad m] [MonadError m] [MonadQuotation m] : Lean.Syntax �
     return (.cons t c none (← getSteps more))
   | `(eqSteps|$t:term ={ $c $why:term }= $more:eqSteps) => do
     return (.cons t c (some why) (← getSteps more))
-  | other => throwError "Invalid equational steps {other}"
+  | other => throwError "유효하지 않은 equational steps입니다: {other}"
 
 
 
@@ -527,7 +527,7 @@ def elabEquationalSteps (name : TSyntax `ident) (tok : Syntax) (stepStx : TSynta
         match why with
         | none =>
           unless (← isDefEq x y) do
-            throwErrorAt txt "Example equational step {y} ===> {x} is incorrect\n----------\n\t {(← whnf y)}\n ≠\n\t {(← whnf x)}\n----------\n\t {(← reduceAll y)}\n ≠\n\t {(← reduceAll x)}"
+            throwErrorAt txt "예시 등식 단계(example equational step) {y} ===> {x}가 올바르지 않습니다\n----------\n\t {(← whnf y)}\n ≠\n\t {(← whnf x)}\n----------\n\t {(← reduceAll y)}\n ≠\n\t {(← reduceAll x)}"
         | some p =>
           let e1' : TSyntax `term := ⟨e1⟩
           let e2' : TSyntax `term := ⟨e2⟩
@@ -551,12 +551,12 @@ elab_rules : command
 equational steps {{{ fooStepsEqs }}}
   1 + 1
   ={
-  /-- Compute forwards -/
+  /-- 앞으로 계산하기(Compute forwards) -/
   by rfl
   }=
   2
   ={
-  /-- Compute backwards -/
+  /-- 뒤로 계산하기(Compute backwards) -/
   }=
   0 + 2
 stop equational steps
@@ -581,26 +581,26 @@ elab_rules : command
       let t2 ← runTermElabM fun _ => realizeGlobalConstNoOverloadWithInfo C2
       let i1 <- match (e.find? t1).get! with
       | ConstantInfo.inductInfo i => pure i
-      | _ => throwErrorAt C1 "Not an inductive type: {t1}"
+      | _ => throwErrorAt C1 "귀납적 타입(inductive type)이 아닙니다: {t1}"
       let i2 <- match (e.find? t2).get! with
       | ConstantInfo.inductInfo i => pure i
-      | _ => throwErrorAt C2 "Not an inductive type: {t2}"
-      if i1.numParams != i2.numParams then throwError "Param count mismatch"
-      if i1.numIndices != i2.numIndices then throwError "Index count mismatch"
-      if i1.isRec != i1.isRec then throwError "Recursiveness mismatch"
+      | _ => throwErrorAt C2 "귀납적 타입(inductive type)이 아닙니다: {t2}"
+      if i1.numParams != i2.numParams then throwError "매개변수(parameter) 개수가 일치하지 않습니다"
+      if i1.numIndices != i2.numIndices then throwError "인덱스(index) 개수가 일치하지 않습니다"
+      if i1.isRec != i1.isRec then throwError "재귀성(recursiveness)이 일치하지 않습니다"
       let ctors <- match zipSameLength i1.ctors i2.ctors with
       | some v => pure v
-      | none => throwError "Different number of constructors"
+      | none => throwError "생성자(constructor) 개수가 다릅니다"
       for (c1, c2) in ctors do
         let (n1, n2) := (c1.last.get!, c2.last.get!)
-        if n1 != n2 then throwError "Constructor name mismatch: {n1} vs {n2}"
+        if n1 != n2 then throwError "생성자(constructor) 이름이 일치하지 않습니다: {n1} vs {n2}"
         let ctor1 <- match (e.find? c1).get! with
         | ConstantInfo.ctorInfo i => pure i
-        | _ => throwError "Not a constructor {c1}"
+        | _ => throwError "생성자(constructor)가 아닙니다: {c1}"
         let ctor2 <- match (e.find? c2).get! with
         | ConstantInfo.ctorInfo i => pure i
-        | _ => throwError "Not a constructor {c2}"
-        if ctor1.numFields != ctor2.numFields then throwError "Constructor field count mismatch for {n1}"
+        | _ => throwError "생성자(constructor)가 아닙니다: {c2}"
+        if ctor1.numFields != ctor2.numFields then throwError "{n1}에 대한 생성자 필드(field) 개수가 일치하지 않습니다"
 
 
 syntax withPosition("discarding" (colGe command)* "stop " "discarding") : command

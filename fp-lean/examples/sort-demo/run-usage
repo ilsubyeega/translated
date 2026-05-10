@@ -3,4 +3,4 @@ log_user 0
 spawn sort
 log_user 1
 
-expect "Expected single argument"
+expect "단일 인수"

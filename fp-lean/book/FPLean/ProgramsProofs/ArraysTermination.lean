@@ -9,35 +9,35 @@ open FPLean
 set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.ProgramsProofs.Arrays"
 
-#doc (Manual) "Arrays and Termination" =>
+#doc (Manual) "배열(Arrays)과 종료성(Termination)" =>
 %%%
 tag := "array-termination"
 %%%
 
-To write efficient code, it is important to select appropriate data structures.
-Linked lists have their place: in some applications, the ability to share the tails of lists is very important.
-However, most use cases for a variable-length sequential collection of data are better served by arrays, which have both less memory overhead and better locality.
+효율적인 코드를 작성하려면 적절한 자료 구조(data structure)를 고르는 일이 중요하다.
+연결 리스트(linked list)도 나름의 자리가 있다. 어떤 응용에서는 리스트의 꼬리(tail)를 공유할 수 있다는 점이 매우 중요하기 때문이다.
+하지만 길이가 가변적인 순차 데이터 모음(variable-length sequential collection of data)을 다루는 대부분의 경우에는 배열(array)이 더 적합하다. 배열은 메모리 오버헤드(memory overhead)가 더 적고 지역성(locality)도 더 좋기 때문이다.
 
-Arrays, however, have two drawbacks relative to lists:
- 1. Arrays are accessed through indexing, rather than by pattern matching, which imposes {ref "props-proofs-indexing"}[proof obligations] in order to maintain safety.
- 2. A loop that processes an entire array from left to right is a tail-recursive function, but it does not have an argument that decreases on each call.
+하지만 배열은 리스트와 비교했을 때 두 가지 단점이 있다.
+ 1. 배열은 패턴 매칭(pattern matching)이 아니라 인덱싱(indexing)으로 접근하므로, 안전성(safety)을 유지하기 위해 {ref "props-proofs-indexing"}[증명 의무(proof obligation)]가 생긴다.
+ 2. 배열 전체를 왼쪽에서 오른쪽으로 처리하는 루프(loop)는 꼬리 재귀 함수(tail-recursive function)지만, 호출마다 감소하는 인수를 갖고 있지 않다.
 
-Making effective use of arrays requires knowing how to prove to Lean that an array index is in bounds, and how to prove that an array index that approaches the size of the array also causes the program to terminate.
-Both of these are expressed using an inequality proposition, rather than propositional equality.
+배열을 효과적으로 사용하려면 배열 인덱스(array index)가 범위 안(in bounds)에 있음을 Lean에 어떻게 증명하는지, 그리고 배열 크기에 가까워지는 인덱스가 프로그램의 종료(termination)도 보장한다는 사실을 어떻게 증명하는지 알아야 한다.
+이 두 가지는 모두 명제적 동등성(propositional equality)이 아니라 부등식 명제(inequality proposition)로 표현된다.
 
-# Inequality
+# 부등식(Inequality)
 %%%
 tag := "inequality"
 %%%
 
-Because different types have different notions of ordering, inequality is governed by two type classes, called {anchorName ordSugarClasses (module := Examples.Classes)}`LE` and {anchorName ordSugarClasses (module := Examples.Classes)}`LT`.
-The table in the section on {ref "equality-and-ordering"}[standard type classes] describes how these classes relate to the syntax:
+타입마다 순서(order)에 대한 개념이 다를 수 있으므로, 부등식은 {anchorName ordSugarClasses (module := Examples.Classes)}`LE`와 {anchorName ordSugarClasses (module := Examples.Classes)}`LT`라는 두 타입 클래스(type class)가 담당한다.
+{ref "equality-and-ordering"}[표준 타입 클래스(standard type classes)] 절의 표는 이 클래스들이 문법(syntax)과 어떤 관련을 가지는지 설명한다.
 
 :::table +header
 *
-  * Expression
-  * Desugaring
-  * Class Name
+  * 식(Expression)
+  * 디슈거링(Desugaring)
+  * 클래스 이름(Class Name)
 
 *
   * {anchorTerm ltDesugar (module := Examples.Classes)}`x < y`
@@ -61,8 +61,8 @@ The table in the section on {ref "equality-and-ordering"}[standard type classes]
 
 :::
 
-In other words, a type may customize the meaning of the {anchorTerm ltDesugar (module:=Examples.Classes)}`<` and {anchorTerm leDesugar (module:=Examples.Classes)}`≤` operators, while {anchorTerm gtDesugar (module:=Examples.Classes)}`>` and {anchorTerm geDesugar (module:=Examples.Classes)}`≥` derive their meanings from {anchorTerm ltDesugar (module:=Examples.Classes)}`<` and {anchorTerm leDesugar (module:=Examples.Classes)}`≤`.
-The classes {anchorName ordSugarClasses (module := Examples.Classes)}`LT` and {anchorName ordSugarClasses (module := Examples.Classes)}`LE` have methods that return propositions rather than {anchorName CoeBoolProp (module:=Examples.Classes)}`Bool`s:
+즉, 타입은 {anchorTerm ltDesugar (module:=Examples.Classes)}`<`와 {anchorTerm leDesugar (module:=Examples.Classes)}`≤` 연산자의 의미를 직접 정의할 수 있고, {anchorTerm gtDesugar (module:=Examples.Classes)}`>`와 {anchorTerm geDesugar (module:=Examples.Classes)}`≥`의 의미는 각각 {anchorTerm ltDesugar (module:=Examples.Classes)}`<`, {anchorTerm leDesugar (module:=Examples.Classes)}`≤`로부터 파생된다.
+{anchorName ordSugarClasses (module := Examples.Classes)}`LT`와 {anchorName ordSugarClasses (module := Examples.Classes)}`LE` 클래스의 메서드는 {anchorName CoeBoolProp (module:=Examples.Classes)}`Bool`이 아니라 명제(proposition)를 반환한다.
 
 ```anchor less
 class LE (α : Type u) where
@@ -72,126 +72,126 @@ class LT (α : Type u) where
   lt : α → α → Prop
 ```
 
-The instance of {anchorName LENat}`LE` for {anchorName LENat}`Nat` delegates to {anchorName LENat}`Nat.le`:
+{anchorName LENat}`Nat`에 대한 {anchorName LENat}`LE` 인스턴스(instance)는 {anchorName LENat}`Nat.le`에 위임한다.
 
 ```anchor LENat
 instance : LE Nat where
   le := Nat.le
 ```
-Defining {anchorName LENat}`Nat.le` requires a feature of Lean that has not yet been presented: it is an inductively-defined relation.
+{anchorName LENat}`Nat.le`를 정의하려면 아직 소개하지 않은 Lean의 기능이 필요하다. 바로 귀납적으로 정의된 관계(inductively-defined relation)다.
 
-## Inductively-Defined Propositions, Predicates, and Relations
+## 귀납적으로 정의된 명제, 술어, 관계
 %%%
 tag := "inductive-props"
 %%%
 
-{anchorName LENat}`Nat.le` is an _inductively-defined relation_.
-Just as {kw}`inductive` can be used to create new datatypes, it can be used to create new propositions.
-When a proposition takes an argument, it is referred to as a _predicate_ that may be true for some, but not all, potential arguments.
-Propositions that take multiple arguments are called _relations_.
+{anchorName LENat}`Nat.le`는 _귀납적으로 정의된 관계(inductively-defined relation)_ 다.
+{kw}`inductive`가 새로운 자료형(datatype)을 만드는 데 쓰일 수 있듯이, 새로운 명제를 만드는 데도 쓰일 수 있다.
+명제가 인수를 하나 받으면, 가능한 모든 인수에 대해 참인 것은 아니지만 일부 인수에 대해서는 참일 수 있는 _술어(predicate)_ 라고 부른다.
+인수를 여러 개 받는 명제는 _관계(relation)_ 라고 한다.
 
-Each constructor of an inductively defined proposition is a way to prove it.
-In other words, the declaration of the proposition describes the different forms of evidence that it is true.
-A proposition with no arguments that has a single constructor can be quite easy to prove:
+귀납적으로 정의된 명제의 각 생성자(constructor)는 그 명제를 증명하는 한 가지 방법이다.
+다시 말해, 명제 선언 자체가 그 명제가 참이라는 증거(evidence)가 어떤 형태를 가질 수 있는지 기술한다.
+인수를 받지 않고 생성자가 하나뿐인 명제는 증명하기가 꽤 쉬울 수 있다.
 
 ```anchor EasyToProve
 inductive EasyToProve : Prop where
   | heresTheProof : EasyToProve
 ```
-The proof consists of using its constructor:
+이 명제의 증명은 그 생성자를 사용하는 것이다.
 
 ```anchor fairlyEasy
 theorem fairlyEasy : EasyToProve := by
   constructor
 ```
-In fact, the proposition {anchorName True}`True`, which should always be easy to prove, is defined just like {anchorName EasyToProve}`EasyToProve`:
+사실 항상 쉽게 증명되어야 하는 명제 {anchorName True}`True`도 {anchorName EasyToProve}`EasyToProve`와 똑같은 방식으로 정의된다.
 
 ```anchor True
 inductive True : Prop where
   | intro : True
 ```
 
-Inductively-defined propositions that don't take arguments are not nearly as interesting as inductively-defined datatypes.
-This is because data is interesting in its own right—the natural number {anchorTerm IsThree}`3` is different from the number {lit}`35`, and someone who has ordered 3 pizzas will be upset if 35 arrive at their door 30 minutes later.
-The constructors of a proposition describe ways in which the proposition can be true, but once a proposition has been proved, there is no need to know _which_ underlying constructors were used.
-This is why most interesting inductively-defined types in the {anchorTerm IsThree}`Prop` universe take arguments.
+인수를 받지 않는 귀납적 명제는 귀납적 자료형에 비하면 그리 흥미롭지 않다.
+데이터(data)는 그 자체로 흥미롭기 때문이다. 자연수 {anchorTerm IsThree}`3`은 {lit}`35`와 다르고, 피자 3판을 주문한 사람은 30분 뒤에 35판이 문 앞에 도착하면 분명 화를 낼 것이다.
+명제의 생성자는 그 명제가 참이 될 수 있는 방식을 설명하지만, 일단 명제가 증명되고 나면 그 밑바탕에 어떤 생성자가 사용되었는지를 알 필요는 없다.
+그래서 {anchorTerm IsThree}`Prop` 세계(universe)에서 흥미로운 귀납적 타입 대부분은 인수를 받는다.
 
 :::paragraph
-The inductively-defined predicate {anchorName IsThree}`IsThree` states that its argument is three:
+귀납적으로 정의된 술어 {anchorName IsThree}`IsThree`는 자신의 인수가 3이라는 사실을 말한다.
 
 ```anchor IsThree
 inductive IsThree : Nat → Prop where
   | isThree : IsThree 3
 ```
-The mechanism used here is just like {ref "column-pointers"}[indexed families such as {moduleName (module := Examples.DependentTypes.DB)}`HasCol`], except the resulting type is a proposition that can be proved rather than data that can be used.
+여기서 쓰인 메커니즘은 {ref "column-pointers"}[{moduleName (module := Examples.DependentTypes.DB)}`HasCol` 같은 인덱스된 패밀리(indexed family)]와 똑같다. 다만 결과 타입이 사용할 데이터가 아니라, 증명할 수 있는 명제라는 점만 다르다.
 :::
 
-Using this predicate, it is possible to prove that three is indeed three:
+이 술어를 사용하면 3이 действительно 3이라는 사실을 증명할 수 있다.
 
 ```anchor threeIsThree
 theorem three_is_three : IsThree 3 := by
   constructor
 ```
-Similarly, {anchorName IsFive}`IsFive` is a predicate that states that its argument is {anchorTerm IsFive}`5`:
+마찬가지로 {anchorName IsFive}`IsFive`는 자기 인수가 {anchorTerm IsFive}`5`라는 사실을 말하는 술어다.
 
 ```anchor IsFive
 inductive IsFive : Nat → Prop where
   | isFive : IsFive 5
 ```
 
-If a number is three, then the result of adding two to it should be five.
-This can be expressed as a theorem statement:
+어떤 수가 3이라면, 그 수에 2를 더한 결과는 5여야 한다.
+이를 정리 문장으로 표현하면 다음과 같다.
 ```anchor threePlusTwoFive0
 theorem three_plus_two_five : IsThree n → IsFive (n + 2) := by
   skip
 ```
-The resulting goal has a function type:
+그러면 목표는 함수 타입(function type)을 갖는다.
 ```anchorError threePlusTwoFive0
-unsolved goals
+해결되지 않은 목표(unsolved goals)
 n : Nat
 ⊢ IsThree n → IsFive (n + 2)
 ```
-Thus, the {anchorTerm threePlusTwoFive1}`intro` tactic can be used to convert the argument into an assumption:
+따라서 {anchorTerm threePlusTwoFive1}`intro` 전술을 사용해 인수를 가정(assumption)으로 바꿀 수 있다.
 ```anchor threePlusTwoFive1
 theorem three_plus_two_five : IsThree n → IsFive (n + 2) := by
   intro three
 ```
 ```anchorError threePlusTwoFive1
-unsolved goals
+해결되지 않은 목표(unsolved goals)
 n : Nat
 three : IsThree n
 ⊢ IsFive (n + 2)
 ```
-Given the assumption that {anchorName threePlusTwoFive1a}`n` is three, it should be possible to use the constructor of {anchorName threePlusTwoFive1a}`IsFive` to complete the proof:
+{anchorName threePlusTwoFive1a}`n`이 3이라는 가정을 갖고 있으므로, {anchorName threePlusTwoFive1a}`IsFive`의 생성자를 사용해 증명을 끝낼 수 있을 것처럼 보인다.
 ```anchor threePlusTwoFive1a
 theorem three_plus_two_five : IsThree n → IsFive (n + 2) := by
   intro three
   constructor
 ```
-However, this results in an error:
+하지만 이렇게 하면 오류가 난다.
 ```anchorError threePlusTwoFive1a
-Tactic `constructor` failed: no applicable constructor found
+전술(tactic) `constructor`가 실패했습니다: 적용 가능한 생성자(constructor)를 찾지 못했습니다
 
 n : Nat
 three : IsThree n
 ⊢ IsFive (n + 2)
 ```
-This error occurs because {anchorTerm threePlusTwoFive2}`n + 2` is not definitionally equal to {anchorTerm IsFive}`5`.
-In an ordinary function definition, dependent pattern matching on the assumption {anchorName threePlusTwoFive2}`three` could be used to refine {anchorName threePlusTwoFive2}`n` to {anchorTerm threeIsThree}`3`.
-The tactic equivalent of dependent pattern matching is {anchorTerm threePlusTwoFive2}`cases`, which has a syntax similar to that of {kw}`induction`:
+이 오류는 {anchorTerm threePlusTwoFive2}`n + 2`가 정의상 {anchorTerm IsFive}`5`와 같지 않기 때문에 발생한다.
+보통의 함수 정의에서는 가정 {anchorName threePlusTwoFive2}`three`에 대한 의존적 패턴 매칭(dependent pattern matching)을 사용해 {anchorName threePlusTwoFive2}`n`을 {anchorTerm threeIsThree}`3`으로 정제(refine)할 수 있다.
+전술 세계에서 의존적 패턴 매칭에 해당하는 것은 {anchorTerm threePlusTwoFive2}`cases`이며, 구문은 {kw}`induction`과 비슷하다.
 ```anchor threePlusTwoFive2
 theorem three_plus_two_five : IsThree n → IsFive (n + 2) := by
   intro three
   cases three with
   | isThree => skip
 ```
-In the remaining case, {anchorName threePlusTwoFive2}`n` has been refined to {anchorTerm IsThree}`3`:
+남은 경우에서 {anchorName threePlusTwoFive2}`n`은 {anchorTerm IsThree}`3`으로 정제되었다.
 ```anchorError threePlusTwoFive2
-unsolved goals
+해결되지 않은 목표(unsolved goals)
 case isThree
 ⊢ IsFive (3 + 2)
 ```
-Because {anchorTerm various}`3 + 2` is definitionally equal to {anchorTerm IsFive}`5`, the constructor is now applicable:
+{anchorTerm various}`3 + 2`는 정의상 {anchorTerm IsFive}`5`와 같으므로, 이제 생성자를 적용할 수 있다.
 
 ```anchor threePlusTwoFive3
 theorem three_plus_two_five : IsThree n → IsFive (n + 2) := by
@@ -200,69 +200,69 @@ theorem three_plus_two_five : IsThree n → IsFive (n + 2) := by
   | isThree => constructor
 ```
 
-The standard false proposition {anchorName various}`False` has no constructors, making it impossible to provide direct evidence for.
-The only way to provide evidence for {anchorName various}`False` is if an assumption is itself impossible, similarly to how {kw}`nomatch` can be used to mark code that the type system can see is unreachable.
-As described in {ref "connectives"}[the initial Interlude on proofs], the negation {anchorTerm various}`Not A` is short for {anchorTerm various}`A → False`.
-{anchorTerm various}`Not A` can also be written {anchorTerm various}`¬A`.
+표준 거짓 명제 {anchorName various}`False`에는 생성자가 없으므로, 직접적인 증거를 줄 수 없다.
+{anchorName various}`False`의 증거를 제공하는 유일한 방법은 어떤 가정 자체가 불가능하다는 것을 이용하는 것이다. 이는 타입 시스템이 도달 불가능하다고 판정한 코드를 표시하기 위해 {kw}`nomatch`를 사용하는 방식과 비슷하다.
+{ref "connectives"}[초기 증명 막간]에서 설명했듯이, 부정(negation) {anchorTerm various}`Not A`는 {anchorTerm various}`A → False`의 약식 표현이다.
+{anchorTerm various}`Not A`는 {anchorTerm various}`¬A`라고도 쓸 수 있다.
 
-It is not the case that four is three:
+4가 3이라는 것은 성립하지 않는다.
 ```anchor fourNotThree0
 theorem four_is_not_three : ¬ IsThree 4 := by
   skip
 ```
-The initial proof goal contains {anchorName fourNotThree1}`Not`:
+초기 목표에는 {anchorName fourNotThree1}`Not`가 들어 있다.
 ```anchorError fourNotThree0
-unsolved goals
+해결되지 않은 목표(unsolved goals)
 ⊢ ¬IsThree 4
 ```
-The fact that it's actually a function type can be exposed using {anchorTerm fourNotThree1}`unfold`:
+실제로 이것이 함수 타입이라는 사실은 {anchorTerm fourNotThree1}`unfold`로 드러낼 수 있다.
 ```anchor fourNotThree1
 theorem four_is_not_three : ¬ IsThree 4 := by
   unfold Not
 ```
 ```anchorError fourNotThree1
-unsolved goals
+해결되지 않은 목표(unsolved goals)
 ⊢ IsThree 4 → False
 ```
-Because the goal is a function type, {anchorTerm fourNotThree2}`intro` can be used to convert the argument into an assumption.
-There is no need to keep {anchorTerm fourNotThree1}`unfold`, as {anchorTerm fourNotThree2}`intro` can unfold the definition of {anchorName fourNotThree1}`Not` itself:
+목표가 함수 타입이므로 {anchorTerm fourNotThree2}`intro`를 사용해 인수를 가정으로 바꿀 수 있다.
+여기서는 {anchorTerm fourNotThree1}`unfold`를 굳이 유지할 필요가 없다. {anchorTerm fourNotThree2}`intro`가 {anchorName fourNotThree1}`Not`의 정의를 스스로 전개할 수 있기 때문이다.
 ```anchor fourNotThree2
 theorem four_is_not_three : ¬ IsThree 4 := by
   intro h
 ```
 ```anchorError fourNotThree2
-unsolved goals
+해결되지 않은 목표(unsolved goals)
 h : IsThree 4
 ⊢ False
 ```
-In this proof, the {anchorTerm fourNotThreeDone}`cases` tactic solves the goal immediately:
+이 증명에서는 {anchorTerm fourNotThreeDone}`cases` 전술이 즉시 목표를 해결한다.
 
 ```anchor fourNotThreeDone
 theorem four_is_not_three : ¬ IsThree 4 := by
   intro h
   cases h
 ```
-Just as a pattern match on a {anchorTerm otherEx (module:=Examples.DependentTypes)}`Vect String 2` doesn't need to include a case for {anchorName otherEx (module:=Examples.DependentTypes)}`Vect.nil`, a proof by cases over {anchorTerm fourNotThreeDone}`IsThree 4` doesn't need to include a case for {anchorName IsThree}`isThree`.
+{anchorTerm otherEx (module:=Examples.DependentTypes)}`Vect String 2`에 대한 패턴 매치에 {anchorName otherEx (module:=Examples.DependentTypes)}`Vect.nil` 경우를 쓸 필요가 없듯이, {anchorTerm fourNotThreeDone}`IsThree 4`에 대한 경우 분석에서도 {anchorName IsThree}`isThree` 경우를 쓸 필요가 없다.
 
-## Inequality of Natural Numbers
+## 자연수의 부등식
 %%%
 tag := "inequality-of-natural-numbers"
 %%%
 
-The definition of {anchorName NatLe}`Nat.le` has a parameter and an index:
+{anchorName NatLe}`Nat.le`의 정의에는 매개변수(parameter) 하나와 인덱스(index) 하나가 있다.
 
 ```anchor NatLe
 inductive Nat.le (n : Nat) : Nat → Prop
   | refl : Nat.le n n
   | step : Nat.le n m → Nat.le n (m + 1)
 ```
-The parameter {anchorName NatLe}`n` is the number that should be smaller, while the index is the number that should be greater than or equal to {anchorName NatLe}`n`.
-The {anchorName NatLe}`refl` constructor is used when both numbers are equal, while the {anchorName NatLe}`step` constructor is used when the index is greater than {anchorName NatLe}`n`.
+매개변수 {anchorName NatLe}`n`은 더 작은 쪽 숫자고, 인덱스는 {anchorName NatLe}`n`보다 크거나 같은 수가 되어야 한다.
+두 수가 같을 때는 {anchorName NatLe}`refl` 생성자를 사용하고, 인덱스가 {anchorName NatLe}`n`보다 클 때는 {anchorName NatLe}`step` 생성자를 사용한다.
 
-From the perspective of evidence, a proof that $`n \leq k` consists of finding some number $`d` such that $`n + d = m`.
-In Lean, the proof then consists of a {anchorName leNames}`Nat.le.refl` constructor wrapped by $`d` instances of {anchorName leNames}`Nat.le.step`.
-Each {anchorName NatLe}`step` constructor adds one to its index argument, so $`d` {anchorName NatLe}`step` constructors adds $`d` to the larger number.
-For example, evidence that four is less than or equal to seven consists of three {anchorName NatLe}`step`s around a {anchorName NatLe}`refl`:
+증거의 관점에서 보면, $`n \leq k`의 증명은 어떤 수 $`d`를 찾아 $`n + d = m`이 되게 하는 일과 같다.
+Lean에서는 그 증명이 {anchorName leNames}`Nat.le.refl` 생성자를 중심에 두고, 그 바깥을 $`d`개의 {anchorName leNames}`Nat.le.step` 인스턴스가 감싸는 형태가 된다.
+각 {anchorName NatLe}`step` 생성자는 자신의 인덱스 인수에 1을 더하므로, $`d`개의 {anchorName NatLe}`step` 생성자는 더 큰 수에 $`d`를 더한 것과 같다.
+예를 들어 4가 7 이하라는 증거는 {anchorName NatLe}`refl` 바깥에 {anchorName NatLe}`step` 세 개를 두른 것이다.
 
 ```anchor four_le_seven
 theorem four_le_seven : 4 ≤ 7 :=
@@ -270,7 +270,7 @@ theorem four_le_seven : 4 ≤ 7 :=
   step (step (step refl))
 ```
 
-The strict less-than relation is defined by adding one to the number on the left:
+엄격한 작음(strict less-than) 관계는 왼쪽 수에 1을 더하는 것으로 정의된다.
 
 ```anchor NatLt
 def Nat.lt (n m : Nat) : Prop :=
@@ -279,34 +279,34 @@ def Nat.lt (n m : Nat) : Prop :=
 instance : LT Nat where
   lt := Nat.lt
 ```
-Evidence that four is strictly less than seven consists of two {anchorName four_lt_seven}`step`'s around a {anchorName four_lt_seven}`refl`:
+4가 7보다 엄격히 작다는 증거는 {anchorName four_lt_seven}`refl` 바깥에 {anchorName four_lt_seven}`step` 두 개를 둔 것이다.
 
 ```anchor four_lt_seven
 theorem four_lt_seven : 4 < 7 :=
   open Nat.le in
   step (step refl)
 ```
-This is because {anchorTerm four_lt_seven}`4 < 7` is equivalent to {anchorTerm four_lt_seven_alt}`5 ≤ 7`.
+이는 {anchorTerm four_lt_seven}`4 < 7`이 {anchorTerm four_lt_seven_alt}`5 ≤ 7`과 동치이기 때문이다.
 
-# Proving Termination
+# 종료성 증명하기
 %%%
 tag := "proving-termination"
 %%%
 
-The function {anchorName ArrayMap}`Array.map` transforms an array with a function, returning a new array that contains the result of applying the function to each element of the input array.
-Writing it as a tail-recursive function follows the usual pattern of delegating to a function that passes the output array in an accumulator.
-The accumulator is initialized with an empty array.
-The accumulator-passing helper function also takes an argument that tracks the current index into the array, which starts at {anchorTerm ArrayMap}`0`:
+함수 {anchorName ArrayMap}`Array.map`은 함수를 사용해 배열을 변환하고, 입력 배열의 각 원소에 함수를 적용한 결과를 담은 새 배열을 돌려준다.
+이를 꼬리 재귀 함수로 작성할 때는 보통의 패턴대로 출력 배열을 누산기로 전달하는 도우미 함수(helper function)에 위임한다.
+누산기는 빈 배열(empty array)로 초기화한다.
+이 누산기 전달 도우미 함수는 현재 배열 인덱스를 추적하는 인수도 받으며, 이 값은 {anchorTerm ArrayMap}`0`에서 시작한다.
 
 ```anchor ArrayMap
 def Array.map (f : α → β) (arr : Array α) : Array β :=
   arrayMapHelper f arr Array.empty 0
 ```
 
-The helper should, at each iteration, check whether the index is still in bounds.
-If so, it should loop again with the transformed element added to the end of the accumulator and the index incremented by {anchorTerm mapHelperIndexIssue}`1`.
-If not, then it should terminate and return the accumulator.
-An initial implementation of this code fails because Lean is unable to prove that the array index is valid:
+도우미 함수는 각 반복(iteration)에서 인덱스가 아직 범위 안에 있는지 검사해야 한다.
+범위 안이라면 변환된 원소를 누산기 끝에 추가하고 인덱스를 {anchorTerm mapHelperIndexIssue}`1`만큼 증가시킨 상태로 다시 루프를 돌아야 한다.
+그렇지 않다면 종료하고 누산기를 돌려주어야 한다.
+이 코드를 처음 구현하면 Lean이 배열 인덱스의 유효성을 증명하지 못해 실패한다.
 ```anchor mapHelperIndexIssue
 def arrayMapHelper (f : α → β) (arr : Array α)
     (soFar : Array β) (i : Nat) : Array β :=
@@ -315,10 +315,10 @@ def arrayMapHelper (f : α → β) (arr : Array α)
   else soFar
 ```
 ```anchorError mapHelperIndexIssue
-failed to prove index is valid, possible solutions:
-  - Use `have`-expressions to prove the index is valid
-  - Use `a[i]!` notation instead, runtime check is performed, and 'Panic' error message is produced if index is not valid
-  - Use `a[i]?` notation instead, result is an `Option` type
+인덱스(index)가 유효함을 증명하지 못했습니다. 가능한 해결책은 다음과 같습니다:
+  - 인덱스가 유효함을 증명하기 위해 `have` 식(expressions)을 사용하세요
+  - 대신 `a[i]!` 표기를 사용하세요. 그러면 실행 시 검사(runtime check)가 수행되고, 인덱스가 유효하지 않으면 'Panic' 오류 메시지가 생성됩니다
+  - 대신 `a[i]?` 표기를 사용하세요. 그러면 결과는 `Option` 타입이 됩니다
   - Use `a[i]'h` notation instead, where `h` is a proof that index is valid
 α : Type ?u.1811
 β : Type ?u.1814
@@ -328,8 +328,8 @@ soFar : Array β
 i : Nat
 ⊢ i < arr.size
 ```
-However, the conditional expression already checks the precise condition that the array index's validity demands (namely, {anchorTerm arrayMapHelperTermIssue}`i < arr.size`).
-Adding a name to the {kw}`if` resolves the issue, because it adds an assumption that the array indexing tactic can use:
+하지만 조건식 자체가 배열 인덱스가 유효하기 위해 정확히 필요한 조건, 즉 {anchorTerm arrayMapHelperTermIssue}`i < arr.size`를 이미 검사하고 있다.
+{kw}`if`에 이름을 붙이면 문제가 해결된다. 그러면 배열 인덱싱 전술이 사용할 수 있는 가정이 추가되기 때문이다.
 
 ```anchor arrayMapHelperTermIssue
 def arrayMapHelper (f : α → β) (arr : Array α)
@@ -338,22 +338,22 @@ def arrayMapHelper (f : α → β) (arr : Array α)
     arrayMapHelper f arr (soFar.push (f arr[i])) (i + 1)
   else soFar
 ```
-Lean accepts the modified program, even though the recursive call is not made on an argument to one of the input constructors.
-In fact, both the accumulator and the index grow, rather than shrinking.
+수정된 프로그램은 재귀 호출이 입력 생성자의 인수 위에서 이루어지지 않는데도 Lean이 받아들인다.
+사실 누산기와 인덱스는 둘 다 줄어드는 대신 커진다.
 
-Behind the scenes, Lean's proof automation constructs a termination proof.
-Reconstructing this proof can make it easier to understand the cases that Lean cannot automatically recognize.
+내부적으로 Lean의 증명 자동화(proof automation)는 종료성 증명(termination proof)을 구성한다.
+이 증명을 재구성해 보면, Lean이 자동으로 인식하지 못하는 경우를 이해하기가 쉬워질 수 있다.
 
-Why does {anchorName arrayMapHelperTermIssue}`arrayMapHelper` terminate?
-Each iteration checks whether the index {anchorName arrayMapHelperTermIssue}`i` is still in bounds for the array {anchorName arrayMapHelperTermIssue}`arr`.
-If so, {anchorName arrayMapHelperTermIssue}`i` is incremented and the loop repeats.
-If not, the program terminates.
-Because {anchorTerm arrayMapHelperTermIssue}`arr.size` is a finite number, {anchorName arrayMapHelperTermIssue}`i` can be incremented only a finite number of times.
-Even though no argument to the function decreases on each call, {anchorTerm ArrayMapHelperOk}`arr.size - i` decreases toward zero.
+왜 {anchorName arrayMapHelperTermIssue}`arrayMapHelper`는 종료할까?
+각 반복에서 배열 {anchorName arrayMapHelperTermIssue}`arr`에 대해 인덱스 {anchorName arrayMapHelperTermIssue}`i`가 아직 범위 안에 있는지 검사한다.
+범위 안이면 {anchorName arrayMapHelperTermIssue}`i`를 증가시키고 루프를 계속한다.
+그렇지 않으면 프로그램은 종료한다.
+{anchorTerm arrayMapHelperTermIssue}`arr.size`는 유한한 수(finite number)이므로, {anchorName arrayMapHelperTermIssue}`i`는 유한한 횟수만큼만 증가할 수 있다.
+함수의 어떤 인수도 호출마다 감소하지는 않지만, {anchorTerm ArrayMapHelperOk}`arr.size - i`는 0을 향해 감소한다.
 
-The value that decreases at each recursive call is called a _measure_.
-Lean can be instructed to use a specific expression as the measure of termination by providing a {kw}`termination_by` clause at the end of a definition.
-For {anchorName ArrayMapHelperOk}`arrayMapHelper`, the explicit measure looks like this:
+각 재귀 호출에서 감소하는 값을 _측도(measure)_ 라고 한다.
+정의 끝에 {kw}`termination_by` 절을 제공하면 Lean에게 어떤 식(expression)을 종료성 측도로 사용할지 지시할 수 있다.
+{anchorName ArrayMapHelperOk}`arrayMapHelper`에 대해 명시적인 측도는 다음과 같다.
 
 ```anchor ArrayMapHelperOk
 def arrayMapHelper (f : α → β) (arr : Array α)
@@ -364,14 +364,14 @@ def arrayMapHelper (f : α → β) (arr : Array α)
 termination_by arr.size - i
 ```
 
-A similar termination proof can be used to write {anchorName ArrayFind}`Array.find`, a function that finds the first element in an array that satisfies a Boolean function and returns both the element and its index:
+비슷한 종료성 증명을 사용하면 배열 안에서 어떤 불리언 함수(Boolean function)를 만족하는 첫 번째 원소를 찾아 그 원소와 인덱스를 함께 반환하는 함수 {anchorName ArrayFind}`Array.find`도 작성할 수 있다.
 
 ```anchor ArrayFind
 def Array.find (arr : Array α) (p : α → Bool) :
     Option (Nat × α) :=
   findHelper arr p 0
 ```
-Once again, the helper function terminates because {lit}`arr.size - i` decreases as {lit}`i` increases:
+여기서도 역시 도우미 함수(helper function)는 {lit}`i`가 증가할수록 {lit}`arr.size - i`가 감소하기 때문에 종료한다.
 
 ```anchor ArrayFindHelper
 def findHelper (arr : Array α) (p : α → Bool)
@@ -384,8 +384,8 @@ def findHelper (arr : Array α) (p : α → Bool)
   else none
 ```
 
-Adding a question mark to {kw}`termination_by` (that is, using {kw}`termination_by?`) causes Lean to explicitly suggest the measure that it chose.
-Clicking {lit}`[apply]` replaces {kw}`termination_by?` with the suggested measure:
+{kw}`termination_by`에 물음표를 붙여 {kw}`termination_by?`를 사용하면 Lean이 자기가 선택한 측도를 명시적으로 제안해 준다.
+{lit}`[apply]`를 클릭하면 {kw}`termination_by?`가 제안된 측도로 대체된다.
 ```anchor ArrayFindHelperSugg
 def findHelper (arr : Array α) (p : α → Bool)
     (i : Nat) : Option (Nat × α) :=
@@ -402,17 +402,17 @@ Try this:
   [apply] termination_by arr.size - i
 ```
 
-Not all termination arguments are as quite as simple as this one.
-However, the basic structure of identifying some expression based on the function's arguments that will decrease in each call occurs in all termination proofs.
-Sometimes, creativity can be required in order to figure out just why a function terminates, and sometimes Lean requires additional proofs in order to accept that the measure in fact decreases.
+모든 종료성 논증이 이 예처럼 단순한 것은 아니다.
+하지만 함수 인수들에 기반한 어떤 식을 골라, 그것이 각 호출마다 감소한다는 점을 식별하는 기본 구조는 모든 종료성 증명에 공통적으로 나타난다.
+때로는 함수가 _왜_ 종료하는지 알아내기 위해 창의성이 필요할 수 있고, 때로는 그 측도가 실제로 감소한다는 사실을 Lean이 받아들이게 하려면 추가 증명이 필요하다.
 
 
 
-# Exercises
+# 연습문제
 %%%
 tag := "array-termination-exercises"
 %%%
 
- * Implement a {anchorTerm ForMArr}`ForM m (Array α)` instance on arrays using a tail-recursive accumulator-passing function and a {kw}`termination_by` clause.
- * Reimplement {anchorName ArrayMap}`Array.map`, {anchorName ArrayFind}`Array.find`, and the {anchorName ForMArr}`ForM` instance using {kw}`for`{lit}` ... `{kw}`in`{lit}` ...` loops in the identity monad and compare the resulting code.
- * Reimplement array reversal using a {kw}`for`{lit}` ... `{kw}`in`{lit}` ...` loop in the identity monad. Compare it to the tail-recursive function.
+ * 배열에 대해 꼬리 재귀 누산기 전달 함수와 {kw}`termination_by` 절을 사용하여 {anchorTerm ForMArr}`ForM m (Array α)` 인스턴스를 구현하라.
+ * {anchorName ArrayMap}`Array.map`, {anchorName ArrayFind}`Array.find`, 그리고 {anchorName ForMArr}`ForM` 인스턴스를 항등 모나드(identity monad)에서 {kw}`for`{lit}` ... `{kw}`in`{lit}` ...` 루프로 다시 구현하고, 생성된 코드를 비교하라.
+ * 항등 모나드에서 {kw}`for`{lit}` ... `{kw}`in`{lit}` ...` 루프를 사용해 배열 뒤집기를 다시 구현하라. 이를 꼬리 재귀 함수와 비교하라.

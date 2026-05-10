@@ -23,21 +23,21 @@ open InlineLean (FileType)
 
 private def oneCodeStr [Monad m] [MonadError m] (inlines : Array (TSyntax `inline)) : m StrLit := do
   let #[code] := inlines
-    | (if inlines.size == 0 then (throwError ·) else (throwErrorAt (mkNullNode inlines) ·)) "Expected one code element"
+    | (if inlines.size == 0 then (throwError ·) else (throwErrorAt (mkNullNode inlines) ·)) "코드 요소(code element) 하나를 기대했습니다"
   let `(inline|code($code)) := code
-    | throwErrorAt code "Expected a code element"
+    | throwErrorAt code "코드 요소(code element)를 기대했습니다"
   return code
 
 private def oneCodeStr? [Monad m] [MonadError m] [MonadLog m] [AddMessageContext m] [MonadOptions m]
     (inlines : Array (TSyntax `inline)) : m (Option StrLit) := do
   let #[code] := inlines
     | if inlines.size == 0 then
-        logError "Expected a code element"
+        logError "코드 요소(code element)를 기대했습니다"
       else
-        logErrorAt (mkNullNode inlines) "Expected one code element"
+        logErrorAt (mkNullNode inlines) "코드 요소(code element) 하나를 기대했습니다"
       return none
   let `(inline|code($code)) := code
-    | logErrorAt code "Expected a code element"
+    | logErrorAt code "코드 요소(code element)를 기대했습니다"
       return none
   return some code
 
@@ -66,7 +66,7 @@ partial def currentExampleModule : m Name := do
       let nameExpr := t.getArg! 0
       let nameExpr ← Meta.reduceAll nameExpr
       theName ← nameFromExpr nameExpr
-  if theName.isAnonymous then throwError "No default example module provided with 'example_module'"
+  if theName.isAnonymous then throwError "'example_module'과 함께 기본 예제 모듈(example module)이 제공되지 않았습니다"
   else return theName
 where
   nameFromExpr expr : m Name := do
@@ -75,36 +75,36 @@ where
     | Name.str x y =>
       if let .lit (.strVal s) := y then
         return .str (← nameFromExpr x) s
-      else throwError "Not a string literal: {y}"
+      else throwError "문자열 리터럴(string literal)이 아닙니다: {y}"
     | Name.num x y =>
       if let .lit (.natVal n) := y then
         return .num (← nameFromExpr x) n
-      else throwError "Not a natural number literal: {y}"
-    | _ => throwError "Failed to reify expression as name: {expr}"
+      else throwError "자연수 리터럴(natural number literal)이 아닙니다: {y}"
+    | _ => throwError "식을 이름(name)으로 재구성(reify)하지 못했습니다: {expr}"
 
 macro "example_module" name:ident : command => `(variable (_ : ExampleModule $(quote name.getId)))
 
 def mod (ref : Syntax) : ArgParse m Ident :=
   (.positional `module .ident <* .done) <|>
-  (.lift "Default example module" (mkIdentFrom ref <$> currentExampleModule) <* .done)
+  (.lift "기본 예제 모듈(example module)" (mkIdentFrom ref <$> currentExampleModule) <* .done)
 
 def modAndName (ref : Syntax) : ArgParse m (Ident × Ident) :=
   ((·, ·) <$> .positional `module .ident <*> .positional `decl .ident <* .done) <|>
-  ((·, ·) <$> .lift "Default example module" (mkIdentFrom ref <$> currentExampleModule) <*> .positional `decl .ident <* .done)
+  ((·, ·) <$> .lift "기본 예제 모듈(example module)" (mkIdentFrom ref <$> currentExampleModule) <*> .positional `decl .ident <* .done)
 
 
 def modAndNameAndSev [MonadLiftT CoreM m] (ref : Syntax) : ArgParse m (Ident × Ident × MessageSeverity) :=
   ((·, ·, ·) <$> .positional `module .ident <*> .positional `decl .ident <*> .positional `severity .messageSeverity) <|>
-  ((·, ·, ·) <$> .lift "Default example module" (mkIdentFrom ref <$> currentExampleModule) <*> .positional `decl .ident <*> .positional `severity .messageSeverity)
+  ((·, ·, ·) <$> .lift "기본 예제 모듈(example module)" (mkIdentFrom ref <$> currentExampleModule) <*> .positional `decl .ident <*> .positional `severity .messageSeverity)
 
 def modAndNameThen (ref : Syntax) (more : ArgParse m α) : ArgParse m (Ident × Ident × α) :=
   ((·, ·, ·) <$> .positional `module .ident <*> .positional `decl .ident <*> more <* .done) <|>
-  ((·, ·, ·) <$> .lift "Default example module" (mkIdentFrom ref <$> currentExampleModule) <*> .positional `decl .ident <*> more <* .done)
+  ((·, ·, ·) <$> .lift "기본 예제 모듈(example module)" (mkIdentFrom ref <$> currentExampleModule) <*> .positional `decl .ident <*> more <* .done)
 
 
 def modAndThen (ref : Syntax) (more : ArgParse m α) : ArgParse m (Ident × α) :=
   ((·, ·) <$> .positional `module .ident <*>  more <* .done) <|>
-  ((·, ·) <$> .lift "Default example module" (mkIdentFrom ref <$> currentExampleModule) <*> more <* .done)
+  ((·, ·) <$> .lift "기본 예제 모듈(example module)" (mkIdentFrom ref <$> currentExampleModule) <*> more <* .done)
 
 end
 
@@ -116,13 +116,13 @@ block_extension Block.creativeCommons where
     some <| fun _ _ _ _ _ =>
       pure {{
         <a rel="license" href="http://creativecommons.org/licenses/by/4.0/">
-          <img alt="Creative Commons License" style="border-width:0" src="https://i.creativecommons.org/l/by/4.0/88x31.png" />
+          <img alt="크리에이티브 커먼즈 라이선스(Creative Commons License)" style="border-width:0" src="https://i.creativecommons.org/l/by/4.0/88x31.png" />
         </a>
         <br />
-        "This work is licensed under a "
+        "이 저작물은 "
         <a rel="license" href="http://creativecommons.org/licenses/by/4.0/">
-          "Creative Commons Attribution 4.0 International License"
-        </a>"."
+          "크리에이티브 커먼즈 저작자표시 4.0 국제 라이선스(Creative Commons Attribution 4.0 International License)"
+        </a>"에 따라 이용이 허락됩니다."
       }}
 
 @[block_command]
@@ -163,7 +163,7 @@ block_extension Block.leanEvalSteps (steps : Array Highlighted) via withHighligh
     some <| fun _ _ _ data _ => do
       match FromJson.fromJson? data with
       | .error err =>
-        HtmlT.logError <| "Couldn't deserialize Lean code block while rendering HTML: " ++ err
+        HtmlT.logError <| "HTML을 렌더링하는 동안 Lean 코드 블록을 역직렬화(deserialize)하지 못했습니다: " ++ err
         pure .empty
       | .ok (steps : Array Highlighted) =>
         let i := steps.map (·.indentation) |>.toList |>.min? |>.getD 0
@@ -263,11 +263,11 @@ block_extension Block.leanOutput (severity : MessageSeverity) (message : String)
     some <| fun _ _ _ data _ => do
       match FromJson.fromJson? data with
       | .error err =>
-        HtmlT.logError <| "Couldn't deserialize Lean code while rendering HTML: " ++ err
+        HtmlT.logError <| "HTML을 렌더링하는 동안 Lean 코드를 역직렬화(deserialize)하지 못했습니다: " ++ err
         pure .empty
       | .ok ((sev, txt, summarize) : MessageSeverity × String × Bool) =>
         let wrap html :=
-          if summarize then {{<details><summary>"Expand..."</summary>{{html}}</details>}}
+          if summarize then {{<details><summary>"펼치기..."</summary>{{html}}</details>}}
           else html
         pure <| wrap {{<div class={{getClass sev}}><pre>{{txt}}</pre></div>}}
 
@@ -288,7 +288,7 @@ section
 variable [Monad m] [MonadError m] [MonadLiftT CoreM m] [MonadReaderOf Elab.Term.Context m] [MonadLiftT MetaM m] [MonadMCtx m]
 def OutputInlineConfig.parse : ArgParse m OutputInlineConfig :=
   (OutputInlineConfig.mk <$>
-     .lift "Default example module" (do return mkIdentFrom (← getRef) (← currentExampleModule)) <*>
+     .lift "기본 예제 모듈(example module)" (do return mkIdentFrom (← getRef) (← currentExampleModule)) <*>
      (some <$> .positional `severity .messageSeverity <|> pure none) <*>
      .namedD `plain .bool true <* .done) <|>
   (OutputInlineConfig.mk <$>
@@ -318,7 +318,7 @@ private def SplitCtx.pop (ctx : SplitCtx) : SplitCtx where
 
 private def SplitCtx.close (ctx : SplitCtx) (current : Highlighted) : Highlighted × SplitCtx :=
   match ctx.contents.back? with
-  | none => panic! s!"Popping empty context around '{current.toString}'"
+  | none => panic! s!"'{current.toString}' 주변에서 빈 문맥(context)을 pop하려고 했습니다"
   | some (left, f) => (left ++ f.wrap current, ctx.pop)
 
 private def SplitCtx.split (ctx : SplitCtx) (current : Highlighted) : Highlighted × SplitCtx where
@@ -414,7 +414,7 @@ def moduleEvalStep : RoleExpander
           if let some hl := anchors[anchor.getId.toString]? then
             pure hl
           else
-            logErrorAt anchor "Anchor not found"
+            logErrorAt anchor "앵커(anchor)를 찾지 못했습니다"
             for x in anchors.keys do
               Suggestion.saveSuggestion anchor x x
             return #[← ``(sorryAx _ true)]
@@ -430,11 +430,11 @@ def moduleEvalStep : RoleExpander
 
     if let some step := steps[step.val]? then
       if let some code := code? then
-        _ ← ExpectString.expectString "step" code step.toString.trimAscii.copy
+        _ ← ExpectString.expectString "단계(step)" code step.toString.trimAscii.copy
         return #[← ``(Inline.other (Inline.lean $(quote step) {}) #[])]
       else
         let stepStr := step.toString
-        Lean.logError m!"No expected term provided for `{stepStr}`."
+        Lean.logError m!"`{stepStr}`에 대한 기대값(expected term)이 제공되지 않았습니다."
         if let `(inline|role{$_ $_*} [%$tok1 $contents* ]%$tok2) := (← getRef) then
           let stx :=
             if tok1.getHeadInfo matches .original .. && tok2.getHeadInfo matches .original .. then
@@ -445,8 +445,8 @@ def moduleEvalStep : RoleExpander
 
     else
       let ok := steps.mapIdx fun i s => ({suggestion := toString i, postInfo? := some s.toString})
-      let h ← MessageData.hint "Use a step in the range 0–{steps.size}" ok (ref? := some step.syntax)
-      logErrorAt step.syntax m!"Step not found - only {steps.size} are available{h}"
+      let h ← MessageData.hint "0–{steps.size} 범위의 단계를 사용하세요" ok (ref? := some step.syntax)
+      logErrorAt step.syntax m!"단계(step)를 찾지 못했습니다. 사용 가능한 단계는 {steps.size}개뿐입니다{h}"
       return #[← ``(sorryAx _ true)]
 
 macro_rules
@@ -489,12 +489,12 @@ def moduleEvalStepBlock : CodeBlockExpander
       let steps := splitHighlighted (· == "===>") fragment
 
       if let some step := steps[step.val]? then
-        _ ← ExpectString.expectString "step" code (withNl step.toString.trimAscii.copy)
+        _ ← ExpectString.expectString "단계(step)" code (withNl step.toString.trimAscii.copy)
         return #[← ``(Block.other (Block.lean $(quote step) {}) #[])]
       else
         let ok := steps.mapIdx fun i s => ({suggestion := toString i, postInfo? := some s.toString})
-        let h ← MessageData.hint "Use a step in the range 0–{steps.size}" ok (ref? := some step.syntax)
-        logErrorAt step.syntax m!"Step not found - only {steps.size} are available{h}"
+        let h ← MessageData.hint "0–{steps.size} 범위의 단계를 사용하세요" ok (ref? := some step.syntax)
+        logErrorAt step.syntax m!"단계(step)를 찾지 못했습니다. 사용 가능한 단계는 {steps.size}개뿐입니다{h}"
         return #[← ``(sorryAx _ true)]
 
 macro_rules
@@ -508,7 +508,7 @@ def moduleEvalSteps : CodeBlockExpander
     let {project, module := moduleName, anchor?, showProofStates := _, defSite := _} ← parseThe CodeContext args
 
     withAnchored project moduleName anchor? fun fragment => do
-      _ ← ExpectString.expectString "steps" str fragment.toString
+      _ ← ExpectString.expectString "단계들(steps)" str fragment.toString
 
       let steps := splitHighlighted (· == "===>") fragment
 
@@ -525,7 +525,7 @@ def moduleEqSteps : CodeBlockExpander
     let {project, module := moduleName, anchor?, showProofStates := _, defSite := _} ← parseThe CodeContext args
 
     withAnchored project moduleName anchor? fun fragment => do
-      _ ← ExpectString.expectString "steps" str fragment.toString
+      _ ← ExpectString.expectString "단계들(steps)" str fragment.toString
 
       let steps := splitHighlighted (· ∈ ["={", "}="]) fragment
       let steps ← steps.mapM fun hl => do
@@ -542,9 +542,9 @@ def moduleEqSteps : CodeBlockExpander
                 if let some hl := hl.matchingExpr? code <|> fragment.matchingExpr? code then
                    out := out.push (← ``(Inline.other (Inline.lean $(quote hl) {}) #[]))
                 else
-                  logWarning m!"Failed to match `{code}` in `{hl.toString}`"
+                  logWarning m!"`{hl.toString}` 안에서 `{code}`와 일치하는 항목을 찾지 못했습니다"
                   out := out.push  (← ``(Inline.code $(quote code)))
-              | o => logWarning m!"Unsupported Markdown: {repr o}"
+              | o => logWarning m!"지원되지 않는 Markdown입니다: {repr o}"
             ``(Block.other Block.leanEqReason #[Block.para #[$(out),*] ])
           else
             ``(Block.other Block.leanEqReason #[Block.para #[Inline.text $(quote txt) ] ])
@@ -590,7 +590,7 @@ inline_extension Inline.shellCommand (command : String) where
   toTeX := none
   toHtml := some fun _ _ data _ => do
     let .str command := data
-      | HtmlT.logError s!"Failed to deserialize commands:\n{data}"
+      | HtmlT.logError s!"명령(commands)을 역직렬화(deserialize)하지 못했습니다:\n{data}"
         return .empty
     let piece := {{ <code class="command">{{command}}</code> }}
     pure {{
@@ -618,7 +618,7 @@ block_extension Block.shellCommand (command : String) (prompt : Option String) w
   toTeX := none
   toHtml := some fun _ _ _ data _ => do
     let .arr #[.str command, prompt?] := data
-      | HtmlT.logError s!"Failed to deserialize commands:\n{data}"
+      | HtmlT.logError s!"명령(commands)을 역직렬화(deserialize)하지 못했습니다:\n{data}"
         return .empty
     let prompt? :=
       match prompt? with
@@ -658,9 +658,9 @@ def command : RoleExpander
     let cmd ← oneCodeStr inls
     let output ← Commands.command container dir.getString cmd (viaShell := viaShell)
     unless output.stdout.isEmpty do
-      logSilentInfo <| "Stdout:\n" ++ output.stdout
+      logSilentInfo <| "표준 출력(stdout):\n" ++ output.stdout
     unless output.stderr.isEmpty do
-      logSilentInfo <| "Stderr:\n" ++ output.stderr
+      logSilentInfo <| "표준 오류(stderr):\n" ++ output.stderr
     let out := «show».getD cmd |>.getString
     return #[← ``(Inline.other (Inline.shellCommand $(quote out)) #[Inline.code $(quote out)])]
 
@@ -690,9 +690,9 @@ def commandBlock : BlockCommandOf CommandBlockConfig
   | { container, dir, command, «show», prompt, viaShell } => do
     let output ← Commands.command container dir.getString command (viaShell := viaShell)
     unless output.stdout.isEmpty do
-      logSilentInfo <| "Stdout:\n" ++ output.stdout
+      logSilentInfo <| "표준 출력(stdout):\n" ++ output.stdout
     unless output.stderr.isEmpty do
-      logSilentInfo <| "Stderr:\n" ++ output.stderr
+      logSilentInfo <| "표준 오류(stderr):\n" ++ output.stderr
     let out := «show».getD command |>.getString
     ``(Block.other (Block.shellCommand $(quote out) $(quote <| prompt.map (·.getString))) #[Block.code $(quote out)])
 
@@ -717,7 +717,7 @@ def commandOutCodeBlock : CodeBlockExpander
     let (container, command) ← ArgParse.run ((·, ·) <$> .positional `container .ident <*> .positional `command .strLit) args
     let output ← Commands.commandOut container command
 
-    _ ← ExpectString.expectString "command output" outStr (withNl output) (useLine := fun l => !l.trimAscii.isEmpty) (preEq := (·.trimAscii.copy))
+    _ ← ExpectString.expectString "명령 출력(command output)" outStr (withNl output) (useLine := fun l => !l.trimAscii.isEmpty) (preEq := (·.trimAscii.copy))
 
     logSilentInfo output
     return #[← ``(Block.code $(quote output))]
@@ -730,7 +730,7 @@ block_extension Block.shellCommands (segments : Array (String × Bool)) where
   toTeX := none
   toHtml := some fun _ _ _ data _ => do
     let .ok (segments : Array (String × Bool)) := fromJson? data
-      | HtmlT.logError s!"Failed to deserialize commands:\n{data}"
+      | HtmlT.logError s!"명령(commands)을 역직렬화(deserialize)하지 못했습니다:\n{data}"
         return .empty
     let pieces := segments.map fun (s, cmd) =>
       {{ <code class={{if cmd then "command" else "output"}}>{{s}}</code> }}
@@ -815,7 +815,7 @@ def commands : CodeBlockExpander
         out := out.push (txt, false)
         outStr := outStr ++ withNl txt
     unless str.getString.trimAscii.isEmpty && outStr.trimAscii.isEmpty do
-      _ ← ExpectString.expectString "commands" str outStr (preEq := (·.trimAscii.copy))
+      _ ← ExpectString.expectString "명령들(commands)" str outStr (preEq := (·.trimAscii.copy))
     if «show» then
       pure #[← ``(Block.other (Block.shellCommands $(quote out)) #[])]
     else pure #[]
@@ -829,7 +829,7 @@ def file : CodeBlockExpander
     let c ← Commands.requireContainer container
     let fn := c.workingDirectory / "examples" / file.getString
     let contents ← IO.FS.readFile fn
-    let _ ← ExpectString.expectString "file" expectedContentsStr (withNl contents)
+    let _ ← ExpectString.expectString "파일(file)" expectedContentsStr (withNl contents)
     logSilentInfo contents
     return #[← ``(Block.other (InlineLean.Block.exampleFile (FileType.other $(quote (show?.getD (fn.fileName.getD fn.toString))))) #[Block.code $(quote contents)])]
 
@@ -851,7 +851,7 @@ def plainFile : CodeBlockExpander
     let fn :=  projectDir / file.getString
     let contents ← IO.FS.readFile fn
 
-    let _ ← ExpectString.expectString "file" expectedContentsStr (withNl contents)
+    let _ ← ExpectString.expectString "파일(file)" expectedContentsStr (withNl contents)
     logSilentInfo contents
 
     return #[← ``(Block.other (InlineLean.Block.exampleFile (FileType.other $(quote (show?.getD (fn.fileName.getD fn.toString))))) #[Block.code $(quote contents)])]
@@ -866,7 +866,7 @@ deriving instance Repr for MessageSeverity
 
 private def severityHint (wanted : String) (stx : Syntax) : DocElabM MessageData := do
   if stx.getHeadInfo matches .original .. then
-    MessageData.hint m!"Use '{wanted}'" #[wanted] (ref? := some stx)
+    MessageData.hint m!"'{wanted}'를 사용하세요" #[wanted] (ref? := some stx)
   else pure m!""
 
 open Lean.Meta.Hint in
@@ -876,7 +876,7 @@ def moduleOutText : RoleExpander
     let str? ← oneCodeStr? inls
 
     let {project, module := moduleName, anchor?, severity, showProofStates := _, defSite := _, expandTraces, onlyTrace} ← parseThe MessageContext args
-    if onlyTrace.isSome then throwError "Unsupported option: `onlyTrace`"
+    if onlyTrace.isSome then throwError "지원되지 않는 옵션(option)입니다: `onlyTrace`"
 
     withAnchored project moduleName anchor? fun hl => do
       let infos := allInfo hl
@@ -890,7 +890,7 @@ def moduleOutText : RoleExpander
               return #[← ``(Inline.text $(quote s))]
             else
               let wanted ← severityName msg.severity.toSeverity
-              throwError "Mismatched severity. Expected '{repr severity.1}', got '{wanted}'.{← severityHint wanted severity.2}"
+              throwError "심각도(severity)가 일치하지 않습니다. 기대한 값은 '{repr severity.1}'인데, 실제 값은 '{wanted}'입니다.{← severityHint wanted severity.2}"
 
         let ref :=
           if let `(inline|role{ $_ $_* }[ $x ]) := (← getRef) then x.raw else str
@@ -900,15 +900,15 @@ def moduleOutText : RoleExpander
         }
         let h ←
           if suggs.isEmpty then pure m!""
-          else MessageData.hint "Use one of these." suggs (ref? := some ref)
+          else MessageData.hint "다음 중 하나를 사용하세요." suggs (ref? := some ref)
 
         let err :=
-          m!"Expected one of:{indentD (m!"\n".joinSep <| infos.toList.map (·.1.toString))}" ++
-          m!"\nbut got:{indentD str.getString}\n" ++ h
+          m!"다음 중 하나를 기대했습니다:{indentD (m!"\n".joinSep <| infos.toList.map (·.1.toString))}" ++
+          m!"\n하지만 실제로는 다음이 주어졌습니다:{indentD str.getString}\n" ++ h
         logErrorAt str err
       else
-        let err := m!"Expected one of:{indentD (m!"\n".joinSep <| infos.toList.map (·.1.toString))}"
-        Lean.logError m!"No expected term provided. {err}"
+        let err := m!"다음 중 하나를 기대했습니다:{indentD (m!"\n".joinSep <| infos.toList.map (·.1.toString))}"
+        Lean.logError m!"기대값(expected term)이 제공되지 않았습니다. {err}"
         if let `(inline|role{$_ $_*} [%$tok1 $contents* ]%$tok2) := (← getRef) then
           let stx :=
             if tok1.getHeadInfo matches .original .. && tok2.getHeadInfo matches .original .. then

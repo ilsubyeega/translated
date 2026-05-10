@@ -50,7 +50,7 @@ target buildExamples (pkg) : Unit := do
         addTrace (← computeTrace <| TextFilePath.mk file)
         list := list ++ s!"{file}\n"
       buildFileUnlessUpToDate' (pkg.buildDir / "examples-built") (text := true) do
-        Lake.logInfo s!"Building examples in {examplePath}"
+        Lake.logInfo s!"{examplePath}에서 예제(example)를 빌드하는 중입니다"
         let mut out := ""
         let path := fixPath (← getSearchPath "PATH")
         out := out ++ (← captureProc {
@@ -66,7 +66,7 @@ target buildExamples (pkg) : Unit := do
           env := lakeVars.map (·, none) ++ #[("PATH", some path)]
         })
         IO.FS.createDirAll pkg.buildDir
-        IO.FS.writeFile (pkg.buildDir / "examples-built") (list ++ "--- Output ---\n" ++ out)
+        IO.FS.writeFile (pkg.buildDir / "examples-built") (list ++ "--- 출력(Output) ---\n" ++ out)
 
 target syncBuildExamples : Unit := do
   .pure <$> (← buildExamples.fetch).await

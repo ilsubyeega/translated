@@ -394,9 +394,9 @@ namespace Ranges
 
 deriving instance Repr for Std.Range
 
---NB in this section, using the typical bookExample macro fails
---because `stop` has become a reserved word due to another macro.
--- These tests are here in support of a table.
+-- 주의(NB): 이 절(section)에서는 전형적인 `bookExample` 매크로를 사용하면 실패합니다
+-- 다른 매크로 때문에 `stop`이 예약어(reserved word)가 되었기 때문입니다.
+-- 이 테스트들은 표(table)를 뒷받침하기 위해 여기에 있습니다.
 
 def rangeToList (r : Std.Range) : List Nat := Id.run do
   let mut out : List Nat := []

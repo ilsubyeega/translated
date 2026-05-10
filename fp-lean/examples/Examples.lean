@@ -28,4 +28,4 @@ import Examples.ProgramsProofs.InsertionSort
 import Examples.ProgramsProofs.Inequalities
 
 
-def whatIsThis : String := "This is a place for examples for the book."
+def whatIsThis : String := "이곳은 책(book)의 예제를 위한 자리입니다."

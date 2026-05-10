@@ -611,7 +611,7 @@ equational steps  {{{ testEq }}}
 -- ANCHOR: testEq
 1 + 1
 ={
-/-- Foo of `plus` and `stuff` -/
+/-- `plus`와 `stuff`의 형태(shape) -/
 }=
 2
 -- ANCHOR_END: testEq
@@ -628,23 +628,23 @@ equational steps  {{{ mSeqRespId }}}
 -- ANCHOR: mSeqRespId
 pure id >>= fun g => v >>= fun y => pure (g y)
 ={
-/-- `pure` is a left identity of `>>=` -/
+/-- `pure`는 `>>=`의 왼쪽 항등원(left identity)입니다 -/
 by simp [LawfulMonad.pure_bind]
 }=
 v >>= fun y => pure (id y)
 ={
-/-- Reduce the call to `id` -/
+/-- `id` 호출(call)을 축약(reduce)합니다 -/
 }=
 v >>= fun y => pure y
 ={
-/-- `fun x => f x` is the same as `f` -/
+/-- `fun x => f x`는 `f`와 같습니다 -/
 by
   have {α β } {f : α → β} : (fun x => f x) = (f) := rfl
   rfl
 }=
 v >>= pure
 ={
-/-- `pure` is a right identity of `>>=` -/
+/-- `pure`는 `>>=`의 오른쪽 항등원(right identity)입니다 -/
 by simp
 }=
 v
@@ -686,7 +686,7 @@ seq (seq (seq (pure (· ∘ ·)) (fun _ => u))
       (fun _ => v))
   (fun _ => w)
 ={
-/-- Definition of `seq` -/
+/-- `seq`의 정의(definition) -/
 }=
 ((pure (· ∘ ·) >>= fun f =>
    u >>= fun x =>
@@ -696,7 +696,7 @@ seq (seq (seq (pure (· ∘ ·)) (fun _ => u))
  w >>= fun z =>
  pure (h z)
 ={
-/-- `pure` is a left identity of `>>=` -/
+/-- `pure`는 `>>=`의 왼쪽 항등원(left identity)입니다 -/
 by simp only [LawfulMonad.pure_bind]
 }=
 ((u >>= fun x =>
@@ -706,7 +706,7 @@ by simp only [LawfulMonad.pure_bind]
  w >>= fun z =>
  pure (h z)
 ={
-/-- Insertion of parentheses for clarity -/
+/-- 명확성을 위해 괄호(parentheses)를 삽입합니다 -/
 }=
 ((u >>= fun x =>
    pure (x ∘ ·)) >>= (fun g =>
@@ -715,7 +715,7 @@ by simp only [LawfulMonad.pure_bind]
  w >>= fun z =>
  pure (h z)
 ={
-/-- Associativity of `>>=` -/
+/-- `>>=`의 결합법칙(associativity) -/
 by simp only [LawfulMonad.bind_assoc]
 }=
 (u >>= fun x =>
@@ -724,7 +724,7 @@ by simp only [LawfulMonad.bind_assoc]
  w >>= fun z =>
  pure (h z)
 ={
-/-- `pure` is a left identity of `>>=` -/
+/-- `pure`는 `>>=`의 왼쪽 항등원(left identity)입니다 -/
 by simp only [LawfulMonad.pure_bind]
 }=
 (u >>= fun x =>
@@ -733,7 +733,7 @@ by simp only [LawfulMonad.pure_bind]
  w >>= fun z =>
  pure (h z)
 ={
-/-- Associativity of `>>=` -/
+/-- `>>=`의 결합법칙(associativity) -/
 by simp only [LawfulMonad.bind_assoc]
 }=
 u >>= fun x =>
@@ -742,7 +742,7 @@ pure (x ∘ y) >>= fun h =>
 w >>= fun z =>
 pure (h z)
 ={
-/-- `pure` is a left identity of `>>=` -/
+/-- `pure`는 `>>=`의 왼쪽 항등원(left identity)입니다 -/
 by simp [bind_pure_comp]; rfl
 }=
 u >>= fun x =>
@@ -750,7 +750,7 @@ v >>= fun y =>
 w >>= fun z =>
 pure ((x ∘ y) z)
 ={
-/-- Definition of function composition -/
+/-- 함수 합성(function composition)의 정의 -/
 }=
 u >>= fun x =>
 v >>= fun y =>
@@ -758,8 +758,8 @@ w >>= fun z =>
 pure (x (y z))
 ={
 /--
-Time to start moving backwards!
-`pure` is a left identity of `>>=`
+이제 거꾸로(backwards) 움직이기 시작할 시간입니다!
+`pure`는 `>>=`의 왼쪽 항등원(left identity)입니다
 -/
 by simp
 }=
@@ -769,7 +769,7 @@ w >>= fun z =>
 pure (y z) >>= fun q =>
 pure (x q)
 ={
-/-- Associativity of `>>=` -/
+/-- `>>=`의 결합법칙(associativity) -/
 by simp
 }=
 u >>= fun x =>
@@ -778,7 +778,7 @@ v >>= fun y =>
   pure (y p)) >>= fun q =>
  pure (x q)
 ={
-/-- Associativity of `>>=` -/
+/-- `>>=`의 결합법칙(associativity) -/
 by simp
 }=
 u >>= fun x =>
@@ -787,13 +787,13 @@ u >>= fun x =>
   pure (y q)) >>= fun z =>
  pure (x z)
 ={
-/-- This includes the definition of `seq` -/
+/-- 여기에는 `seq`의 정의(definition)가 포함됩니다 -/
 }=
 u >>= fun x =>
 seq v (fun () => w) >>= fun q =>
 pure (x q)
 ={
-/-- This also includes the definition of `seq` -/
+/-- 여기에도 `seq`의 정의(definition)가 포함됩니다 -/
 }=
 seq u (fun () => seq v (fun () => w))
 -- ANCHOR_END: mSeqRespComp
@@ -815,19 +815,19 @@ equational steps : m β {{{ mSeqPureNoOp }}}
 -- ANCHOR: mSeqPureNoOp
 seq (pure f) (fun () => pure x)
 ={
-/-- Replacing `seq` with its definition -/
+/-- `seq`를 그 정의(definition)로 치환합니다 -/
 }=
 pure f >>= fun g =>
 pure x >>= fun y =>
 pure (g y)
 ={
-/-- `pure` is a left identity of `>>=` -/
+/-- `pure`는 `>>=`의 왼쪽 항등원(left identity)입니다 -/
 by simp
 }=
 pure f >>= fun g =>
 pure (g x)
 ={
-/-- `pure` is a left identity of `>>=` -/
+/-- `pure`는 `>>=`의 왼쪽 항등원(left identity)입니다 -/
 by simp
 }=
 pure (f x)
@@ -849,31 +849,31 @@ equational steps : m β {{{ mSeqPureNoOrder }}}
 -- ANCHOR: mSeqPureNoOrder
 seq u (fun () => pure x)
 ={
-/-- Definition of `seq` -/
+/-- `seq`의 정의(definition) -/
 }=
 u >>= fun f =>
 pure x >>= fun y =>
 pure (f y)
 ={
-/-- `pure` is a left identity of `>>=` -/
+/-- `pure`는 `>>=`의 왼쪽 항등원(left identity)입니다 -/
 by simp
 }=
 u >>= fun f =>
 pure (f x)
 ={
-/-- Clever replacement of one expression by an equivalent one that makes the rule match -/
+/-- 규칙이 맞아떨어지도록 한 식(expression)을 동치인 식으로 영리하게 바꿉니다 -/
 }=
 u >>= fun f =>
 pure ((fun g => g x) f)
 ={
-/-- `pure` is a left identity of `>>=` -/
+/-- `pure`는 `>>=`의 왼쪽 항등원(left identity)입니다 -/
 by simp [LawfulMonad.pure_bind]
 }=
 pure (fun g => g x) >>= fun h =>
 u >>= fun f =>
 pure (h f)
 ={
-/-- Definition of `seq` -/
+/-- `seq`의 정의(definition) -/
 }=
 seq (pure (fun f => f x)) (fun () => u)
 -- ANCHOR_END: mSeqPureNoOrder

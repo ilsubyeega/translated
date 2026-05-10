@@ -9,17 +9,17 @@ open FPLean
 set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.Universes"
 
-#doc (Manual) "Universes" =>
+#doc (Manual) "우주(universe)" =>
 %%%
 tag := "universe-levels"
 %%%
 
-In the interests of simplicity, this book has thus far papered over an important feature of Lean: _universes_.
-A universe is a type that classifies other types.
-Two of them are familiar: {anchorTerm TypeType}`Type` and {anchorTerm PropType}`Prop`.
-{anchorTerm SomeTypes}`Type` classifies ordinary types, such as {anchorName SomeTypes}`Nat`, {anchorTerm SomeTypes}`String`, {anchorTerm SomeTypes}`Int → String × Char`, and {anchorTerm SomeTypes}`IO Unit`.
-{anchorTerm PropType}`Prop` classifies propositions that may be true or false, such as {anchorTerm SomeTypes}`"nisse" = "elf"` or {anchorTerm SomeTypes}`3 > 2`.
-The type of {anchorTerm PropType}`Prop` is {anchorTerm SomeTypes}`Type`:
+단순성을 위해, 이 책은 지금까지 Lean의 중요한 기능(feature) 하나를 덮어 두고 있었다. 그것이 바로 _우주(universe)_ 다.
+우주는 다른 타입(type)을 분류(classify)하는 타입이다.
+이미 익숙한 것 두 개가 있다. {anchorTerm TypeType}`Type`과 {anchorTerm PropType}`Prop`이다.
+{anchorTerm SomeTypes}`Type`은 {anchorName SomeTypes}`Nat`, {anchorTerm SomeTypes}`String`, {anchorTerm SomeTypes}`Int → String × Char`, {anchorTerm SomeTypes}`IO Unit` 같은 보통 타입(ordinary type)을 분류한다.
+{anchorTerm PropType}`Prop`은 {anchorTerm SomeTypes}`"nisse" = "elf"`나 {anchorTerm SomeTypes}`3 > 2`처럼 참 또는 거짓일 수 있는 명제(proposition)를 분류한다.
+{anchorTerm PropType}`Prop`의 타입은 {anchorTerm SomeTypes}`Type`이다.
 ```anchor PropType
 #check Prop
 ```
@@ -27,121 +27,122 @@ The type of {anchorTerm PropType}`Prop` is {anchorTerm SomeTypes}`Type`:
 Prop : Type
 ```
 
-For technical reasons, more universes than these two are needed.
-In particular, {anchorTerm SomeTypes}`Type` cannot itself be a {anchorTerm SomeTypes}`Type`.
-This would allow a logical paradox to be constructed and undermine Lean's usefulness as a theorem prover.
+기술적인 이유(technical reason)로, 이 둘보다 더 많은 우주가 필요하다.
+특히 {anchorTerm SomeTypes}`Type`은 자기 자신이 {anchorTerm SomeTypes}`Type`일 수 없다.
+그렇게 되면 논리적 역설(logical paradox)을 만들 수 있게 되고, 정리 증명기(theorem prover)로서 Lean의 유용성이 무너진다.
 
-The formal argument for this is known as _Girard's Paradox_.
-It is related to a better-known paradox known as _Russell's Paradox_, which was used to show that early versions of set theory were inconsistent.
-In these set theories, a set can be defined by a property.
-For example, one might have the set of all red things, the set of all fruit, the set of all natural numbers, or even the set of all sets.
-Given a set, one can ask whether a given element is contained in it.
-For instance, a bluebird is not contained in the set of all red things, but the set of all red things is contained in the set of all sets.
-Indeed, the set of all sets even contains itself.
+이에 대한 형식적 논증(formal argument)은 _Girard의 역설(Girard's Paradox)_ 로 알려져 있다.
+이는 더 널리 알려진 _Russell의 역설(Russell's Paradox)_ 과 관련이 있는데, Russell의 역설은 초기 집합론(set theory) 버전들이 비일관적(inconsistent)이라는 것을 보이는 데 사용되었다.
+이런 집합론에서는 어떤 성질(property)로 집합(set)을 정의할 수 있다.
+예를 들어 모든 빨간 것들의 집합, 모든 과일의 집합, 모든 자연수의 집합, 심지어 모든 집합의 집합도 생각할 수 있다.
+집합이 주어지면 어떤 원소(element)가 그 안에 포함되어 있는지 물을 수 있다.
+예를 들어 파랑새(bluebird)는 모든 빨간 것들의 집합에는 속하지 않지만, 모든 빨간 것들의 집합은 모든 집합의 집합에는 속한다.
+실제로 모든 집합의 집합은 자기 자신까지도 포함한다.
 
-What about the set of all sets that do not contain themselves?
-It contains the set of all red things, as the set of all red things is not itself red.
-It does not contain the set of all sets, because the set of all sets contains itself.
-But does it contain itself?
-If it does contain itself, then it cannot contain itself.
-But if it does not, then it must.
+그렇다면 자기 자신을 포함하지 않는 모든 집합의 집합은 어떨까?
+모든 빨간 것들의 집합은 그 자체가 빨갛지 않으므로 여기에 속한다.
+반면 모든 집합의 집합은 자기 자신을 포함하므로 여기에 속하지 않는다.
+그런데 이 집합은 자기 자신을 포함할까?
+자기 자신을 포함한다면 자기 자신을 포함할 수 없어야 한다.
+하지만 포함하지 않는다면, 오히려 포함해야 한다.
 
-This is a contradiction, which demonstrates that something was wrong with the initial assumptions.
-In particular, allowing sets to be constructed by providing an arbitrary property is too powerful.
-Later versions of set theory restrict the formation of sets to remove the paradox.
+이것은 모순(contradiction)이며, 초기 가정(initial assumption)에 문제가 있었다는 것을 보여 준다.
+특히 임의의 성질을 주어 집합을 만들 수 있게 허용하는 것은 너무 강력하다.
+뒤의 집합론 버전에서는 이런 역설을 없애기 위해 집합 형성(set formation)을 제한한다.
 
-A related paradox can be constructed in versions of dependent type theory that assign the type {anchorTerm SomeTypes}`Type` to {anchorTerm SomeTypes}`Type`.
-To ensure that Lean has consistent logical foundations and can be used as a tool for mathematics, {anchorTerm SomeTypes}`Type` needs to have some other type.
-This type is called {anchorTerm SomeTypes}`Type 1`:
+이와 관련된 역설은 {anchorTerm SomeTypes}`Type`에 타입 {anchorTerm SomeTypes}`Type`을 부여하는 의존 타입 이론(dependent type theory)의 버전들에서도 구성할 수 있다.
+Lean이 일관된 논리적 기초(logical foundation)를 가지고 수학을 위한 도구(tool)로 사용되려면, {anchorTerm SomeTypes}`Type`은 다른 어떤 타입을 가져야 한다.
+이 타입이 {anchorTerm SomeTypes}`Type 1`이다.
 ```anchor TypeType
 #check Type
 ```
 ```anchorInfo TypeType
 Type : Type 1
 ```
-Similarly, {anchorTerm Type1Type}`Type 1` is a {anchorTerm Type1Type}`Type 2`,
-{anchorTerm Type2Type}`Type 2` is a {anchorTerm Type2Type}`Type 3`,
-{anchorTerm Type3Type}`Type 3` is a {anchorTerm Type3Type}`Type 4`, and so forth.
+마찬가지로 {anchorTerm Type1Type}`Type 1`은 {anchorTerm Type1Type}`Type 2`이고,
+{anchorTerm Type2Type}`Type 2`는 {anchorTerm Type2Type}`Type 3`이며,
+{anchorTerm Type3Type}`Type 3`은 {anchorTerm Type3Type}`Type 4`다. 그리고 이런 식으로 계속 이어진다.
 
-Function types occupy the smallest universe that can contain both the argument type and the return type.
-This means that {anchorTerm NatNatType}`Nat → Nat` is a {anchorTerm NatNatType}`Type`, {anchorTerm Fun00Type}`Type → Type` is a {anchorTerm Fun00Type}`Type 1`, and {anchorTerm Fun12Type}`Type 3` is a {anchorTerm Fun12Type}`Type 1 → Type 2`.
+함수 타입(function type)은 인수 타입(argument type)과 반환 타입(return type)을 둘 다 담을 수 있는 가장 작은 우주를 차지한다.
+즉, {anchorTerm NatNatType}`Nat → Nat`는 {anchorTerm NatNatType}`Type`이고, {anchorTerm Fun00Type}`Type → Type`은 {anchorTerm Fun00Type}`Type 1`이며, {anchorTerm Fun12Type}`Type 3`은 {anchorTerm Fun12Type}`Type 1 → Type 2`다.
 
-There is one exception to this rule.
-If the return type of a function is a {anchorTerm PropType}`Prop`, then the whole function type is in {anchorTerm PropType}`Prop`, even if the argument is in a larger universe such as {anchorTerm SomeTypes}`Type` or even {anchorTerm SomeTypes}`Type 1`.
-In particular, this means that predicates over values that have ordinary types are in {anchorTerm PropType}`Prop`.
-For example, the type {anchorTerm FunPropType}`(n : Nat) → n = n + 0` represents a function from a {anchorTerm SomeTypes}`Nat` to evidence that it is equal to itself plus zero.
-Even though {anchorTerm SomeTypes}`Nat` is in {anchorTerm SomeTypes}`Type`, this function type is in {anchorTerm FunPropType}`Prop` due to this rule.
-Similarly, even though {anchorTerm SomeTypes}`Type` is in {anchorTerm SomeTypes}`Type 1`, the function type {anchorTerm FunTypePropType}`Type → 2 + 2 = 4` is still in {anchorTerm FunTypePropType}`Prop`.
+이 규칙에는 한 가지 예외(exception)가 있다.
+함수의 반환 타입이 {anchorTerm PropType}`Prop`이라면, 인수가 {anchorTerm SomeTypes}`Type`이나 심지어 {anchorTerm SomeTypes}`Type 1`처럼 더 큰 우주에 있더라도, 함수 타입 전체는 {anchorTerm PropType}`Prop`에 속한다.
+특히 이는 보통 타입을 가진 값(value)에 대한 술어(predicate)가 {anchorTerm PropType}`Prop`에 있다는 뜻이다.
+예를 들어 타입 {anchorTerm FunPropType}`(n : Nat) → n = n + 0`은 어떤 {anchorTerm SomeTypes}`Nat`에서 그 수가 자신에 0을 더한 것과 같다는 증거(evidence)로 가는 함수를 나타낸다.
+{anchorTerm SomeTypes}`Nat`이 {anchorTerm SomeTypes}`Type`에 속하더라도, 이 규칙 때문에 함수 타입 전체는 {anchorTerm FunPropType}`Prop`에 속한다.
+마찬가지로 {anchorTerm SomeTypes}`Type`이 {anchorTerm SomeTypes}`Type 1`에 속하더라도, 함수 타입 {anchorTerm FunTypePropType}`Type → 2 + 2 = 4`는 여전히 {anchorTerm FunTypePropType}`Prop`에 속한다.
 
-# User Defined Types
+# 사용자 정의 타입(user-defined type)
 %%%
 tag := "inductive-type-universes"
 %%%
 
-Structures and inductive datatypes can be declared to inhabit particular universes.
-Lean then checks whether each datatype avoids paradoxes by being in a universe that's large enough to prevent it from containing its own type.
-For instance, in the following declaration, {anchorName MyList1}`MyList` is declared to reside in {anchorTerm SomeTypes}`Type`, and so is its type argument {anchorName MyList1}`α`:
+구조체(structure)와 귀납적 데이터형(inductive datatype)은 특정 우주에 속하도록 선언할 수 있다.
+그다음 Lean은 각 데이터형이 자기 자신의 타입을 담지 못하도록 할 만큼 충분히 큰 우주에 놓여 있는지 검사함으로써 역설을 피하는지 확인한다.
+예를 들어 다음 선언에서 {anchorName MyList1}`MyList`는 {anchorTerm SomeTypes}`Type`에 놓이도록 선언되어 있고, 타입 인수(type argument) {anchorName MyList1}`α`도 마찬가지다.
 
 ```anchor MyList1
 inductive MyList (α : Type) : Type where
   | nil : MyList α
   | cons : α → MyList α → MyList α
 ```
-{anchorTerm MyList1Type}`MyList` itself is a {anchorTerm MyList1Type}`Type → Type`.
-This means that it cannot be used to contain actual types, because then its argument would be {anchorTerm SomeTypes}`Type`, which is a {anchorTerm SomeTypes}`Type 1`:
+{anchorTerm MyList1Type}`MyList` 자체는 {anchorTerm MyList1Type}`Type → Type`이다.
+즉, 실제 타입(actual type)을 담는 용도로는 사용할 수 없다. 왜냐하면 그렇게 하면 인수가 {anchorTerm SomeTypes}`Type`이 되는데, {anchorTerm SomeTypes}`Type`은 {anchorTerm SomeTypes}`Type 1`이기 때문이다.
 ```anchor myListNat1Err
 def myListOfNat : MyList Type :=
   .cons Nat .nil
 ```
 ```anchorError myListNat1Err
-Application type mismatch: The argument
+적용(application) 타입이 맞지 않습니다. 인수(argument)
   Type
-has type
+의 타입은
   Type 1
-of sort `Type 2` but is expected to have type
+이며 정렬(sort)은 `Type 2`이지만, 기대되는 타입은
   Type
-of sort `Type 1` in the application
+이며 다음 적용에서의 정렬은 `Type 1`입니다.
   MyList Type
 ```
 
-Updating {anchorName MyList2}`MyList` so that its argument is a {anchorTerm MyList2}`Type 1` results in a definition rejected by Lean:
+{anchorName MyList2}`MyList`의 인수가 {anchorTerm MyList2}`Type 1`이 되도록 바꾸면, Lean은 그 정의를 거부한다.
 ```anchor MyList2
 inductive MyList (α : Type 1) : Type where
   | nil : MyList α
   | cons : α → MyList α → MyList α
 ```
 ```anchorError MyList2
-Invalid universe level in constructor `MyList.cons`: Parameter has type
+생성자(constructor) `MyList.cons`에 잘못된 우주 수준(universe level)이 있습니다. 매개변수(parameter)의 타입은
   α
-at universe level
+이고 그 우주 수준은
   2
-which is not less than or equal to the inductive type's resulting universe level
+인데, 이는 귀납적 타입의 결과 우주 수준
   1
+보다 작거나 같지 않습니다.
 ```
-This error occurs because the argument to {anchorTerm MyList2}`cons` with type {anchorName MyList2}`α` is from a larger universe than {anchorName MyList2}`MyList`.
-Placing {anchorName MyList2}`MyList` itself in {anchorTerm SomeTypes}`Type 1` solves this issue, but at the cost of {anchorName MyList2}`MyList` now being itself inconvenient to use in contexts that expect a {anchorTerm SomeTypes}`Type`.
+이 오류는 타입이 {anchorName MyList2}`α`인 {anchorTerm MyList2}`cons`의 인수가 {anchorName MyList2}`MyList`보다 더 큰 우주에서 오기 때문에 발생한다.
+{anchorName MyList2}`MyList` 자체를 {anchorTerm SomeTypes}`Type 1`에 두면 이 문제는 해결되지만, 그 대가로 {anchorName MyList2}`MyList` 자체가 이제 {anchorTerm SomeTypes}`Type`을 기대하는 문맥(context)에서 사용하기 불편해진다.
 
-The specific rules that govern whether a datatype is allowed are somewhat complicated.
-Generally speaking, it's easiest to start with the datatype in the same universe as the largest of its arguments.
-Then, if Lean rejects the definition, increase its level by one, which will usually go through.
+어떤 데이터형이 허용되는지를 지배하는 구체적 규칙(specific rule)은 다소 복잡하다.
+일반적으로는 데이터형을 먼저 인수들 가운데 가장 큰 우주와 같은 우주에 두는 것이 가장 쉽다.
+그다음 Lean이 그 정의를 거부하면, 우주 수준을 한 단계 올리면 보통은 통과한다.
 
-# Universe Polymorphism
+# 우주 다형성(universe polymorphism)
 %%%
 tag := "universe-polymorphism"
 %%%
 
-Defining a datatype in a specific universe can lead to code duplication.
-Placing {anchorName MyList1}`MyList` in {anchorTerm MyList1Type}`Type → Type` means that it can't be used for an actual list of types.
-Placing it in {anchorTerm MyList15Type}`Type 1 → Type 1` means that it can't be used for a list of lists of types.
-Rather than copy-pasting the datatype to create versions in {anchorTerm SomeTypes}`Type`, {anchorTerm SomeTypes}`Type 1`, {anchorTerm Type2Type}`Type 2`, and so on, a feature called _universe polymorphism_ can be used to write a single definition that can be instantiated in any of these universes.
+데이터형을 특정 우주에 정의하면 코드 중복(code duplication)이 생길 수 있다.
+{anchorName MyList1}`MyList`를 {anchorTerm MyList1Type}`Type → Type`에 두면, 실제 타입들의 리스트(list of types)에는 사용할 수 없다.
+이를 {anchorTerm MyList15Type}`Type 1 → Type 1`에 두면, 이번에는 타입 리스트들의 리스트에는 사용할 수 없다.
+{anchorTerm SomeTypes}`Type`, {anchorTerm SomeTypes}`Type 1`, {anchorTerm Type2Type}`Type 2` 등에 버전을 만들기 위해 데이터형을 복사해서 붙여 넣는(copy-paste) 대신, _우주 다형성(universe polymorphism)_ 이라는 기능을 사용하면 이 모든 우주에 대해 인스턴스화(instantiated)할 수 있는 하나의 정의를 쓸 수 있다.
 
-Ordinary polymorphic types use variables to stand for types in a definition.
-This allows Lean to fill in the variables differently, which enables these definitions to be used with a variety of types.
-Similarly, universe polymorphism allows variables to stand for universes in a definition, enabling Lean to fill them in differently so that they can be used with a variety of universes.
-Just as type arguments are conventionally named with Greek letters, universe arguments are conventionally named {lit}`u`, {lit}`v`, and {lit}`w`.
+보통의 다형 타입(polymorphic type)은 정의 안에서 타입을 대신하는 변수(variable)를 사용한다.
+그 덕분에 Lean은 그 변수를 다르게 채워 넣어 같은 정의를 여러 타입에 사용할 수 있게 한다.
+마찬가지로 우주 다형성은 정의 안에서 우주를 대신하는 변수를 사용하며, Lean이 이를 다르게 채워 넣어 여러 우주에 걸쳐 사용할 수 있게 한다.
+타입 인수를 관례적으로 그리스 문자(Greek letter)로 이름 붙이듯이, 우주 인수(universe argument)는 관례적으로 {lit}`u`, {lit}`v`, {lit}`w`라고 이름 붙인다.
 
-This definition of {anchorName MyList3}`MyList` doesn't specify a particular universe level, but instead uses a variable {anchorTerm MyList3}`u` to stand for any level.
-If the resulting datatype is used with {anchorTerm SomeTypes}`Type`, then {anchorTerm MyList3}`u` is {lit}`0`, and if it's used with {anchorTerm Fun12Type}`Type 3`, then {anchorTerm MyList3}`u` is {lit}`3`:
+{anchorName MyList3}`MyList`의 이 정의는 특정 우주 수준을 지정하지 않고, 대신 아무 수준이나 가리키는 변수 {anchorTerm MyList3}`u`를 사용한다.
+결과 데이터형이 {anchorTerm SomeTypes}`Type`과 함께 쓰이면 {anchorTerm MyList3}`u`는 {lit}`0`이고, {anchorTerm Fun12Type}`Type 3`과 함께 쓰이면 {anchorTerm MyList3}`u`는 {lit}`3`이다.
 
 ```anchor MyList3
 inductive MyList (α : Type u) : Type u where
@@ -149,7 +150,7 @@ inductive MyList (α : Type u) : Type u where
   | cons : α → MyList α → MyList α
 ```
 
-With this definition, the same definition of {anchorName MyList3}`MyList` can be used to contain both actual natural numbers and the natural number type itself:
+이 정의를 사용하면 같은 {anchorName MyList3}`MyList` 정의로 실제 자연수와 자연수 타입 자체를 모두 담을 수 있다.
 
 ```anchor myListOfNat3
 def myListOfNumbers : MyList Nat :=
@@ -158,20 +159,20 @@ def myListOfNumbers : MyList Nat :=
 def myListOfNat : MyList Type :=
   .cons Nat .nil
 ```
-It can even contain itself:
+심지어 자기 자신도 담을 수 있다.
 
 ```anchor myListOfList3
 def myListOfList : MyList (Type → Type) :=
   .cons MyList .nil
 ```
 
-It would seem that this would make it possible to write a logical paradox.
-After all, the whole point of the universe system is to rule out self-referential types.
-Behind the scenes, however, each occurrence of {anchorName MyList3}`MyList` is provided with a universe level argument.
-In essence, the universe-polymorphic definition of {anchorName MyList3}`MyList` created a _copy_ of the datatype at each level, and the level argument selects which copy is to be used.
-These level arguments are written with a dot and curly braces, so {anchorTerm MyListDotZero}`MyList.{0} : Type → Type`, {anchorTerm MyListDotOne}`MyList.{1} : Type 1 → Type 1`, and {anchorTerm MyListDotTwo}`MyList.{2} : Type 2 → Type 2`.
+이렇게 하면 논리적 역설을 쓸 수 있게 되는 것처럼 보일 수 있다.
+결국 우주 시스템(universe system)의 핵심 목적은 자기 참조적 타입(self-referential type)을 배제하는 것이기 때문이다.
+하지만 배후에서 {anchorName MyList3}`MyList`의 각 등장에는 우주 수준 인수(universe level argument)가 제공된다.
+본질적으로, 우주 다형적인 {anchorName MyList3}`MyList` 정의는 각 수준(level)마다 데이터형의 _복사본(copy)_ 을 하나씩 만들어 낸 셈이며, 그 수준 인수가 어떤 복사본을 쓸지 선택한다.
+이 수준 인수는 점(dot)과 중괄호(curly brace)로 표기하므로, {anchorTerm MyListDotZero}`MyList.{0} : Type → Type`, {anchorTerm MyListDotOne}`MyList.{1} : Type 1 → Type 1`, {anchorTerm MyListDotTwo}`MyList.{2} : Type 2 → Type 2`가 된다.
 
-Writing the levels explicitly, the prior example becomes:
+수준을 명시적으로 적으면 앞선 예제는 다음과 같이 된다.
 
 ```anchor myListOfList3Expl
 def myListOfNumbers : MyList.{0} Nat :=
@@ -184,86 +185,86 @@ def myListOfList : MyList.{1} (Type → Type) :=
   .cons MyList.{0} .nil
 ```
 
-When a universe-polymorphic definition takes multiple types as arguments, it's a good idea to give each argument its own level variable for maximum flexibility.
-For example, a version of {anchorName SumNoMax}`Sum` with a single level argument can be written as follows:
+우주 다형적인 정의가 여러 타입을 인수로 받을 때는, 최대한 유연성(flexibility)을 얻기 위해 각 인수에 고유한 수준 변수를 주는 것이 좋다.
+예를 들어 수준 인수를 하나만 쓰는 {anchorName SumNoMax}`Sum`의 버전은 다음처럼 쓸 수 있다.
 
 ```anchor SumNoMax
 inductive Sum (α : Type u) (β : Type u) : Type u where
   | inl : α → Sum α β
   | inr : β → Sum α β
 ```
-This definition can be used at multiple levels:
+이 정의는 여러 수준에서 사용할 수 있다.
 
 ```anchor SumPoly
 def stringOrNat : Sum String Nat := .inl "hello"
 
 def typeOrType : Sum Type Type := .inr Nat
 ```
-However, it requires that both arguments be in the same universe:
+하지만 이 정의는 두 인수가 같은 우주에 있어야 한다는 요구 사항을 가진다.
 ```anchor stringOrTypeLevels
 def stringOrType : Sum String Type := .inr Nat
 ```
 ```anchorError stringOrTypeLevels
-Application type mismatch: The argument
+적용(application) 타입이 맞지 않습니다. 인수(argument)
   Type
-has type
+의 타입은
   Type 1
-of sort `Type 2` but is expected to have type
+이며 정렬(sort)은 `Type 2`이지만, 기대되는 타입은
   Type
-of sort `Type 1` in the application
+이며 다음 적용에서의 정렬은 `Type 1`입니다.
   Sum String Type
 ```
 
-This datatype can be made more flexible by using different variables for the two type arguments' universe levels, and then declaring that the resulting datatype is in the largest of the two:
+이 데이터형은 두 타입 인수의 우주 수준에 서로 다른 변수를 사용하고, 결과 데이터형은 그 둘 중 더 큰 우주에 있다고 선언하면 더 유연하게 만들 수 있다.
 
 ```anchor SumMax
 inductive Sum (α : Type u) (β : Type v) : Type (max u v) where
   | inl : α → Sum α β
   | inr : β → Sum α β
 ```
-This allows {anchorName SumMax}`Sum` to be used with arguments from different universes:
+이제 {anchorName SumMax}`Sum`은 서로 다른 우주에서 온 인수들과 함께 사용할 수 있다.
 
 ```anchor stringOrTypeSum
 def stringOrType : Sum String Type := .inr Nat
 ```
 
-In positions where Lean expects a universe level, any of the following are allowed:
- * A concrete level, like {lit}`0` or {lit}`1`
- * A variable that stands for a level, such as {anchorTerm SumMax}`u` or {anchorTerm SumMax}`v`
- * The maximum of two levels, written as {anchorTerm SumMax}`max` applied to the levels
- * A level increase, written with {anchorTerm someTrueProps}`+ 1`
+Lean이 우주 수준을 기대하는 자리에서는 다음 가운데 어느 것이든 올 수 있다.
+ * {lit}`0`, {lit}`1` 같은 구체적인 수준(concrete level)
+ * {anchorTerm SumMax}`u`, {anchorTerm SumMax}`v`처럼 수준을 나타내는 변수(variable)
+ * 수준 두 개의 최댓값(maximum), 즉 수준들에 {anchorTerm SumMax}`max`를 적용한 것
+ * {anchorTerm someTrueProps}`+ 1`로 쓰는 수준 증가(level increase)
 
-## Writing Universe-Polymorphic Definitions
+## 우주 다형 정의(universe-polymorphic definition) 쓰기
 %%%
 tag := none
 %%%
 
-Until now, every datatype defined in this book has been in {anchorTerm SomeTypes}`Type`, the smallest universe of data.
-When presenting polymorphic datatypes from the Lean standard library, such as {anchorName SomeTypes}`List` and {anchorName SumMax}`Sum`, this book created non-universe-polymorphic versions of them.
-The real versions use universe polymorphism to enable code re-use between type-level and non-type-level programs.
+지금까지 이 책에서 정의한 모든 데이터형은 데이터의 가장 작은 우주인 {anchorTerm SomeTypes}`Type`에 있었다.
+이 책은 {anchorName SomeTypes}`List`, {anchorName SumMax}`Sum`처럼 Lean 표준 라이브러리에 있는 다형 데이터형(polymorphic datatype)을 소개할 때, 우주 다형적이지 않은 버전(non-universe-polymorphic version)을 만들어 사용했다.
+실제 버전은 우주 다형성을 사용해 타입 수준(type-level) 프로그램과 비타입 수준(non-type-level) 프로그램 사이에서 코드 재사용(code re-use)을 가능하게 한다.
 
-There are a few general guidelines to follow when writing universe-polymorphic types.
-First off, independent type arguments should have different universe variables, which enables the polymorphic definition to be used with a wider variety of arguments, increasing the potential for code reuse.
-Secondly, the whole type is itself typically either in the maximum of all the universe variables, or one greater than this maximum.
-Try the smaller of the two first.
-Finally, it's a good idea to put the new type in as small of a universe as possible, which allows it to be used more flexibly in other contexts.
-Non-polymorphic types, such as {anchorTerm SomeTypes}`Nat` and {anchorName SomeTypes}`String`, can be placed directly in {anchorTerm Type0Type}`Type 0`.
+우주 다형 타입을 쓸 때 따라야 할 일반적인 지침(guideline)이 몇 가지 있다.
+첫째, 서로 독립적인 타입 인수(independent type argument)는 서로 다른 우주 변수를 가져야 한다. 그래야 다형 정의를 더 다양한 인수와 함께 사용할 수 있고, 코드 재사용 가능성도 커진다.
+둘째, 전체 타입 전체는 보통 모든 우주 변수의 최댓값(maximum)에 있거나, 그 최댓값보다 하나 큰 우주에 있다.
+먼저 둘 중 작은 쪽을 시도해 보라.
+마지막으로, 새로운 타입은 가능한 한 작은 우주에 두는 것이 좋다. 그래야 다른 문맥에서 더 유연하게 사용할 수 있다.
+{anchorTerm SomeTypes}`Nat`, {anchorName SomeTypes}`String`처럼 다형적이지 않은 타입은 곧바로 {anchorTerm Type0Type}`Type 0`에 둘 수 있다.
 
-## {anchorTerm PropType}`Prop` and Polymorphism
+## {anchorTerm PropType}`Prop`와 다형성(polymorphism)
 %%%
 tag := none
 %%%
 
 
-Just as {anchorTerm SomeTypes}`Type`, {anchorTerm SomeTypes}`Type 1`, and so on describe types that classify programs and data, {anchorTerm PropType}`Prop` classifies logical propositions.
-A type in {anchorTerm PropType}`Prop` describes what counts as convincing evidence for the truth of a statement.
-Propositions are like ordinary types in many ways: they can be declared inductively, they can have constructors, and functions can take propositions as arguments.
-However, unlike datatypes, it typically doesn't matter _which_ evidence is provided for the truth of a statement, only _that_ evidence is provided.
-On the other hand, it is very important that a program not only return a {anchorTerm SomeTypes}`Nat`, but that it's the _correct_ {anchorTerm SomeTypes}`Nat`.
+{anchorTerm SomeTypes}`Type`, {anchorTerm SomeTypes}`Type 1` 등이 프로그램과 데이터를 분류하는 타입을 설명하듯이, {anchorTerm PropType}`Prop`은 논리적 명제(logical proposition)를 분류한다.
+{anchorTerm PropType}`Prop` 안의 타입은 어떤 것이 한 진술(statement)의 참을 설득력 있게 보여 주는 증거가 되는지를 설명한다.
+명제는 여러 면에서 보통 타입과 비슷하다. 귀납적으로 선언할 수 있고, 생성자를 가질 수 있으며, 함수는 명제를 인수로 받을 수 있다.
+하지만 데이터형(datatype)과 달리, 어떤 진술이 참이라는 데 _어떤_ 증거가 주어졌는지는 보통 중요하지 않고, 증거가 _있다는 사실_ 만 중요하다.
+반면 프로그램이 단지 {anchorTerm SomeTypes}`Nat`을 반환하는 것만으로는 충분하지 않고, 그것이 _올바른(correct)_ {anchorTerm SomeTypes}`Nat`이어야 한다는 점은 매우 중요하다.
 
-{anchorTerm PropType}`Prop` is at the bottom of the universe hierarchy, and the type of {anchorTerm PropType}`Prop` is {anchorTerm SomeTypes}`Type`.
-This means that {anchorTerm PropType}`Prop` is a suitable argument to provide to {anchorName SomeTypes}`List`, for the same reason that {anchorTerm SomeTypes}`Nat` is.
-Lists of propositions have type {anchorTerm SomeTypes}`List Prop`:
+{anchorTerm PropType}`Prop`은 우주 계층(universe hierarchy)의 맨 아래(bottom)에 있으며, {anchorTerm PropType}`Prop`의 타입은 {anchorTerm SomeTypes}`Type`이다.
+즉, {anchorTerm PropType}`Prop`은 {anchorName SomeTypes}`List`에 제공할 인수로 적합하다. {anchorTerm SomeTypes}`Nat`이 적합한 것과 같은 이유 때문이다.
+명제의 리스트는 {anchorTerm SomeTypes}`List Prop` 타입을 가진다.
 
 ```anchor someTrueProps
 def someTruePropositions : List Prop := [
@@ -271,7 +272,7 @@ def someTruePropositions : List Prop := [
   "Hello, " ++ "world!" = "Hello, world!"
 ]
 ```
-Filling out the universe argument explicitly demonstrates that {anchorTerm PropType}`Prop` is a {anchorTerm SomeTypes}`Type`:
+우주 인수(universe argument)를 명시적으로 채워 넣으면 {anchorTerm PropType}`Prop`이 {anchorTerm SomeTypes}`Type`이라는 점이 드러난다.
 
 ```anchor someTruePropsExp
 def someTruePropositions : List.{0} Prop := [
@@ -280,18 +281,18 @@ def someTruePropositions : List.{0} Prop := [
 ]
 ```
 
-Behind the scenes, {anchorTerm PropType}`Prop` and {anchorTerm SomeTypes}`Type` are united into a single hierarchy called {anchorTerm SomeTypes}`Sort`.
-{anchorTerm PropType}`Prop` is the same as {anchorTerm sorts}`Sort 0`, {anchorTerm Type0Type}`Type 0` is {anchorTerm sorts}`Sort 1`, {anchorTerm SomeTypes}`Type 1` is {anchorTerm sorts}`Sort 2`, and so forth.
-In fact, {anchorTerm sorts}`Type u` is the same as {anchorTerm sorts}`Sort (u+1)`.
-When writing programs with Lean, this is typically not relevant, but it may occur in error messages from time to time, and it explains the name of the {anchorName sorts}`CoeSort` class.
-Additionally, having {anchorTerm PropType}`Prop` as {anchorTerm sorts}`Sort 0` allows one more universe operator to become useful.
-The universe level {lit}`imax u v` is {lit}`0` when {anchorTerm sorts}`v` is {lit}`0`, or the larger of {anchorTerm sorts}`u` or {anchorTerm sorts}`v` otherwise.
-Together with {anchorTerm sorts}`Sort`, this allows the special rule for functions that return {anchorTerm PropType}`Prop`s to be used when writing code that should be as portable as possible between {anchorTerm PropType}`Prop` and {anchorTerm SomeTypes}`Type` universes.
+배후에서 {anchorTerm PropType}`Prop`과 {anchorTerm SomeTypes}`Type`은 {anchorTerm SomeTypes}`Sort`라는 하나의 계층으로 합쳐져 있다.
+{anchorTerm PropType}`Prop`은 {anchorTerm sorts}`Sort 0`과 같고, {anchorTerm Type0Type}`Type 0`은 {anchorTerm sorts}`Sort 1`, {anchorTerm SomeTypes}`Type 1`은 {anchorTerm sorts}`Sort 2`다. 그리고 이런 식으로 이어진다.
+사실 {anchorTerm sorts}`Type u`는 {anchorTerm sorts}`Sort (u+1)`와 같다.
+Lean으로 프로그램을 작성할 때는 보통 이 사실이 중요하지 않지만, 가끔 오류 메시지에 나타날 수 있으며, {anchorName sorts}`CoeSort` 클래스의 이름이 왜 그런지 설명해 주기도 한다.
+추가로, {anchorTerm PropType}`Prop`이 {anchorTerm sorts}`Sort 0`이기 때문에 우주 연산자(universe operator) 하나가 더 유용해진다.
+우주 수준 {lit}`imax u v`는 {anchorTerm sorts}`v`가 {lit}`0`이면 {lit}`0`이고, 그렇지 않으면 {anchorTerm sorts}`u`, {anchorTerm sorts}`v` 가운데 더 큰 쪽이다.
+이것과 {anchorTerm sorts}`Sort`를 함께 사용하면, 가능한 한 {anchorTerm PropType}`Prop` 우주와 {anchorTerm SomeTypes}`Type` 우주 모두에서 이식성(portability)을 갖도록 작성된 코드에서, {anchorTerm PropType}`Prop`을 반환하는 함수에 대한 특별 규칙을 사용할 수 있다.
 
-# Polymorphism in Practice
+# 실제에서의 다형성(polymorphism in practice)
 %%%
 tag := none
 %%%
 
-In the remainder of the book, definitions of polymorphic datatypes, structures, and classes will use universe polymorphism in order to be consistent with the Lean standard library.
-This will enable the complete presentation of the {moduleName}`Functor`, {anchorName next}`Applicative`, and {anchorName next}`Monad` classes to be completely consistent with their actual definitions.
+이 책의 남은 부분에서는 다형 데이터형, 구조체, 클래스의 정의에서 Lean 표준 라이브러리와 일관성을 맞추기 위해 우주 다형성을 사용할 것이다.
+이 덕분에 {moduleName}`Functor`, {anchorName next}`Applicative`, {anchorName next}`Monad` 클래스의 완전한 제시(presentation)가 실제 정의와 완전히 일치하게 된다.

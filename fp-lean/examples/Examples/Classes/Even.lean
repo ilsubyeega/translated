@@ -1,4 +1,4 @@
--- Example solution to the "even numbers" exercise, adapted from Chris Lovett's solution
+-- Chris Lovett의 해답을 바탕으로 다듬은 "짝수(even numbers)" 연습문제의 예시 해답입니다
 
 namespace Even
 inductive Even : Type where

@@ -50,7 +50,7 @@ def getLines : IO (Array String) := do
   let mut lines : Array String := #[]
   let mut currLine ← stdin.getLine
   while !currLine.isEmpty do
-     -- Drop trailing newline:
+     -- 끝의 줄바꿈(newline)을 제거:
     lines := lines.push (currLine.dropRight 1)
     currLine ← stdin.getLine
   pure lines
@@ -64,12 +64,12 @@ def mainUnique : IO Unit := do
 
 def mainShared : IO Unit := do
   let lines ← getLines
-  IO.println "--- Sorted lines: ---"
+  IO.println "--- 정렬된 줄(Sorted lines): ---"
   for line in insertionSort lines do
     IO.println line
 
   IO.println ""
-  IO.println "--- Original data: ---"
+  IO.println "--- 원본 데이터(Original data): ---"
   for line in lines do
     IO.println line
 -- ANCHOR_END: mains
@@ -80,6 +80,6 @@ def main (args : List String) : IO UInt32 := do
   | ["--shared"] => mainShared; pure 0
   | ["--unique"] => mainUnique; pure 0
   | _ =>
-    IO.println "Expected single argument, either \"--shared\" or \"--unique\""
+    IO.println "단일 인수(argument) 하나가 필요합니다. \"--shared\" 또는 \"--unique\" 중 하나를 사용하세요"
     pure 1
 -- ANCHOR_END: main

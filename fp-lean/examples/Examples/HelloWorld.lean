@@ -151,7 +151,7 @@ Blast off!
 #eval runActions (countdown 3)
 -- ANCHOR_END: evalDoesIO
 
--- Verify claim in book made about guillemets. The following should work:
+-- 책(book)에서 기유메(guillemets)에 대해 한 주장을 검증합니다. 다음은 동작해야 합니다:
 def «def» := 5
 
 namespace Exercises
@@ -162,7 +162,7 @@ def main : IO Unit := do
   englishGreeting
 --ANCHOR_END: ExMain
 
-  -- Part of a solution
+  -- 해답의 일부
   /-- info:
 Bonjour!
 Hello!

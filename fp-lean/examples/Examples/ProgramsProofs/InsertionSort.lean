@@ -43,8 +43,8 @@ Nat.lt_of_succ_lt {n m : Nat} : n.succ < m → n < m
 #check Nat.lt_of_succ_lt
 -- ANCHOR_END: lt_of_succ_lt_type
 
--- Precondition: array positions 0 .. i-1 are sorted
--- Postcondition: array positions 0 .. i are sorted
+-- 전제조건(precondition): 배열(array)의 0 .. i-1 위치는 정렬되어 있습니다
+-- 사후조건(postcondition): 배열(array)의 0 .. i 위치는 정렬되어 있습니다
 -- ANCHOR: insertSorted
 def insertSorted [Ord α] (arr : Array α) (i : Fin arr.size) : Array α :=
   match i with

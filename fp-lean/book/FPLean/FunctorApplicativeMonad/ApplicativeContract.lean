@@ -9,28 +9,28 @@ open FPLean
 set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.FunctorApplicativeMonad"
 
-#doc (Manual) "The Applicative Contract" =>
+#doc (Manual) "Applicative 계약(contract)" =>
 %%%
 tag := "applicative-laws"
 %%%
 
-Just like {anchorName ApplicativeLaws}`Functor`, {anchorName ApplicativeLaws}`Monad`, and types that implement {anchorName SizedCreature}`BEq` and {anchorName MonstrousAssistantMore}`Hashable`, {anchorName ApplicativeLaws}`Applicative` has a set of rules that all instances should adhere to.
+{anchorName ApplicativeLaws}`Functor`, {anchorName ApplicativeLaws}`Monad`, 그리고 {anchorName SizedCreature}`BEq`, {anchorName MonstrousAssistantMore}`Hashable`를 구현하는 타입들이 그렇듯이, {anchorName ApplicativeLaws}`Applicative`에도 모든 인스턴스(instance)가 따라야 할 규칙(rule) 집합이 있다.
 
-There are four rules that an applicative functor should follow:
-1. It should respect identity, so {anchorTerm ApplicativeLaws}`pure id <*> v = v`
-2. It should respect function composition, so {anchorTerm ApplicativeLaws}`pure (· ∘ ·) <*> u <*> v <*> w = u <*> (v <*> w)`
-3. Sequencing pure operations should be a no-op, so {anchorTerm ApplicativeLaws}`pure f <*> pure x`{lit}` = `{anchorTerm ApplicativeLaws}`pure (f x)`
-4. The ordering of pure operations doesn't matter, so {anchorTerm ApplicativeLaws}`u <*> pure x = pure (fun f => f x) <*> u`
+적용적 함자(applicative functor)가 따라야 할 규칙은 네 가지다.
+1. 항등(identity)을 존중해야 하므로, {anchorTerm ApplicativeLaws}`pure id <*> v = v`
+2. 함수 합성(function composition)을 존중해야 하므로, {anchorTerm ApplicativeLaws}`pure (· ∘ ·) <*> u <*> v <*> w = u <*> (v <*> w)`
+3. 순수 연산(pure operation)을 순차화(sequencing)하는 것은 아무 일도 하지 않아야 하므로, {anchorTerm ApplicativeLaws}`pure f <*> pure x`{lit}` = `{anchorTerm ApplicativeLaws}`pure (f x)`
+4. 순수 연산의 순서(ordering)는 중요하지 않아야 하므로, {anchorTerm ApplicativeLaws}`u <*> pure x = pure (fun f => f x) <*> u`
 
-To check these for the {anchorTerm ApplicativeOption}`Applicative Option` instance, start by expanding {anchorName ApplicativeLaws}`pure` into {anchorName ApplicativeOption}`some`.
+{anchorTerm ApplicativeOption}`Applicative Option` 인스턴스에 대해 이를 확인하려면, 먼저 {anchorName ApplicativeLaws}`pure`를 {anchorName ApplicativeOption}`some`으로 전개(expand)하면 된다.
 
-The first rule states that {anchorTerm ApplicativeOptionLaws1}`some id <*> v = v`.
-The definition of {anchorName fakeSeq}`seq` for {anchorName ApplicativeOption}`Option` states that this is the same as {anchorTerm ApplicativeOptionLaws1}`id <$> v = v`, which is one of the {anchorName ApplicativeLaws}`Functor` rules that have already been checked.
+첫 번째 규칙은 {anchorTerm ApplicativeOptionLaws1}`some id <*> v = v`라고 말한다.
+{anchorName ApplicativeOption}`Option`에 대한 {anchorName fakeSeq}`seq` 정의에 따르면, 이는 {anchorTerm ApplicativeOptionLaws1}`id <$> v = v`와 같고, 이것은 이미 확인한 {anchorName ApplicativeLaws}`Functor` 규칙 가운데 하나다.
 
-The second rule states that {anchorTerm ApplicativeOptionLaws2}`some (· ∘ ·) <*> u <*> v <*> w = u <*> (v <*> w)`.
-If any of {anchorName ApplicativeOptionLaws2}`u`, {anchorName ApplicativeOptionLaws2}`v`, or {anchorName ApplicativeOptionLaws2}`w` is {anchorName ApplicativeOption}`none`, then both sides are {anchorName ApplicativeOption}`none`, so the property holds.
-Assuming that {anchorName ApplicativeOptionLaws2}`u` is {anchorTerm OptionHomomorphism1}`some f`, that {anchorName ApplicativeOptionLaws2}`v` is {anchorTerm OptionHomomorphism1}`some g`, and that {anchorName ApplicativeOptionLaws2}`w` is {anchorTerm OptionHomomorphism1}`some x`, then this is equivalent to saying that {anchorTerm OptionHomomorphism}`some (· ∘ ·) <*> some f <*> some g <*> some x = some f <*> (some g <*> some x)`.
-Evaluating the two sides yields the same result:
+두 번째 규칙은 {anchorTerm ApplicativeOptionLaws2}`some (· ∘ ·) <*> u <*> v <*> w = u <*> (v <*> w)`라고 말한다.
+{anchorName ApplicativeOptionLaws2}`u`, {anchorName ApplicativeOptionLaws2}`v`, {anchorName ApplicativeOptionLaws2}`w` 가운데 하나라도 {anchorName ApplicativeOption}`none`이면 양변 모두 {anchorName ApplicativeOption}`none`이므로 성질(property)은 성립한다.
+{anchorName ApplicativeOptionLaws2}`u`가 {anchorTerm OptionHomomorphism1}`some f`, {anchorName ApplicativeOptionLaws2}`v`가 {anchorTerm OptionHomomorphism1}`some g`, {anchorName ApplicativeOptionLaws2}`w`가 {anchorTerm OptionHomomorphism1}`some x`라고 가정하면, 이것은 {anchorTerm OptionHomomorphism}`some (· ∘ ·) <*> some f <*> some g <*> some x = some f <*> (some g <*> some x)`라고 말하는 것과 동치다.
+양변을 평가하면 같은 결과가 나온다.
 ```anchorEvalSteps OptionHomomorphism1
 some (· ∘ ·) <*> some f <*> some g <*> some x
 ===>
@@ -50,7 +50,7 @@ some f <*> (some (g x))
 some (f (g x))
 ```
 
-The third rule follows directly from the definition of {anchorName fakeSeq}`seq`:
+세 번째 규칙은 {anchorName fakeSeq}`seq`의 정의로부터 직접 따라온다.
 ```anchorEvalSteps OptionPureSeq
 some f <*> some x
 ===>
@@ -59,30 +59,30 @@ f <$> some x
 some (f x)
 ```
 
-In the fourth case, assume that {anchorName ApplicativeLaws}`u` is {anchorTerm OptionPureSeq}`some f`, because if it's {anchorName AlternativeOption}`none`, both sides of the equation are {anchorName AlternativeOption}`none`.
-{anchorTerm OptionPureSeq}`some f <*> some x` evaluates directly to {anchorTerm OptionPureSeq}`some (f x)`, as does {anchorTerm OptionPureSeq2}`some (fun g => g x) <*> some f`.
+네 번째 경우에는, {anchorName ApplicativeLaws}`u`가 {anchorTerm OptionPureSeq}`some f`라고 가정하자. {anchorName AlternativeOption}`none`인 경우에는 등식의 양변 모두 {anchorName AlternativeOption}`none`이기 때문이다.
+{anchorTerm OptionPureSeq}`some f <*> some x`는 직접 {anchorTerm OptionPureSeq}`some (f x)`로 평가되며, {anchorTerm OptionPureSeq2}`some (fun g => g x) <*> some f`도 마찬가지다.
 
 
-# All Applicatives are Functors
+# 모든 Applicative는 Functor다
 %%%
 tag := "applicatives-are-functors"
 %%%
 
-The two operators for {anchorName ApplicativeMap}`Applicative` are enough to define {anchorName ApplicativeMap}`map`:
+{anchorName ApplicativeMap}`Applicative`의 두 연산자만으로도 {anchorName ApplicativeMap}`map`을 정의하기에 충분하다.
 
 ```anchor ApplicativeMap
 def map [Applicative f] (g : α → β) (x : f α) : f β :=
   pure g <*> x
 ```
 
-This can only be used to implement {anchorName ApplicativeLaws}`Functor` if the contract for {anchorName ApplicativeLaws}`Applicative` guarantees the contract for {anchorName ApplicativeLaws}`Functor`, however.
-The first rule of {anchorName ApplicativeLaws}`Functor` is that {anchorTerm AppToFunTerms}`id <$> x = x`, which follows directly from the first rule for {anchorName ApplicativeLaws}`Applicative`.
-The second rule of {anchorName ApplicativeLaws}`Functor` is that {anchorTerm AppToFunTerms}`map (f ∘ g) x = map f (map g x)`.
-Unfolding the definition of {anchorName AppToFunTerms}`map` here results in {anchorTerm AppToFunTerms}`pure (f ∘ g) <*> x = pure f <*> (pure g <*> x)`.
-Using the rule that sequencing pure operations is a no-op, the left side can be rewritten to {anchorTerm AppToFunTerms}`pure (· ∘ ·) <*> pure f <*> pure g <*> x`.
-This is an instance of the rule that states that applicative functors respect function composition.
+하지만 이것을 {anchorName ApplicativeLaws}`Functor`를 구현하는 데 사용하려면, {anchorName ApplicativeLaws}`Applicative`의 계약이 {anchorName ApplicativeLaws}`Functor`의 계약을 보장해야 한다.
+{anchorName ApplicativeLaws}`Functor`의 첫 번째 규칙은 {anchorTerm AppToFunTerms}`id <$> x = x`인데, 이는 {anchorName ApplicativeLaws}`Applicative`의 첫 번째 규칙에서 곧바로 따른다.
+{anchorName ApplicativeLaws}`Functor`의 두 번째 규칙은 {anchorTerm AppToFunTerms}`map (f ∘ g) x = map f (map g x)`다.
+여기서 {anchorName AppToFunTerms}`map`의 정의를 펼치면 {anchorTerm AppToFunTerms}`pure (f ∘ g) <*> x = pure f <*> (pure g <*> x)`가 된다.
+순수 연산을 순차화하는 것은 아무 일도 하지 않는다는 규칙을 사용하면, 왼쪽 항은 {anchorTerm AppToFunTerms}`pure (· ∘ ·) <*> pure f <*> pure g <*> x`로 다시 쓸 수 있다.
+이는 적용적 함자가 함수 합성을 존중한다는 규칙의 한 사례(instance)다.
 
-This justifies a definition of {anchorName ApplicativeMap}`Applicative` that extends {anchorName ApplicativeLaws}`Functor`, with a default definition of {anchorTerm ApplicativeExtendsFunctorOne}`map` given in terms of {anchorName ApplicativeExtendsFunctorOne}`pure` and {anchorName ApplicativeExtendsFunctorOne}`seq`:
+이로써 {anchorName ApplicativeLaws}`Applicative`가 {anchorName ApplicativeLaws}`Functor`를 확장하도록 정의할 수 있으며, {anchorName ApplicativeExtendsFunctorOne}`map`의 기본 정의(default definition)는 {anchorName ApplicativeExtendsFunctorOne}`pure`와 {anchorName ApplicativeExtendsFunctorOne}`seq`로 주어질 수 있다.
 
 ```anchor ApplicativeExtendsFunctorOne
 class Applicative (f : Type → Type) extends Functor f where
@@ -91,13 +91,13 @@ class Applicative (f : Type → Type) extends Functor f where
   map g x := seq (pure g) (fun () => x)
 ```
 
-# All Monads are Applicative Functors
+# 모든 Monad는 Applicative Functor다
 %%%
 tag :="monads-are-applicative"
 %%%
 
-An instance of {anchorName MonadExtends}`Monad` already requires an implementation of {anchorName MonadSeq}`pure`.
-Together with {anchorName MonadExtends}`bind`, this is enough to define {anchorName MonadSeq}`seq`:
+{anchorName MonadExtends}`Monad`의 인스턴스는 이미 {anchorName MonadSeq}`pure` 구현을 요구한다.
+여기에 {anchorName MonadExtends}`bind`를 더하면 {anchorName MonadSeq}`seq`를 정의하기에 충분하다.
 
 ```anchor MonadSeq
 def seq [Monad m] (f : m (α → β)) (x : Unit → m α) : m β := do
@@ -105,13 +105,13 @@ def seq [Monad m] (f : m (α → β)) (x : Unit → m α) : m β := do
   let y ← x ()
   pure (g y)
 ```
-Once again, checking that the {anchorName MonadSeq}`Monad` contract implies the {anchorName MonadExtends}`Applicative` contract will allow this to be used as a default definition for {anchorTerm MonadExtends}`seq` if {anchorName MonadSeq}`Monad` extends {anchorName MonadExtends}`Applicative`.
+다시 말해, {anchorName MonadSeq}`Monad` 계약(contract)이 {anchorName MonadExtends}`Applicative` 계약을 함의한다는 점을 확인하면, {anchorName MonadSeq}`Monad`가 {anchorName MonadExtends}`Applicative`를 확장할 때 이 정의를 {anchorTerm MonadExtends}`seq`의 기본 정의로 사용할 수 있다.
 
-The rest of this section consists of an argument that this implementation of {anchorTerm MonadExtends}`seq` based on {anchorName MonadExtends}`bind` in fact satisfies the {anchorName MonadExtends}`Applicative` contract.
-One of the beautiful things about functional programming is that this kind of argument can be worked out on a piece of paper with a pencil, using the kinds of evaluation rules from {ref "evaluating"}[the initial section on evaluating expressions].
-Thinking about the meanings of the operations while reading these arguments can sometimes help with understanding.
+이 절의 나머지는 {anchorName MonadExtends}`bind`에 기반한 {anchorTerm MonadExtends}`seq` 구현이 실제로 {anchorName MonadExtends}`Applicative` 계약을 만족한다는 논증(argument)으로 이루어진다.
+함수형 프로그래밍(functional programming)의 아름다운 점 가운데 하나는, 이런 종류의 논증을 {ref "evaluating"}[초기의 식 평가 절]에서 사용한 것과 같은 평가 규칙(evaluation rule)을 이용해 종이와 연필만으로 전개할 수 있다는 것이다.
+이 논증을 읽으면서 연산의 의미(meaning)를 함께 생각해 보면 이해에 도움이 되기도 한다.
 
-Replacing {kw}`do`-notation with explicit uses of {lit}`>>=` makes it easier to apply the {anchorName MonadSeqDesugar}`Monad` rules:
+{kw}`do` 표기를 {lit}`>>=`의 명시적 사용(explicit use)으로 바꾸면 {anchorName MonadSeqDesugar}`Monad` 규칙을 적용하기 더 쉬워진다.
 
 ```anchor MonadSeqDesugar
 def seq [Monad m] (f : m (α → β)) (x : Unit → m α) : m β := do
@@ -121,35 +121,35 @@ def seq [Monad m] (f : m (α → β)) (x : Unit → m α) : m β := do
 ```
 
 
-To check that this definition respects identity, check that {anchorTerm mSeqRespIdInit}`seq (pure id) (fun () => v) = v`.
-The left hand side is equivalent to {anchorTerm mSeqRespIdInit}`pure id >>= fun g => (fun () => v) () >>= fun y => pure (g y)`.
-The unit function in the middle can be eliminated immediately, yielding {anchorTerm mSeqRespIdInit}`pure id >>= fun g => v >>= fun y => pure (g y)`.
-Using the fact that {anchorName mSeqRespIdInit}`pure` is a left identity of {anchorTerm mSeqRespIdInit}`>>=`, this is the same as {anchorTerm mSeqRespIdInit}`v >>= fun y => pure (id y)`, which is {anchorTerm mSeqRespIdInit}`v >>= fun y => pure y`.
-Because {anchorTerm mSeqRespIdInit}`fun x => f x` is the same as {anchorName mSeqRespIdInit}`f`, this is the same as {anchorTerm mSeqRespIdInit}`v >>= pure`, and the fact that {anchorName mSeqRespIdInit}`pure` is a right identity of {anchorTerm mSeqRespIdInit}`>>=` can be used to get {anchorName mSeqRespIdInit}`v`.
+이 정의가 항등(identity)을 존중하는지 확인하려면, {anchorTerm mSeqRespIdInit}`seq (pure id) (fun () => v) = v`를 확인하면 된다.
+왼쪽 항은 {anchorTerm mSeqRespIdInit}`pure id >>= fun g => (fun () => v) () >>= fun y => pure (g y)`와 동치다.
+가운데의 unit 함수(unit function)는 곧바로 제거할 수 있으므로, {anchorTerm mSeqRespIdInit}`pure id >>= fun g => v >>= fun y => pure (g y)`가 된다.
+{anchorName mSeqRespIdInit}`pure`가 {anchorTerm mSeqRespIdInit}`>>=`의 왼쪽 항등(left identity)이라는 사실을 사용하면, 이는 {anchorTerm mSeqRespIdInit}`v >>= fun y => pure (id y)`와 같고, 다시 {anchorTerm mSeqRespIdInit}`v >>= fun y => pure y`가 된다.
+{anchorTerm mSeqRespIdInit}`fun x => f x`는 {anchorName mSeqRespIdInit}`f`와 같으므로, 이는 {anchorTerm mSeqRespIdInit}`v >>= pure`와 같다. 마지막으로 {anchorName mSeqRespIdInit}`pure`가 {anchorTerm mSeqRespIdInit}`>>=`의 오른쪽 항등(right identity)이라는 사실을 이용하면 {anchorName mSeqRespIdInit}`v`를 얻는다.
 
-This kind of informal reasoning can be made easier to read with a bit of reformatting.
-In the following chart, read “{lit}`EXPR1 ={ REASON }= EXPR2`” as “{lit}`EXPR1` is the same as {lit}`EXPR2` because {lit}`REASON`”:
+이런 비형식적 추론(informal reasoning)은 약간의 재형식화(reformatting)를 통해 더 읽기 쉽게 만들 수 있다.
+다음 표(chart)에서 “{lit}`EXPR1 ={ REASON }= EXPR2`”는 “{lit}`REASON` 때문에 {lit}`EXPR1`은 {lit}`EXPR2`와 같다”라고 읽으면 된다.
 
 ```anchorEqSteps mSeqRespId
 pure id >>= fun g => v >>= fun y => pure (g y)
 ={
-/-- `pure` is a left identity of `>>=` -/
+/-- `pure`는 `>>=`의 왼쪽 항등(left identity)이다 -/
 by simp [LawfulMonad.pure_bind]
 }=
 v >>= fun y => pure (id y)
 ={
-/-- Reduce the call to `id` -/
+/-- `id` 호출을 줄인다 -/
 }=
 v >>= fun y => pure y
 ={
-/-- `fun x => f x` is the same as `f` -/
+/-- `fun x => f x`는 `f`와 같다 -/
 by
   have {α β } {f : α → β} : (fun x => f x) = (f) := rfl
   rfl
 }=
 v >>= pure
 ={
-/-- `pure` is a right identity of `>>=` -/
+/-- `pure`는 `>>=`의 오른쪽 항등(right identity)이다 -/
 by simp
 }=
 v
@@ -157,15 +157,15 @@ v
 
 
 
-To check that it respects function composition, check that {anchorTerm ApplicativeLaws}`pure (· ∘ ·) <*> u <*> v <*> w = u <*> (v <*> w)`.
-The first step is to replace {lit}`<*>` with this definition of {anchorName MonadSeqDesugar}`seq`.
-After that, a (somewhat long) series of steps that use the identity and associativity rules from the {anchorName ApplicativeLaws}`Monad` contract is enough to get from one to the other:
+함수 합성(function composition)을 존중하는지 확인하려면, {anchorTerm ApplicativeLaws}`pure (· ∘ ·) <*> u <*> v <*> w = u <*> (v <*> w)`를 확인하면 된다.
+첫 번째 단계는 {lit}`<*>`를 {anchorName MonadSeqDesugar}`seq`의 이 정의로 바꾸는 것이다.
+그 다음에는 {anchorName ApplicativeLaws}`Monad` 계약의 항등(identity) 규칙과 결합법칙(associativity) 규칙을 사용하는 (다소 긴) 단계열(series of steps)만으로 양쪽을 서로 바꿔 갈 수 있다.
 ```anchorEqSteps mSeqRespComp
 seq (seq (seq (pure (· ∘ ·)) (fun _ => u))
       (fun _ => v))
   (fun _ => w)
 ={
-/-- Definition of `seq` -/
+/-- `seq`의 정의 -/
 }=
 ((pure (· ∘ ·) >>= fun f =>
    u >>= fun x =>
@@ -175,7 +175,7 @@ seq (seq (seq (pure (· ∘ ·)) (fun _ => u))
  w >>= fun z =>
  pure (h z)
 ={
-/-- `pure` is a left identity of `>>=` -/
+/-- `pure`는 `>>=`의 왼쪽 항등(left identity)이다 -/
 by simp only [LawfulMonad.pure_bind]
 }=
 ((u >>= fun x =>
@@ -185,7 +185,7 @@ by simp only [LawfulMonad.pure_bind]
  w >>= fun z =>
  pure (h z)
 ={
-/-- Insertion of parentheses for clarity -/
+/-- 명료성을 위한 괄호 삽입 -/
 }=
 ((u >>= fun x =>
    pure (x ∘ ·)) >>= (fun g =>
@@ -194,7 +194,7 @@ by simp only [LawfulMonad.pure_bind]
  w >>= fun z =>
  pure (h z)
 ={
-/-- Associativity of `>>=` -/
+/-- `>>=`의 결합법칙(associativity) -/
 by simp only [LawfulMonad.bind_assoc]
 }=
 (u >>= fun x =>
@@ -203,7 +203,7 @@ by simp only [LawfulMonad.bind_assoc]
  w >>= fun z =>
  pure (h z)
 ={
-/-- `pure` is a left identity of `>>=` -/
+/-- `pure`는 `>>=`의 왼쪽 항등이다 -/
 by simp only [LawfulMonad.pure_bind]
 }=
 (u >>= fun x =>
@@ -212,7 +212,7 @@ by simp only [LawfulMonad.pure_bind]
  w >>= fun z =>
  pure (h z)
 ={
-/-- Associativity of `>>=` -/
+/-- `>>=`의 결합법칙 -/
 by simp only [LawfulMonad.bind_assoc]
 }=
 u >>= fun x =>
@@ -221,7 +221,7 @@ pure (x ∘ y) >>= fun h =>
 w >>= fun z =>
 pure (h z)
 ={
-/-- `pure` is a left identity of `>>=` -/
+/-- `pure`는 `>>=`의 왼쪽 항등이다 -/
 by simp [bind_pure_comp]; rfl
 }=
 u >>= fun x =>
@@ -229,7 +229,7 @@ v >>= fun y =>
 w >>= fun z =>
 pure ((x ∘ y) z)
 ={
-/-- Definition of function composition -/
+/-- 함수 합성(function composition)의 정의 -/
 }=
 u >>= fun x =>
 v >>= fun y =>
@@ -237,8 +237,8 @@ w >>= fun z =>
 pure (x (y z))
 ={
 /--
-Time to start moving backwards!
-`pure` is a left identity of `>>=`
+이제 거꾸로 움직이기 시작할 차례다!
+`pure`는 `>>=`의 왼쪽 항등이다.
 -/
 by simp
 }=
@@ -248,7 +248,7 @@ w >>= fun z =>
 pure (y z) >>= fun q =>
 pure (x q)
 ={
-/-- Associativity of `>>=` -/
+/-- `>>=`의 결합법칙 -/
 by simp
 }=
 u >>= fun x =>
@@ -257,7 +257,7 @@ v >>= fun y =>
   pure (y p)) >>= fun q =>
  pure (x q)
 ={
-/-- Associativity of `>>=` -/
+/-- `>>=`의 결합법칙 -/
 by simp
 }=
 u >>= fun x =>
@@ -266,76 +266,76 @@ u >>= fun x =>
   pure (y q)) >>= fun z =>
  pure (x z)
 ={
-/-- This includes the definition of `seq` -/
+/-- 여기에는 `seq`의 정의도 포함된다 -/
 }=
 u >>= fun x =>
 seq v (fun () => w) >>= fun q =>
 pure (x q)
 ={
-/-- This also includes the definition of `seq` -/
+/-- 여기에도 `seq`의 정의가 포함된다 -/
 }=
 seq u (fun () => seq v (fun () => w))
 ```
 
 
-To check that sequencing pure operations is a no-op:
+순수 연산을 순차화하는 것이 아무 일도 하지 않는다는 점을 확인하려면 다음과 같다.
 ```anchorEqSteps mSeqPureNoOp
 seq (pure f) (fun () => pure x)
 ={
-/-- Replacing `seq` with its definition -/
+/-- `seq`를 그 정의로 치환 -/
 }=
 pure f >>= fun g =>
 pure x >>= fun y =>
 pure (g y)
 ={
-/-- `pure` is a left identity of `>>=` -/
+/-- `pure`는 `>>=`의 왼쪽 항등이다 -/
 by simp
 }=
 pure f >>= fun g =>
 pure (g x)
 ={
-/-- `pure` is a left identity of `>>=` -/
+/-- `pure`는 `>>=`의 왼쪽 항등이다 -/
 by simp
 }=
 pure (f x)
 ```
 
 
-And finally, to check that the ordering of pure operations doesn't matter:
+마지막으로, 순수 연산의 순서가 중요하지 않다는 점을 확인하려면 다음과 같다.
 ```anchorEqSteps mSeqPureNoOrder
 seq u (fun () => pure x)
 ={
-/-- Definition of `seq` -/
+/-- `seq`의 정의 -/
 }=
 u >>= fun f =>
 pure x >>= fun y =>
 pure (f y)
 ={
-/-- `pure` is a left identity of `>>=` -/
+/-- `pure`는 `>>=`의 왼쪽 항등이다 -/
 by simp
 }=
 u >>= fun f =>
 pure (f x)
 ={
-/-- Clever replacement of one expression by an equivalent one that makes the rule match -/
+/-- 규칙과 맞도록, 한 식을 동치인 다른 식으로 영리하게 바꾼다 -/
 }=
 u >>= fun f =>
 pure ((fun g => g x) f)
 ={
-/-- `pure` is a left identity of `>>=` -/
+/-- `pure`는 `>>=`의 왼쪽 항등이다 -/
 by simp [LawfulMonad.pure_bind]
 }=
 pure (fun g => g x) >>= fun h =>
 u >>= fun f =>
 pure (h f)
 ={
-/-- Definition of `seq` -/
+/-- `seq`의 정의 -/
 }=
 seq (pure (fun f => f x)) (fun () => u)
 ```
 
 
-This justifies a definition of {anchorName ApplicativeLaws}`Monad` that extends {anchorName ApplicativeLaws}`Applicative`, with a default definition of {anchorTerm MonadExtends}`seq`:
+이로써 {anchorName ApplicativeLaws}`Monad`가 {anchorName ApplicativeLaws}`Applicative`를 확장하도록 정의할 수 있으며, {anchorTerm MonadExtends}`seq`의 기본 정의는 다음과 같다.
 
 ```anchor MonadExtends
 class Monad (m : Type → Type) extends Applicative m where
@@ -345,23 +345,23 @@ class Monad (m : Type → Type) extends Applicative m where
     bind (x ()) fun y =>
     pure (g y)
 ```
-{anchorName MonadExtends}`Applicative`'s own default definition of {anchorTerm ApplicativeExtendsFunctorOne}`map` means that every {anchorName MonadExtends}`Monad` instance automatically generates {anchorName MonadExtends}`Applicative` and {anchorName ApplicativeExtendsFunctorOne}`Functor` instances as well.
+{anchorName MonadExtends}`Applicative` 자체의 {anchorTerm ApplicativeExtendsFunctorOne}`map` 기본 정의 덕분에, 모든 {anchorName MonadExtends}`Monad` 인스턴스는 {anchorName MonadExtends}`Applicative` 및 {anchorName ApplicativeExtendsFunctorOne}`Functor` 인스턴스도 자동으로 생성한다.
 
-# Additional Stipulations
+# 추가 요구 사항(additional stipulations)
 %%%
 tag := "additional-stipulations"
 %%%
 
-In addition to adhering to the individual contracts associated with each type class, combined implementations {anchorName ApplicativeLaws}`Functor`, {anchorName ApplicativeLaws}`Applicative` and {anchorName ApplicativeLaws}`Monad` should work equivalently to these default implementations.
-In other words, a type that provides both {anchorName ApplicativeLaws}`Applicative` and {anchorName ApplicativeLaws}`Monad` instances should not have an implementation of {anchorTerm MonadExtends}`seq` that works differently from the version that the {anchorName MonadSeq}`Monad` instance generates as a default implementation.
-This is important because polymorphic functions may be refactored to replace a use of {lit}`>>=` with an equivalent use of {lit}`<*>`, or a use of {lit}`<*>` with an equivalent use of {lit}`>>=`.
-This refactoring should not change the meaning of programs that use this code.
+각 타입 클래스(type class)에 연결된 개별 계약(individual contract)을 따르는 것에 더해, {anchorName ApplicativeLaws}`Functor`, {anchorName ApplicativeLaws}`Applicative`, {anchorName ApplicativeLaws}`Monad`의 결합 구현(combined implementation)은 이러한 기본 구현(default implementation)과 동등하게 작동해야 한다.
+다르게 말하면, {anchorName ApplicativeLaws}`Applicative`와 {anchorName ApplicativeLaws}`Monad` 인스턴스를 둘 다 제공하는 타입은, {anchorName MonadSeq}`Monad` 인스턴스가 기본적으로 생성하는 버전과 다르게 동작하는 {anchorTerm MonadExtends}`seq` 구현을 가져서는 안 된다.
+이는 다형적 함수(polymorphic function)를 리팩터링(refactor)하면서 {lit}`>>=`의 사용을 동등한 {lit}`<*>` 사용으로 바꾸거나, {lit}`<*>`의 사용을 동등한 {lit}`>>=` 사용으로 바꿀 수 있기 때문에 중요하다.
+이런 리팩터링은 해당 코드를 사용하는 프로그램의 의미(meaning)를 바꾸어서는 안 된다.
 
-This rule explains why {anchorName ValidateAndThen}`Validate.andThen` should not be used to implement {anchorName MonadExtends}`bind` in a {anchorName ApplicativeLaws}`Monad` instance.
-On its own, it obeys the monad contract.
-However, when it is used to implement {anchorTerm MonadExtends}`seq`, the behavior is not equivalent to {anchorTerm MonadExtends}`seq` itself.
-To see where they differ, take the example of two computations, both of which return errors.
-Start with an example of a case where two errors should be returned, one from validating a function (which could have just as well resulted from a prior argument to the function), and one from validating an argument:
+이 규칙은 왜 {anchorName ValidateAndThen}`Validate.andThen`을 {anchorName ApplicativeLaws}`Monad` 인스턴스의 {anchorName MonadExtends}`bind` 구현에 사용하면 안 되는지를 설명해 준다.
+그 자체만 놓고 보면, 이는 모나드 계약을 만족한다.
+하지만 이것을 사용해 {anchorTerm MonadExtends}`seq`를 구현하면, 그 동작은 {anchorTerm MonadExtends}`seq` 자체와 동등하지 않다.
+어디서 차이가 나는지 보려면, 둘 다 오류를 반환하는 두 계산(computation)의 예를 생각해 보자.
+하나는 함수(function)를 검증하면서 생긴 오류(이는 함수의 앞선 인수(argument)를 검증하다 생긴 것일 수도 있다)이고, 다른 하나는 인수를 검증하면서 생긴 오류인 예로 시작하자.
 
 ```anchor counterexample
 def notFun : Validate String (Nat → String) :=
@@ -371,7 +371,7 @@ def notArg : Validate String Nat :=
   .errors { head := "Second error", tail := [] }
 ```
 
-Combining them with the version of {lit}`<*>` from {anchorName Validate}`Validate`'s {anchorName ApplicativeValidate}`Applicative` instance results in both errors being reported to the user:
+{anchorName Validate}`Validate`의 {anchorName ApplicativeValidate}`Applicative` 인스턴스에서 온 {lit}`<*>` 버전으로 이 둘을 결합하면, 두 오류가 모두 사용자에게 보고된다.
 ```anchorEvalSteps realSeq
 notFun <*> notArg
 ===>
@@ -398,7 +398,7 @@ match notArg with
 }
 ```
 
-Using the version of {anchorName MonadSeqDesugar}`seq` that was implemented with {lit}`>>=`, here rewritten to {anchorName fakeSeq}`andThen`, results in only the first error being available:
+{anchorName MonadSeqDesugar}`seq`의 {lit}`>>=` 기반 구현을, 여기서는 {anchorName fakeSeq}`andThen`으로 다시 쓴 버전으로 사용하면, 첫 번째 오류만 남는다.
 ```anchorEvalSteps fakeSeq
 seq notFun (fun () => notArg)
 ===>

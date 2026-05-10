@@ -4,7 +4,7 @@ open Lake DSL
 require subverso from git "https://github.com/leanprover/subverso.git"@"main"
 
 package examples {
-  -- add configuration options here
+  -- 여기에 설정 옵션(configuration options)을 추가하세요
 }
 
 @[default_target]

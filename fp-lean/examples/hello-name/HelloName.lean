@@ -51,7 +51,7 @@ def mainSplit : IO Unit := do
   -- ANCHOR_END: block2
   -- ANCHOR_END: block1
 
--- Keep checking that they're identical
+-- 둘이 동일한지 계속 확인합니다
 example : main = mainSplit := by rfl
 
 example := String.dropRightWhile

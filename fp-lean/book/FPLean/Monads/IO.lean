@@ -9,31 +9,31 @@ open FPLean
 set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.Monads.IO"
 
-#doc (Manual) "The IO Monad" =>
+#doc (Manual) "IO 모나드" =>
 %%%
 tag := "io-monad"
 %%%
 
-{anchorName names}`IO` as a monad can be understood from two perspectives, which were described in the section on {ref "running-a-program"}[running programs].
-Each can help to understand the meanings of {anchorName names}`pure` and {anchorName names}`bind` for {anchorName names}`IO`.
+{anchorName names}`IO`를 모나드(monad)로 이해하는 방법에는 두 가지 관점(perspective)이 있으며, 이는 {ref "running-a-program"}[프로그램 실행하기] 절에서 설명했다.
+두 관점 모두 {anchorName names}`IO`에 대한 {anchorName names}`pure`와 {anchorName names}`bind`의 의미를 이해하는 데 도움이 된다.
 
-From the first perspective, an {anchorName names}`IO` action is an instruction to Lean's run-time system.
-For example, the instruction might be “read a string from this file descriptor, then re-invoke the pure Lean code with the string”.
-This perspective is an _exterior_ one, viewing the program from the perspective of the operating system.
-In this case, {anchorName names}`pure` is an {anchorName names}`IO` action that does not request any effects from the RTS, and {anchorName names}`bind` instructs the RTS to first carry out one potentially-effectful operation and then invoke the rest of the program with the resulting value.
+첫 번째 관점에서 {anchorName names}`IO` 액션(action)은 Lean의 실행 시간 시스템(run-time system)에 대한 지시(instruction)다.
+예를 들어 그 지시는 “이 파일 디스크립터(file descriptor)에서 문자열(string)을 읽은 뒤, 그 문자열을 가지고 순수 Lean 코드(pure Lean code)를 다시 호출하라”일 수 있다.
+이 관점은 운영체제(operating system)의 시점에서 프로그램을 바라보는 _외부적(exterior)_ 관점이다.
+이 경우 {anchorName names}`pure`는 실행 시간 시스템(RTS)에 어떤 효과(effect)도 요청하지 않는 {anchorName names}`IO` 액션이며, {anchorName names}`bind`는 RTS에게 먼저 하나의 잠재적으로 효과가 있는 연산(operation)을 수행하고, 그 결과값(resulting value)으로 프로그램의 나머지 부분을 호출하라고 지시한다.
 
-From the second perspective, an {anchorName names}`IO` action transforms the whole world.
-{anchorName names}`IO` actions are actually pure, because they receive a unique world as an argument and then return the changed world.
-This perspective is an _interior_ one that matches how {anchorName names}`IO` is represented inside of Lean.
-The world is represented in Lean as a token, and the {anchorName names}`IO` monad is structured to make sure that each token is used exactly once.
+두 번째 관점에서 {anchorName names}`IO` 액션은 세계 전체(the whole world)를 변환(transform)한다.
+{anchorName names}`IO` 액션은 유일한 세계(unique world)를 인수로 받아 변화된 세계(changed world)를 돌려주기 때문에 실제로는 순수하다.
+이 관점은 Lean 내부에서 {anchorName names}`IO`가 어떻게 표현되는지와 맞아떨어지는 _내부적(interior)_ 관점이다.
+세계는 Lean 안에서 토큰(token)으로 표현되며, {anchorName names}`IO` 모나드는 각 토큰이 정확히 한 번만 사용되도록 보장하는 방식으로 구성되어 있다.
 
-To see how this works, it can be helpful to peel back one definition at a time.
-The {kw}`#print` command reveals the internals of Lean datatypes and definitions.
-For example,
+이것이 어떻게 동작하는지 보려면 정의(definition)를 한 겹씩 벗겨 보는 것이 도움이 된다.
+{kw}`#print` 명령(command)은 Lean의 데이터형(datatype)과 정의의 내부 구조(internals)를 보여 준다.
+예를 들어,
 ```anchor printNat
 #print Nat
 ```
-results in
+의 결과는 다음과 같다.
 ```anchorInfo printNat
 inductive Nat : Type
 number of parameters: 0
@@ -41,22 +41,22 @@ constructors:
 Nat.zero : Nat
 Nat.succ : Nat → Nat
 ```
-and
+그리고
 ```anchor printCharIsAlpha
 #print Char.isAlpha
 ```
-results in
+의 결과는 다음과 같다.
 ```anchorInfo printCharIsAlpha
 def Char.isAlpha : Char → Bool :=
 fun c => c.isUpper || c.isLower
 ```
 
-Sometimes, the output of {kw}`#print` includes Lean features that have not yet been presented in this book.
-For example,
+때로는 {kw}`#print`의 출력(output)에 이 책에서 아직 소개하지 않은 Lean 기능(feature)이 포함되기도 한다.
+예를 들어,
 ```anchor printListIsEmpty
 #print List.isEmpty
 ```
-produces
+는 다음을 출력한다.
 ```anchorInfo printListIsEmpty
 def List.isEmpty.{u} : {α : Type u} → List α → Bool :=
 fun {α} x =>
@@ -64,10 +64,10 @@ fun {α} x =>
   | [] => true
   | head :: tail => false
 ```
-which includes a {lit}`.{u}` after the definition's name, and annotates types as {anchorTerm names}`Type u` rather than just {anchorTerm names}`Type`.
-This can be safely ignored for now.
+여기에는 정의 이름 뒤의 {lit}`.{u}`와, 단순한 {anchorTerm names}`Type` 대신 {anchorTerm names}`Type u`로 적힌 타입 표기가 포함되어 있다.
+지금은 이것을 안전하게 무시해도 된다.
 
-Printing the definition of {anchorName names}`IO` shows that it's defined in terms of simpler structures:
+{anchorName names}`IO`의 정의를 출력해 보면, 이것이 더 단순한 구조(structure)들로 정의되어 있음을 알 수 있다.
 ```anchor printIO
 #print IO
 ```
@@ -75,7 +75,7 @@ Printing the definition of {anchorName names}`IO` shows that it's defined in ter
 @[reducible] def IO : Type → Type :=
 EIO IO.Error
 ```
-{anchorName printIOError}`IO.Error` represents all the errors that could be thrown by an {anchorName names}`IO` action:
+{anchorName printIOError}`IO.Error`는 {anchorName names}`IO` 액션이 던질 수 있는 모든 오류(error)를 나타낸다.
 ```anchor printIOError
 #print IO.Error
 ```
@@ -103,10 +103,10 @@ IO.Error.noSuchThing : Option String → UInt32 → String → IO.Error
 IO.Error.unexpectedEof : IO.Error
 IO.Error.userError : String → IO.Error
 ```
-{anchorTerm names}`EIO ε α` represents {anchorName names}`IO` actions that will either terminate with an error of type {anchorName names}`ε` or succeed with a value of type {anchorName names}`α`.
-This means that, like the {anchorTerm names}`Except ε` monad, the {anchorName names}`IO` monad includes the ability to define error handling and exceptions.
+{anchorTerm names}`EIO ε α`는 타입이 {anchorName names}`ε`인 오류(error)로 종료되거나 타입이 {anchorName names}`α`인 값으로 성공(success)할 {anchorName names}`IO` 액션을 나타낸다.
+이는 {anchorTerm names}`Except ε` 모나드와 마찬가지로, {anchorName names}`IO` 모나드에도 오류 처리(error handling)와 예외(exception)를 정의하는 능력이 포함되어 있음을 뜻한다.
 
-Peeling back another layer, {anchorName names}`EIO` is itself defined in terms of a simpler structure:
+한 겹을 더 벗겨 보면, {anchorName names}`EIO` 자체도 더 단순한 구조로 정의되어 있다.
 ```anchor printEIO
 #print EIO
 ```
@@ -114,8 +114,8 @@ Peeling back another layer, {anchorName names}`EIO` is itself defined in terms o
 def EIO : Type → Type → Type :=
 fun ε α => EST ε IO.RealWorld α
 ```
-The {anchorName printEStateM}`EST` monad includes both errors and state—it's similar to a combination of {anchorName names}`Except` and {anchorName State (module := Examples.Monads)}`State`.
-It is defined using another type, {anchorName printEStateMResult}`EST.Out`:
+{anchorName printEStateM}`EST` 모나드는 오류와 상태(state)를 모두 포함한다. 이는 {anchorName names}`Except`와 {anchorName State (module := Examples.Monads)}`State`를 결합한 것과 비슷하다.
+이 모나드는 또 다른 타입인 {anchorName printEStateMResult}`EST.Out`을 사용해 정의된다.
 ```anchor printEStateM
 #print EST
 ```
@@ -123,10 +123,10 @@ It is defined using another type, {anchorName printEStateMResult}`EST.Out`:
 def EST : Type → Type → Type → Type :=
 fun ε σ α => Void σ → EST.Out ε σ α
 ```
-In other words, a program with type {anchorTerm EStateMNames}`EST ε σ α` is a function that accepts an initial state of type {anchorName EStateMNames}`σ` and returns an {anchorTerm EStateMNames}`EST.Out ε σ α`.
-The state is wrapped in the type {anchorName VoidSigma}`Void`, which is an internal primitive that causes a value to be erased from compiled code; {anchorTerm VoidSigma}`Void σ` has the same representation as {anchorName save (module:=Examples.Monads)}`Unit`.
+즉, 타입이 {anchorTerm EStateMNames}`EST ε σ α`인 프로그램은 타입이 {anchorName EStateMNames}`σ`인 초기 상태(initial state)를 받아 {anchorTerm EStateMNames}`EST.Out ε σ α`를 돌려주는 함수다.
+상태는 타입 {anchorName VoidSigma}`Void`로 감싸져 있는데, 이것은 컴파일된 코드(compiled code)에서 값을 지우도록(erased) 만드는 내부 원시 기능(internal primitive)이다. {anchorTerm VoidSigma}`Void σ`는 {anchorName save (module:=Examples.Monads)}`Unit`와 같은 표현(representation)을 가진다.
 
-{anchorName EStateMNames}`EST.Out` is very much like the definition of {anchorName names}`Except`, with one constructor that indicates a successful termination and one constructor that indicates an error:
+{anchorName EStateMNames}`EST.Out`은 {anchorName names}`Except`의 정의와 매우 닮아 있으며, 성공적 종료(successful termination)를 나타내는 생성자 하나와 오류(error)를 나타내는 생성자 하나를 갖는다.
 ```anchor printEStateMResult
 #print EST.Out
 ```
@@ -137,11 +137,11 @@ constructors:
 EST.Out.ok : {ε σ α : Type} → α → Void σ → EST.Out ε σ α
 EST.Out.error : {ε σ α : Type} → ε → Void σ → EST.Out ε σ α
 ```
-Just like {anchorTerm Except (module:=Examples.Monads)}`Except ε α`, the {anchorName names (show := ok)}`EST.Out.ok` constructor includes a result of type {anchorName Except (module:=Examples.Monads)}`α`, and the {anchorName names (show := error)}`EST.Out.error` constructor includes an exception of type {anchorName Except (module:=Examples.Monads)}`ε`.
-Unlike {anchorName names}`Except`, both constructors have an additional state field that includes the final state of the computation.
+{anchorTerm Except (module:=Examples.Monads)}`Except ε α`와 마찬가지로, {anchorName names (show := ok)}`EST.Out.ok` 생성자에는 타입이 {anchorName Except (module:=Examples.Monads)}`α`인 결과(result)가 들어 있고, {anchorName names (show := error)}`EST.Out.error` 생성자에는 타입이 {anchorName Except (module:=Examples.Monads)}`ε`인 예외(exception)가 들어 있다.
+하지만 {anchorName names}`Except`와 달리, 두 생성자 모두 계산(computation)의 최종 상태(final state)를 담는 추가 상태 필드(state field)를 하나 더 가진다.
 
-The {anchorName names}`Monad` instance for {anchorTerm names}`EST ε σ` requires {anchorName names}`pure` and {anchorName names}`bind`.
-Just as with {anchorName State (module:=Examples.Monads)}`State`, the implementation of {anchorName names}`pure` for {anchorName names}`EST` accepts an initial state and returns it unchanged, and just as with {anchorName names}`Except`, it returns its argument in the {anchorName names (show := ok)}`EST.Out.ok` constructor:
+{anchorTerm names}`EST ε σ`에 대한 {anchorName names}`Monad` 인스턴스는 {anchorName names}`pure`와 {anchorName names}`bind`를 필요로 한다.
+{anchorName State (module:=Examples.Monads)}`State`의 경우와 마찬가지로, {anchorName names}`EST`에 대한 {anchorName names}`pure`의 구현은 초기 상태(initial state)를 받아 그것을 바꾸지 않고 그대로 돌려준다. 그리고 {anchorName names}`Except`의 경우와 마찬가지로, 자신의 인수를 {anchorName names (show := ok)}`EST.Out.ok` 생성자 안에 담아 돌려준다.
 ```anchor printEStateMpure
 #print EST.pure
 ```
@@ -149,13 +149,12 @@ Just as with {anchorName State (module:=Examples.Monads)}`State`, the implementa
 protected def EST.pure : {α ε σ : Type} → α → EST ε σ α :=
 fun {α ε σ} a s => EST.Out.ok a s
 ```
-{kw}`protected` means that the full name {anchorName printEStateMpure}`EST.pure` is needed even if the {anchorName names}`EST` namespace has been opened.
+{kw}`protected`는 {anchorName names}`EST` 네임스페이스(namespace)를 열었더라도 전체 이름(full name)인 {anchorName printEStateMpure}`EST.pure`를 사용해야 함을 뜻한다.
 
-Similarly, {anchorName names}`bind` for {anchorName names}`EST` takes an initial state as an argument.
-It passes this initial state to its first action.
-Like {anchorName names}`bind` for {anchorName names}`Except`, it then checks whether the result is an error.
-If so, the error is returned unchanged and the second argument to {anchorName names}`bind` remains unused.
-If the result was a success, then the second argument is applied to both the returned value and to the resulting state.
+마찬가지로 {anchorName names}`EST`에 대한 {anchorName names}`bind`는 초기 상태를 인수로 받는다.
+그 상태를 첫 번째 액션(action)에 전달한 다음, {anchorName names}`Except`에 대한 {anchorName names}`bind`와 마찬가지로 그 결과가 오류인지 검사한다.
+오류라면 오류를 바꾸지 않고 그대로 돌려주며, {anchorName names}`bind`의 두 번째 인수는 사용되지 않는다.
+결과가 성공이었다면, 두 번째 인수는 반환된 값과 결과 상태(resulting state) 모두에 적용된다.
 ```anchor printEStateMbind
 #print EST.bind
 ```
@@ -167,12 +166,12 @@ fun {ε σ α β} x f s =>
   | EST.Out.error e s => EST.Out.error e s
 ```
 
-Putting all of this together, {anchorName names}`IO` is a monad that tracks state and errors at the same time.
-The collection of available errors is that given by the datatype {anchorName printIOError}`IO.Error`, which has constructors that describe many things that can go wrong in a program.
-The state is a type that represents the real world, called {anchorTerm RealWorld}`IO.RealWorld`.
-Each basic {anchorName names}`IO` action receives this real world and returns another one, paired either with an error or a result.
-In {anchorName names}`IO`, {anchorName names}`pure` returns the world unchanged, while {anchorName names}`bind` passes the modified world from one action into the next action.
+이 모든 것을 종합하면, {anchorName names}`IO`는 상태(state)와 오류(error)를 동시에 추적하는 모나드다.
+사용 가능한 오류들의 집합은 {anchorName printIOError}`IO.Error` 데이터형(datatype)이 주며, 여기에는 프로그램에서 발생할 수 있는 여러 문제를 설명하는 생성자(constructor)들이 들어 있다.
+상태는 실제 세계(real world)를 나타내는 타입인 {anchorTerm RealWorld}`IO.RealWorld`다.
+각 기본 {anchorName names}`IO` 액션은 이 실제 세계를 받아 또 다른 세계를 돌려주며, 그와 함께 오류(error)나 결과(result) 가운데 하나를 짝지어 돌려준다.
+{anchorName names}`IO`에서 {anchorName names}`pure`는 세계를 바꾸지 않고 그대로 돌려주며, {anchorName names}`bind`는 한 액션(action)에서 수정된 세계를 다음 액션으로 넘긴다.
 
-Because the entire universe doesn't fit in a computer's memory, the world being passed around is just a representation.
-So long as world tokens are not re-used, the representation is safe.
-The type {anchorTerm RealWorld}`IO.RealWorld` is a trivial primitive type that does not need any representation at all, because it is only used inside of {anchorName VoidSigma}`Void`.
+우주 전체(the entire universe)는 컴퓨터 메모리(memory)에 들어가지 않으므로, 이리저리 전달되는 세계는 단지 표현(representation)일 뿐이다.
+세계 토큰(world token)이 재사용되지 않는 한, 이 표현은 안전하다.
+타입 {anchorTerm RealWorld}`IO.RealWorld`는 {anchorName VoidSigma}`Void` 내부에서만 사용되기 때문에 아무 표현도 필요하지 않은 사소한(trivial) 원시 타입(primitive type)이다.

@@ -10,23 +10,23 @@ set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.Intro"
 
 
-#doc (Manual) "Additional Conveniences" =>
+#doc (Manual) "추가 편의 기능" =>
 %%%
 tag := "getting-to-know-conveniences"
 %%%
 
-Lean contains a number of convenience features that make programs much more concise.
+Lean에는 프로그램을 훨씬 더 간결하게 만들어 주는 다양한 편의 기능(convenience feature)이 들어 있다.
 
-# Automatic Implicit Parameters
+# 자동 암시적 매개변수
 %%%
 tag := "automatic-implicit-parameters"
 %%%
 
 :::paragraph
-When writing polymorphic functions in Lean, it is typically not necessary to list all the implicit parameters.
-Instead, they can simply be mentioned.
-If Lean can determine their type, then they are automatically inserted as implicit parameters.
-In other words, the previous definition of {anchorName lengthImp}`length`:
+Lean에서 다형적(polymorphic) 함수를 작성할 때는 보통 모든 암시적 매개변수(implicit parameter)를 일일이 나열할 필요가 없다.
+대신 그저 언급만 해 두면 된다.
+Lean이 그 타입(type)을 결정할 수 있다면, 이를 자동으로 암시적 매개변수로 삽입한다.
+즉, 앞서의 {anchorName lengthImp}`length` 정의는
 
 ```anchor lengthImp
 def length {α : Type} (xs : List α) : Nat :=
@@ -35,7 +35,7 @@ def length {α : Type} (xs : List α) : Nat :=
   | y :: ys => Nat.succ (length ys)
 ```
 
-can be written without {anchorTerm lengthImp}`{α : Type}`:
+{anchorTerm lengthImp}`{α : Type}` 없이도 다음처럼 쓸 수 있다.
 
 ```anchor lengthImpAuto
 def length (xs : List α) : Nat :=
@@ -44,23 +44,23 @@ def length (xs : List α) : Nat :=
   | y :: ys => Nat.succ (length ys)
 ```
 
-This can greatly simplify highly polymorphic definitions that take many implicit parameters.
+이 기능은 많은 암시적 매개변수를 받는 고도로 다형적인 정의를 크게 단순화할 수 있다.
 
 :::
 
-# Pattern-Matching Definitions
+# 패턴 매칭 정의
 %%%
 tag := "pattern-matching-definitions"
 %%%
 
-When defining functions with {kw}`def`, it is quite common to name an argument and then immediately use it with pattern matching.
-For instance, in {anchorName lengthImpAuto}`length`, the argument {anchorName lengthImpAuto}`xs` is used only in {kw}`match`.
-In these situations, the cases of the {kw}`match` expression can be written directly, without naming the argument at all.
+{kw}`def`로 함수를 정의할 때는 인수(argument)에 이름을 붙인 뒤 곧바로 패턴 매칭(pattern matching)에 사용하는 경우가 아주 흔하다.
+예를 들어 {anchorName lengthImpAuto}`length`에서 인수 {anchorName lengthImpAuto}`xs`는 {kw}`match`에서만 사용된다.
+이런 상황에서는 {kw}`match` 식(expression)의 경우들을 인수 이름 없이 바로 적을 수 있다.
 
 :::paragraph
-The first step is to move the arguments' types to the right of the colon, so the return type is a function type.
-For instance, the type of {anchorName lengthMatchDef}`length` is {anchorTerm lengthMatchDef}`List α → Nat`.
-Then, replace the {lit}`:=` with each case of the pattern match:
+첫 단계는 인수들의 타입을 콜론 오른쪽으로 옮겨, 반환 타입(return type)이 함수 타입(function type)이 되게 하는 것이다.
+예를 들어 {anchorName lengthMatchDef}`length`의 타입은 {anchorTerm lengthMatchDef}`List α → Nat`가 된다.
+그다음 {lit}`:=`를 패턴 매칭의 각 경우로 바꾸면 된다.
 
 ```anchor lengthMatchDef
 def length : List α → Nat
@@ -68,9 +68,9 @@ def length : List α → Nat
   | y :: ys => Nat.succ (length ys)
 ```
 
-This syntax can also be used to define functions that take more than one argument.
-In this case, their patterns are separated by commas.
-For instance, {anchorName drop}`drop` takes a number $`n` and a list, and returns the list after removing the first $`n` entries.
+이 문법은 인수를 둘 이상 받는 함수 정의에도 사용할 수 있다.
+이 경우 각 패턴은 쉼표로 구분한다.
+예를 들어 {anchorName drop}`drop`은 수 $`n`과 리스트를 받아 처음 $`n`개의 항목을 제거한 뒤의 리스트를 돌려준다.
 
 ```anchor drop
 def drop : Nat → List α → List α
@@ -83,8 +83,8 @@ def drop : Nat → List α → List α
 
 :::paragraph
 
-Named arguments and patterns can also be used in the same definition.
-For instance, a function that takes a default value and an optional value, and returns the default when the optional value is {anchorName fromOption}`none`, can be written:
+이름 붙은 인수와 패턴을 같은 정의 안에서 함께 사용할 수도 있다.
+예를 들어 기본값(default value)과 선택값(optional value)을 받아, 선택값이 {anchorName fromOption}`none`일 때 기본값을 돌려주는 함수는 다음처럼 쓸 수 있다.
 
 ```anchor fromOption
 def fromOption (default : α) : Option α → α
@@ -92,7 +92,7 @@ def fromOption (default : α) : Option α → α
   | some x => x
 ```
 
-This function is called {anchorTerm fragments}`Option.getD` in the standard library, and can be called with dot notation:
+표준 라이브러리(standard library)에서 이 함수는 {anchorTerm fragments}`Option.getD`라고 부르며, 점 표기법(dot notation)으로 호출할 수 있다.
 
 ```anchor getD
 #eval (some "salmonberry").getD ""
@@ -115,22 +115,22 @@ This function is called {anchorTerm fragments}`Option.getD` in the standard libr
 
 :::
 
-# Local Definitions
+# 지역 정의
 %%%
 tag := "local-definitions"
 %%%
 
-It is often useful to name intermediate steps in a computation.
-In many cases, intermediate values represent useful concepts all on their own, and naming them explicitly can make the program easier to read.
-In other cases, the intermediate value is used more than once.
-As in most other languages, writing down the same code twice in Lean causes it to be computed twice, while saving the result in a variable leads to the result of the computation being saved and re-used.
+계산(computation)의 중간 단계를 이름 붙여 두는 것이 유용한 경우가 많다.
+많은 경우 중간값(intermediate value)은 그 자체로도 의미 있는 개념을 나타내며, 이를 명시적으로 이름 붙이면 프로그램을 더 읽기 쉬워진다.
+또 다른 경우에는 중간값이 두 번 이상 사용된다.
+대부분의 다른 언어와 마찬가지로, Lean에서 같은 코드를 두 번 쓰면 두 번 계산되지만, 결과를 변수(variable)에 저장하면 계산 결과를 저장해 재사용할 수 있다.
 
 :::paragraph
 
-For instance, {anchorName unzipBad}`unzip` is a function that transforms a list of pairs into a pair of lists.
-When the list of pairs is empty, then the result of {anchorName unzipBad}`unzip` is a pair of empty lists.
-When the list of pairs has a pair at its head, then the two fields of the pair are added to the result of unzipping the rest of the list.
-This definition of {anchorName unzipBad}`unzip` follows that description exactly:
+예를 들어 {anchorName unzipBad}`unzip`은 쌍(pair)의 리스트를 리스트의 쌍으로 바꾸는 함수다.
+쌍의 리스트가 비어 있으면 {anchorName unzipBad}`unzip`의 결과는 빈 리스트 두 개로 이루어진 쌍이다.
+쌍의 리스트 머리(head)에 쌍이 있으면, 그 쌍의 두 필드를 나머지 리스트를 {anchorName unzipBad}`unzip`한 결과에 각각 추가한다.
+다음 {anchorName unzipBad}`unzip` 정의는 그 설명을 정확히 따른다.
 
 ```anchor unzipBad
 def unzip : List (α × β) → List α × List β
@@ -139,16 +139,18 @@ def unzip : List (α × β) → List α × List β
     (x :: (unzip xys).fst, y :: (unzip xys).snd)
 ```
 
-Unfortunately, there is a problem: this code is slower than it needs to be.
-Each entry in the list of pairs leads to two recursive calls, which makes this function take exponential time.
-However, both recursive calls will have the same result, so there is no reason to make the recursive call twice.
+안타깝게도 문제가 하나 있다. 이 코드는 필요 이상으로 느리다.
+리스트의 각 항목마다 재귀 호출(recursive call)이 두 번 일어나므로, 이 함수는 지수 시간(exponential time)이 걸린다.
+하지만 두 재귀 호출의 결과는 서로 같으므로, 같은 재귀 호출을 두 번 할 이유가 없다.
 :::
 
 :::paragraph
-In Lean, the result of the recursive call can be named, and thus saved, using {kw}`let`.
-Local definitions with {kw}`let` resemble top-level definitions with {kw}`def`: it takes a name to be locally defined, arguments if desired, a type signature, and then a body following {lit}`:=`.
-After the local definition, the expression in which the local definition is available (called the _body_ of the {kw}`let`-expression) must be on a new line, starting at a column in the file that is less than or equal to that of the {kw}`let` keyword.
-A local definition with {kw}`let` in {anchorName unzip}`unzip` looks like this:
+Lean에서는 재귀 호출의 결과에 {kw}`let`을 사용해 이름을 붙여 저장할 수 있다.
+{kw}`let`을 이용한 지역 정의(local definition)는 {kw}`def`를 이용한 최상위 정의(top-level definition)와 닮았다.
+즉, 지역적으로 정의할 이름, 필요하다면 인수, 타입 시그니처(type signature), 그리고 {lit}`:=` 뒤의 본문(body)을 적는다.
+지역 정의 뒤에는 그 정의를 사용할 수 있는 식(expression)이 와야 하는데, 이를 {kw}`let`-식의 _본문(body)_이라 부른다.
+이 본문은 새 줄에서 시작해야 하며, 파일에서의 시작 열(column)은 {kw}`let` 키워드의 열보다 작거나 같아야 한다.
+{anchorName unzip}`unzip`에서 {kw}`let`을 이용한 지역 정의는 다음과 같다.
 
 ```anchor unzip
 def unzip : List (α × β) → List α × List β
@@ -158,13 +160,13 @@ def unzip : List (α × β) → List α × List β
     (x :: unzipped.fst, y :: unzipped.snd)
 ```
 
-To use {kw}`let` on a single line, separate the local definition from the body with a semicolon.
+{kw}`let`을 한 줄에서 쓰려면, 지역 정의와 본문을 세미콜론으로 구분하면 된다.
 :::
 
 :::paragraph
-Local definitions with {kw}`let` may also use pattern matching when one pattern is enough to match all cases of a datatype.
-In the case of {anchorName unzip}`unzip`, the result of the recursive call is a pair.
-Because pairs have only a single constructor, the name {anchorName unzip}`unzipped` can be replaced with a pair pattern:
+{kw}`let`을 이용한 지역 정의도 데이터형(datatype)의 모든 경우를 하나의 패턴으로 다룰 수 있을 때 패턴 매칭을 사용할 수 있다.
+{anchorName unzip}`unzip`의 경우 재귀 호출의 결과는 쌍(pair)이다.
+쌍은 생성자(constructor)가 하나뿐이므로, {anchorName unzip}`unzipped`라는 이름을 쌍 패턴(pair pattern)으로 바꿀 수 있다.
 
 ```anchor unzipPat
 def unzip : List (α × β) → List α × List β
@@ -174,12 +176,12 @@ def unzip : List (α × β) → List α × List β
     (x :: xs, y :: ys)
 ```
 
-Judicious use of patterns with {kw}`let` can make code easier to read, compared to writing the accessor calls by hand.
+{kw}`let`과 함께 패턴을 적절히 사용하면 접근자(accessor)를 손으로 써 넣는 것보다 코드를 더 읽기 쉽게 만들 수 있다.
 :::
 
 :::paragraph
-The biggest difference between {kw}`let` and {kw}`def` is that recursive {kw}`let` definitions must be explicitly indicated by writing {kw}`let rec`.
-For instance, one way to reverse a list involves a recursive helper function, as in this definition:
+{kw}`let`과 {kw}`def`의 가장 큰 차이는, 재귀적인 {kw}`let` 정의는 반드시 {kw}`let rec`라고 명시해야 한다는 점이다.
+예를 들어 리스트를 뒤집는 한 가지 방법은 재귀 보조 함수(helper function)를 쓰는 것으로, 다음 정의와 같다.
 
 ```anchor reverse
 def reverse (xs : List α) : List α :=
@@ -189,19 +191,19 @@ def reverse (xs : List α) : List α :=
   helper xs []
 ```
 
-The helper function walks down the input list, moving one entry at a time over to {anchorName reverse}`soFar`.
-When it reaches the end of the input list, {anchorName reverse}`soFar` contains a reversed version of the input.
+이 보조 함수는 입력 리스트를 따라 내려가며 한 번에 한 항목씩 {anchorName reverse}`soFar`로 옮긴다.
+입력 리스트의 끝에 도달하면 {anchorName reverse}`soFar`에는 입력의 역순(reversed) 버전이 들어 있다.
 :::
 
-# Type Inference
+# 타입 추론
 %%%
 tag := "type-inference"
 %%%
 
 :::paragraph
-In many situations, Lean can automatically determine an expression's type.
-In these cases, explicit types may be omitted from both top-level definitions (with {kw}`def`) and local definitions (with {kw}`let`).
-For example, the recursive call to {anchorName unzipNT}`unzip` does not need an annotation:
+많은 상황에서 Lean은 식(expression)의 타입을 자동으로 결정할 수 있다.
+이 경우 최상위 정의({kw}`def`)와 지역 정의({kw}`let`) 모두에서 명시적 타입(explicit type)을 생략할 수 있다.
+예를 들어 {anchorName unzipNT}`unzip`의 재귀 호출에는 주석(annotation)이 필요 없다.
 
 ```anchor unzipNT
 def unzip : List (α × β) → List α × List β
@@ -213,13 +215,13 @@ def unzip : List (α × β) → List α × List β
 
 :::
 
-As a rule of thumb, omitting the types of literal values (like strings and numbers) usually works, although Lean may pick a type for literal numbers that is more specific than the intended type.
-Lean can usually determine a type for a function application, because it already knows the argument types and the return type.
-Omitting return types for function definitions will often work, but function parameters typically require annotations.
-Definitions that are not functions, like {anchorName unzipNT}`unzipped` in the example, do not need type annotations if their bodies do not need type annotations, and the body of this definition is a function application.
+대체로 문자열(string)이나 숫자(number) 같은 리터럴 값(literal value)의 타입을 생략해도 잘 동작하지만, Lean이 의도한 타입보다 더 구체적인 숫자 타입을 고를 수도 있다.
+Lean은 이미 인수 타입과 반환 타입을 알고 있으므로 함수 적용(function application)의 타입은 보통 결정할 수 있다.
+함수 정의에서 반환 타입을 생략해도 흔히 잘 되지만, 함수 매개변수(parameter)에는 대개 주석(annotation)이 필요하다.
+예제의 {anchorName unzipNT}`unzipped`처럼 함수가 아닌 정의는, 그 본문(body)에 타입 주석이 필요하지 않고 그 본문이 함수 적용이라면 타입 주석이 필요 없다.
 
 :::paragraph
-Omitting the return type for {anchorName unzipNRT}`unzip` is possible when using an explicit {kw}`match` expression:
+명시적인 {kw}`match` 식을 사용할 때는 {anchorName unzipNRT}`unzip`의 반환 타입을 생략할 수 있다.
 
 ```anchor unzipNRT
 def unzip (pairs : List (α × β)) :=
@@ -234,18 +236,18 @@ def unzip (pairs : List (α × β)) :=
 
 :::paragraph
 
-Generally speaking, it is a good idea to err on the side of too many, rather than too few, type annotations.
-First off, explicit types communicate assumptions about the code to readers.
-Even if Lean can determine the type on its own, it can still be easier to read code without having to repeatedly query Lean for type information.
-Secondly, explicit types help localize errors.
-The more explicit a program is about its types, the more informative the error messages can be.
-This is especially important in a language like Lean that has a very expressive type system.
-Thirdly, explicit types make it easier to write the program in the first place.
-The type is a specification, and the compiler's feedback can be a helpful tool in writing a program that meets the specification.
-Finally, Lean's type inference is a best-effort system.
-Because Lean's type system is so expressive, there is no “best” or most general type to find for all expressions.
-This means that even if you get a type, there's no guarantee that it's the _right_ type for a given application.
-For instance, {anchorTerm fourteenNat}`14` can be a {anchorName length1}`Nat` or an {anchorName fourteenInt}`Int`:
+일반적으로는 타입 주석이 너무 적기보다 너무 많은 편이 낫다.
+첫째, 명시적 타입은 코드에 대한 가정(assumption)을 독자에게 전달한다.
+Lean이 스스로 타입을 알아낼 수 있더라도, 매번 Lean에게 타입 정보를 물어보지 않고도 코드를 읽을 수 있으면 더 읽기 쉬울 때가 많다.
+둘째, 명시적 타입은 오류(error)를 더 국소화(localize)하는 데 도움이 된다.
+프로그램이 자신의 타입을 더 명시적으로 드러낼수록 오류 메시지(error message)가 더 유익해질 수 있다.
+이는 특히 표현력이 매우 강한 타입 시스템(type system)을 가진 Lean 같은 언어에서 중요하다.
+셋째, 명시적 타입은 애초에 프로그램을 작성하기도 더 쉽게 해 준다.
+타입은 명세(specification)이며, 컴파일러의 피드백(feedback)은 그 명세를 만족하는 프로그램을 작성하는 데 유용한 도구가 될 수 있다.
+마지막으로 Lean의 타입 추론(type inference)은 최선 노력(best-effort) 시스템이다.
+Lean의 타입 시스템은 매우 표현력이 강하므로, 모든 식에 대해 찾을 수 있는 “최선(best)” 또는 “가장 일반적인(most general)” 타입이 존재하지 않는다.
+즉, 어떤 타입을 얻었다고 해도 그것이 특정 응용(application)에 대해 _올바른(right)_ 타입이라는 보장은 없다.
+예를 들어 {anchorTerm fourteenNat}`14`는 {anchorName length1}`Nat`일 수도 있고 {anchorName fourteenInt}`Int`일 수도 있다.
 
 ```anchor fourteenNat
 #check 14
@@ -268,8 +270,8 @@ For instance, {anchorTerm fourteenNat}`14` can be a {anchorName length1}`Nat` or
 :::
 
 :::paragraph
-Missing type annotations can give confusing error messages.
-Omitting all types from the definition of {anchorName unzipNoTypesAtAll}`unzip`:
+타입 주석이 빠지면 혼란스러운 오류 메시지가 나올 수 있다.
+{anchorName unzipNoTypesAtAll}`unzip` 정의에서 모든 타입을 생략하면
 
 ```anchor unzipNoTypesAtAll
 def unzip pairs :=
@@ -280,34 +282,34 @@ def unzip pairs :=
     (x :: unzipped.fst, y :: unzipped.snd)
 ```
 
-leads to a message about the {kw}`match` expression:
+{kw}`match` 식에 관한 다음 메시지가 나타난다.
 
 ```anchorError unzipNoTypesAtAll
-Invalid match expression: This pattern contains metavariables:
+잘못된 match 식입니다: 이 패턴은 메타변수(metavariable)를 포함합니다:
   []
 ```
 
-This is because {kw}`match` needs to know the type of the value being inspected, but that type was not available.
-A “metavariable” is an unknown part of a program, written {lit}`?m.XYZ` in error messages—they are described in the {ref "polymorphism"}[section on Polymorphism].
-In this program, the type annotation on the argument is required.
+이는 {kw}`match`가 검사할 값의 타입을 알아야 하는데, 그 타입을 알 수 없었기 때문이다.
+“메타변수(metavariable)”는 프로그램의 미지(unknown) 부분으로, 오류 메시지에서는 {lit}`?m.XYZ`처럼 적힌다. 자세한 내용은 {ref "polymorphism"}[다형성(Polymorphism) 절]에서 설명한다.
+이 프로그램에서는 인수의 타입 주석이 필수다.
 :::
 
 :::paragraph
-Even some very simple programs require type annotations.
-For instance, the identity function just returns whatever argument it is passed.
-With argument and type annotations, it looks like this:
+아주 단순한 프로그램조차 타입 주석이 필요한 경우가 있다.
+예를 들어 항등 함수(identity function)는 자신이 받은 인수를 그대로 돌려준다.
+인수와 타입 주석을 붙이면 다음과 같다.
 
 ```anchor idA
 def id (x : α) : α := x
 ```
 
-Lean is capable of determining the return type on its own:
+Lean은 반환 타입을 스스로 결정할 수 있다.
 
 ```anchor idB
 def id (x : α) := x
 ```
 
-Omitting the argument type, however, causes an error:
+하지만 인수 타입을 생략하면 오류가 발생한다.
 
 ```anchor identNoTypes
 def id x := x
@@ -315,23 +317,23 @@ def id x := x
 
 
 ```anchorError identNoTypes
-Failed to infer type of binder `x`
+바인더(binder) `x`의 타입을 추론하지 못했습니다
 ```
 :::
 
-In general, messages that say something like “failed to infer” or that mention metavariables are often a sign that more type annotations are necessary.
-Especially while still learning Lean, it is useful to provide most types explicitly.
+일반적으로 “failed to infer”와 비슷한 메시지나 메타변수를 언급하는 메시지는 더 많은 타입 주석이 필요하다는 신호인 경우가 많다.
+특히 아직 Lean을 배우는 중이라면, 대부분의 타입을 명시적으로 적어 두는 것이 유익하다.
 
-# Simultaneous Matching
+# 동시 매칭
 %%%
 tag := "simultaneous-matching"
 %%%
 
 :::paragraph
 
-Pattern-matching expressions, just like pattern-matching definitions, can match on multiple values at once.
-Both the expressions to be inspected and the patterns that they match against are written with commas between them, similarly to the syntax used for definitions.
-Here is a version of {anchorName dropMatch}`drop` that uses simultaneous matching:
+패턴 매칭 식은 패턴 매칭 정의와 마찬가지로 여러 값을 한꺼번에 매칭(match)할 수 있다.
+검사할 식들과 그에 대응하는 패턴들은 정의 문법에서와 비슷하게 쉼표로 구분해 적는다.
+다음은 동시 매칭(simultaneous matching)을 사용하는 {anchorName dropMatch}`drop`의 한 버전이다.
 
 ```anchor dropMatch
 def drop (n : Nat) (xs : List α) : List α :=
@@ -345,9 +347,10 @@ def drop (n : Nat) (xs : List α) : List α :=
 
 :::paragraph
 
-Simultaneous matching resembles matching on a pair, but there is an important difference.
-Lean tracks the connection between the expression being matched and the patterns, and this information is used for purposes that include checking for termination and propagating static type information.
-As a result, the version of {anchorName sameLengthPair}`sameLength` that matches a pair is rejected by the termination checker, because the connection between {anchorName sameLengthPair}`xs` and {anchorTerm sameLengthPair}`x :: xs'` is obscured by the intervening pair:
+동시 매칭은 쌍(pair)에 대한 매칭과 비슷해 보이지만 중요한 차이가 있다.
+Lean은 매칭되는 식(expression)과 패턴 사이의 연결(connection)을 추적하며, 이 정보는 종료성(termination) 검사와 정적 타입 정보(static type information)의 전파(propagation)를 비롯한 여러 목적에 사용된다.
+그 결과, 쌍을 매칭하는 {anchorName sameLengthPair}`sameLength` 버전은 종료성 검사기(termination checker)에게 거부된다.
+그 이유는 {anchorName sameLengthPair}`xs`와 {anchorTerm sameLengthPair}`x :: xs'` 사이의 연결이 중간의 쌍 때문에 가려지기 때문이다.
 
 ```anchor sameLengthPair
 def sameLength (xs : List α) (ys : List β) : Bool :=
@@ -358,31 +361,29 @@ def sameLength (xs : List α) (ys : List β) : Bool :=
 ```
 
 ```anchorError sameLengthPair
-fail to show termination for
-  sameLength
-with errors
-failed to infer structural recursion:
-Not considering parameter α of sameLength:
-  it is unchanged in the recursive calls
-Not considering parameter β of sameLength:
-  it is unchanged in the recursive calls
-Cannot use parameter xs:
-  failed to eliminate recursive application
+sameLength의 종료성을 보이지 못했습니다
+오류:
+구조적 재귀(structural recursion)를 추론하지 못했습니다:
+sameLength의 매개변수 α는 고려하지 않습니다:
+  재귀 호출에서 바뀌지 않기 때문입니다
+sameLength의 매개변수 β는 고려하지 않습니다:
+  재귀 호출에서 바뀌지 않기 때문입니다
+매개변수 xs를 사용할 수 없습니다:
+  재귀 적용(recursive application)을 제거하지 못했습니다
     sameLength xs' ys'
-Cannot use parameter ys:
-  failed to eliminate recursive application
+매개변수 ys를 사용할 수 없습니다:
+  재귀 적용(recursive application)을 제거하지 못했습니다
     sameLength xs' ys'
 
-
-Could not find a decreasing measure.
-The basic measures relate at each recursive call as follows:
-(<, ≤, =: relation proved, ? all proofs failed, _: no proof attempted)
+감소하는 측정값(decreasing measure)을 찾지 못했습니다.
+기본 측정값은 각 재귀 호출에서 다음과 같은 관계를 가집니다:
+(<, ≤, =: 관계가 증명됨, ? 모든 증명 실패, _: 증명 시도 없음)
               xs ys
 1) 1748:28-46  ?  ?
-Please use `termination_by` to specify a decreasing measure.
+감소하는 측정값을 지정하려면 `termination_by`를 사용하세요.
 ```
 
-Simultaneously matching both lists is accepted:
+두 리스트를 동시에 매칭하면 받아들여진다.
 
 ```anchor sameLengthOk2
 def sameLength (xs : List α) (ys : List β) : Bool :=
@@ -394,14 +395,14 @@ def sameLength (xs : List α) (ys : List β) : Bool :=
 
 :::
 
-# Natural Number Patterns
+# 자연수 패턴
 %%%
 tag := "natural-number-patterns"
 %%%
 
 :::paragraph
 
-In the section on {ref "datatypes-and-patterns"}[datatypes and patterns], {anchorName even}`even` was defined like this:
+{ref "datatypes-and-patterns"}[데이터형(datatype)과 패턴(pattern)] 절에서 {anchorName even}`even`은 다음처럼 정의되었다.
 
 ```anchor even
 def even (n : Nat) : Bool :=
@@ -410,8 +411,8 @@ def even (n : Nat) : Bool :=
   | Nat.succ k => not (even k)
 ```
 
-Just as there is special syntax to make list patterns more readable than using {anchorName length1}`List.cons` and {anchorName length1}`List.nil` directly, natural numbers can be matched using literal numbers and {anchorTerm evenFancy}`+`.
-For example, {anchorName evenFancy}`even` can also be defined like this:
+리스트 패턴을 {anchorName length1}`List.cons`와 {anchorName length1}`List.nil`을 직접 쓰는 것보다 읽기 쉽게 만드는 특별한 문법이 있듯이, 자연수도 숫자 리터럴(numeric literal)과 {anchorTerm evenFancy}`+`를 사용해 매칭할 수 있다.
+예를 들어 {anchorName evenFancy}`even`은 다음처럼도 정의할 수 있다.
 
 ```anchor evenFancy
 def even : Nat → Bool
@@ -419,9 +420,9 @@ def even : Nat → Bool
   | n + 1 => not (even n)
 ```
 
-In this notation, the arguments to the {anchorTerm evenFancy}`+` pattern serve different roles.
-Behind the scenes, the left argument ({anchorName evenFancy}`n` above) becomes an argument to some number of {anchorName even}`Nat.succ` patterns, and the right argument ({anchorTerm evenFancy}`1` above) determines how many {anchorName even}`Nat.succ`s to wrap around the pattern.
-The explicit patterns in {anchorName explicitHalve}`halve`, which divides a {anchorName explicitHalve}`Nat` by two and drops the remainder:
+이 표기법(notation)에서 {anchorTerm evenFancy}`+` 패턴의 두 인수는 서로 다른 역할을 맡는다.
+내부적으로는 왼쪽 인수(위의 {anchorName evenFancy}`n`)가 어떤 개수의 {anchorName even}`Nat.succ` 패턴에 대한 인수가 되고, 오른쪽 인수(위의 {anchorTerm evenFancy}`1`)는 패턴을 몇 번의 {anchorName even}`Nat.succ`로 감쌀지를 결정한다.
+나머지를 버리고 {anchorName explicitHalve}`Nat`를 2로 나누는 {anchorName explicitHalve}`halve`의 명시적 패턴은
 
 ```anchor explicitHalve
 def halve : Nat → Nat
@@ -430,7 +431,7 @@ def halve : Nat → Nat
   | Nat.succ (Nat.succ n) => halve n + 1
 ```
 
-can be replaced by numeric literals and {anchorTerm halve}`+`:
+숫자 리터럴과 {anchorTerm halve}`+`로 대체할 수 있다.
 
 ```anchor halve
 def halve : Nat → Nat
@@ -439,15 +440,15 @@ def halve : Nat → Nat
   | n + 2 => halve n + 1
 ```
 
-Behind the scenes, both definitions are completely equivalent.
-Remember: {anchorTerm halve}`halve n + 1` is equivalent to {anchorTerm halveParens}`(halve n) + 1`, not {anchorTerm halveParens}`halve (n + 1)`.
+내부적으로는 두 정의가 완전히 동등하다.
+기억하라. {anchorTerm halve}`halve n + 1`은 {anchorTerm halveParens}`halve (n + 1)`가 아니라 {anchorTerm halveParens}`(halve n) + 1`과 같다.
 
 :::
 
 :::paragraph
 
-When using this syntax, the second argument to {anchorTerm halveFlippedPat}`+` should always be a literal {anchorName halveFlippedPat}`Nat`.
-Even though addition is commutative, flipping the arguments in a pattern can result in errors like the following:
+이 문법을 사용할 때 {anchorTerm halveFlippedPat}`+`의 두 번째 인수는 항상 리터럴 {anchorName halveFlippedPat}`Nat`이어야 한다.
+덧셈(addition)은 교환법칙(commutativity)이 성립하지만, 패턴에서 인수의 순서를 뒤집으면 다음과 같은 오류가 날 수 있다.
 
 ```anchor halveFlippedPat
 def halve : Nat → Nat
@@ -457,25 +458,25 @@ def halve : Nat → Nat
 ```
 
 ```anchorError halveFlippedPat
-Invalid pattern(s): `n` is an explicit pattern variable, but it only occurs in positions that are inaccessible to pattern matching:
+잘못된 패턴입니다: `n`은 명시적 패턴 변수(explicit pattern variable)인데, 패턴 매칭으로 접근할 수 없는 위치에만 나타납니다:
   .(Nat.add 2 n)
 ```
 
-This restriction enables Lean to transform all uses of the {anchorTerm halveFlippedPat}`+` notation in a pattern into uses of the underlying {anchorName even}`Nat.succ`, keeping the language simpler behind the scenes.
+이 제한 덕분에 Lean은 패턴에서의 {anchorTerm halveFlippedPat}`+` 표기를 모두 내부의 {anchorName even}`Nat.succ` 사용으로 변환할 수 있으며, 그 결과 내부 언어를 더 단순하게 유지할 수 있다.
 
 :::
 
-# Anonymous Functions
+# 익명 함수
 %%%
 tag := "anonymous-functions"
 %%%
 
 :::paragraph
 
-Functions in Lean need not be defined at the top level.
-As expressions, functions are produced with the {kw}`fun` syntax.
-Function expressions begin with the keyword {kw}`fun`, followed by one or more parameters, which are separated from the return expression using {lit}`=>`.
-For instance, a function that adds one to a number can be written:
+Lean에서 함수는 최상위 수준(top level)에서만 정의될 필요가 없다.
+식으로서 함수는 {kw}`fun` 문법을 사용해 만든다.
+함수 식(function expression)은 {kw}`fun` 키워드로 시작하고, 하나 이상의 매개변수(parameter)가 오며, 이들은 {lit}`=>`로 반환 식(return expression)과 구분된다.
+예를 들어 숫자에 1을 더하는 함수는 다음처럼 쓸 수 있다.
 
 ```anchor incr
 #check fun x => x + 1
@@ -485,7 +486,7 @@ For instance, a function that adds one to a number can be written:
 fun x => x + 1 : Nat → Nat
 ```
 
-Type annotations are written the same way as on {kw}`def`, using parentheses and colons:
+타입 주석은 {kw}`def`에서와 같은 방식으로, 괄호와 콜론을 사용해 적는다.
 
 ```anchor incrInt
 #check fun (x : Int) => x + 1
@@ -496,7 +497,7 @@ Type annotations are written the same way as on {kw}`def`, using parentheses and
 fun x => x + 1 : Int → Int
 ```
 
-Similarly, implicit parameters may be written with curly braces:
+마찬가지로 암시적 매개변수는 중괄호로 적을 수 있다.
 
 ```anchor identLambda
 #check fun {α : Type} (x : α) => x
@@ -506,15 +507,15 @@ Similarly, implicit parameters may be written with curly braces:
 fun {α} x => x : {α : Type} → α → α
 ```
 
-This style of anonymous function expression is often referred to as a _lambda expression_, because the typical notation used in mathematical descriptions of programming languages uses the Greek letter λ (lambda) where Lean has the keyword {kw}`fun`.
-Even though Lean does permit {kw}`λ` to be used instead of {kw}`fun`, it is most common to write {kw}`fun`.
+이런 식의 익명 함수 식은 흔히 _람다 식(lambda expression)_이라고 부른다. 프로그래밍 언어를 수학적으로 기술할 때는 Lean의 {kw}`fun` 자리에 그리스 문자 λ(lambda)를 쓰는 표기법이 보통 사용되기 때문이다.
+Lean은 실제로 {kw}`fun` 대신 {kw}`λ`를 허용하지만, 일반적으로는 {kw}`fun`을 쓰는 편이 더 흔하다.
 
 :::
 
 :::paragraph
 
-Anonymous functions also support the multiple-pattern style used in {kw}`def`.
-For instance, a function that returns the predecessor of a natural number if it exists can be written:
+익명 함수도 {kw}`def`에서 사용한 다중 패턴(multiple-pattern) 스타일을 지원한다.
+예를 들어 자연수의 전임자(predecessor)가 존재하면 그것을 돌려주는 함수는 다음처럼 쓸 수 있다.
 
 ```anchor predHuh
 #check fun
@@ -530,15 +531,15 @@ fun x =>
   | n.succ => some n : Nat → Option Nat
 ```
 
-Note that Lean's own description of the function has a named argument and a {kw}`match` expression.
-Many of Lean's convenient syntactic shorthands are expanded to simpler syntax behind the scenes, and the abstraction sometimes leaks.
+Lean이 이 함수를 설명하는 방식에는 이름 붙은 인수와 {kw}`match` 식이 들어 있다는 점에 주목하라.
+Lean의 여러 편리한 문법적 축약(syntactic shorthand)은 내부적으로 더 단순한 문법으로 확장되며, 그 추상화(abstraction)가 때때로 밖으로 드러나기도 한다.
 
 :::
 
 :::paragraph
 
-Definitions using {kw}`def` that take arguments may be rewritten as function expressions.
-For instance, a function that doubles its argument can be written as follows:
+인수를 받는 {kw}`def` 정의는 함수 식으로 다시 쓸 수 있다.
+예를 들어 인수를 두 배로 만드는 함수는 다음과 같다.
 
 ```anchor doubleLambda
 def double : Nat → Nat := fun
@@ -547,18 +548,18 @@ def double : Nat → Nat := fun
 ```
 
 
-When an anonymous function is very simple, like {anchorEvalStep incrSteps 0}`fun x => x + 1`, the syntax for creating the function can be fairly verbose.
-In that particular example, six non-whitespace characters are used to introduce the function, and its body consists of only three non-whitespace characters.
-For these simple cases, Lean provides a shorthand.
-In an expression surrounded by parentheses, a centered dot character {anchorTerm incrSteps}`·` can stand for a parameter, and the expression inside the parentheses becomes the function's body.
-That particular function can also be written {anchorEvalStep incrSteps 1}`(· + 1)`.
+{anchorEvalStep incrSteps 0}`fun x => x + 1`처럼 익명 함수가 매우 단순할 때는, 함수를 만드는 문법이 다소 장황할 수 있다.
+그 예에서는 공백이 아닌 문자 여섯 개를 써서 함수를 도입하지만, 본문은 공백이 아닌 문자 세 개뿐이다.
+이런 단순한 경우를 위해 Lean은 축약 문법을 제공한다.
+괄호로 둘러싸인 식 안에서는 가운데 점(centered dot) 문자 {anchorTerm incrSteps}`·`가 매개변수를 뜻할 수 있고, 괄호 안 식 전체가 함수의 본문이 된다.
+그 함수는 {anchorEvalStep incrSteps 1}`(· + 1)`라고도 쓸 수 있다.
 :::
 
 :::paragraph
 
-The centered dot always creates a function out of the _closest_ surrounding set of parentheses.
-For instance, {anchorEvalStep funPair 0}`(· + 5, 3)` is a function that returns a pair of numbers, while {anchorEvalStep pairFun 0}`((· + 5), 3)` is a pair of a function and a number.
-If multiple dots are used, then they become parameters from left to right:
+가운데 점은 항상 _가장 가까운_ 바깥 괄호 쌍을 함수로 만든다.
+예를 들어 {anchorEvalStep funPair 0}`(· + 5, 3)`은 숫자 쌍을 돌려주는 함수이고, {anchorEvalStep pairFun 0}`((· + 5), 3)`은 함수 하나와 숫자 하나로 이루어진 쌍이다.
+점이 여러 개 사용되면 왼쪽에서 오른쪽 순서로 매개변수가 된다.
 
 ```anchorEvalSteps twoDots
 (· , ·) 1 2
@@ -568,14 +569,14 @@ If multiple dots are used, then they become parameters from left to right:
 (1, 2)
 ```
 
-Anonymous functions can be applied in precisely the same way as functions defined using {kw}`def` or {kw}`let`.
-The command {anchor applyLambda}`#eval (fun x => x + x) 5` results in:
+익명 함수는 {kw}`def`나 {kw}`let`으로 정의한 함수와 정확히 같은 방식으로 적용(application)할 수 있다.
+명령 {anchor applyLambda}`#eval (fun x => x + x) 5`의 결과는 다음과 같다.
 
 ```anchorInfo applyLambda
 10
 ```
 
-while {anchor applyCdot}`#eval (· * 2) 5` results in:
+반면 {anchor applyCdot}`#eval (· * 2) 5`의 결과도 다음과 같다.
 
 ```anchorInfo applyCdot
 10
@@ -583,26 +584,26 @@ while {anchor applyCdot}`#eval (· * 2) 5` results in:
 
 :::
 
-# Namespaces
+# 네임스페이스
 %%%
 tag := "namespaces"
 %%%
 
-Each name in Lean occurs in a _namespace_, which is a collection of names.
-Names are placed in namespaces using {lit}`.`, so {anchorName fragments}`List.map` is the name {anchorName fragments}`map` in the {lit}`List` namespace.
-Names in different namespaces do not conflict with each other, even if they are otherwise identical.
-This means that {anchorName fragments}`List.map` and {anchorName fragments}`Array.map` are different names.
-Namespaces may be nested, so {lit}`Project.Frontend.User.loginTime` is the name {lit}`loginTime` in the nested namespace {lit}`Project.Frontend.User`.
+Lean의 각 이름(name)은 _네임스페이스(namespace)_ 안에 존재하며, 네임스페이스는 이름들의 모음이다.
+이름은 {lit}`.`을 사용해 네임스페이스에 배치하므로, {anchorName fragments}`List.map`은 {lit}`List` 네임스페이스 안의 {anchorName fragments}`map`이라는 이름이다.
+서로 다른 네임스페이스에 있는 이름들은 그 외의 부분이 같더라도 충돌(conflict)하지 않는다.
+즉 {anchorName fragments}`List.map`과 {anchorName fragments}`Array.map`은 서로 다른 이름이다.
+네임스페이스는 중첩(nested)될 수 있으므로, {lit}`Project.Frontend.User.loginTime`은 중첩 네임스페이스 {lit}`Project.Frontend.User` 안의 {lit}`loginTime`이라는 이름이다.
 
 :::paragraph
-Names can be directly defined within a namespace.
-For instance, the name {anchorName fragments}`double` can be defined in the {anchorName even}`Nat` namespace:
+이름은 네임스페이스 안에서 직접 정의할 수 있다.
+예를 들어 {anchorName fragments}`double`이라는 이름을 {anchorName even}`Nat` 네임스페이스 안에 정의할 수 있다.
 
 ```anchor NatDouble
 def Nat.double (x : Nat) : Nat := x + x
 ```
 
-Because {anchorName even}`Nat` is also the name of a type, dot notation is available to call {anchorName fragments}`Nat.double` on expressions with type {anchorName even}`Nat`:
+{anchorName even}`Nat`는 타입(type)의 이름이기도 하므로, 타입이 {anchorName even}`Nat`인 식에 대해 {anchorName fragments}`Nat.double`을 호출할 때 점 표기법(dot notation)을 사용할 수 있다.
 
 ```anchor NatDoubleFour
 #eval (4 : Nat).double
@@ -616,8 +617,8 @@ Because {anchorName even}`Nat` is also the name of a type, dot notation is avail
 
 :::paragraph
 
-In addition to defining names directly in a namespace, a sequence of declarations can be placed in a namespace using the {kw}`namespace` and {kw}`end` commands.
-For instance, this defines {anchorName NewNamespace}`triple` and {anchorName NewNamespace}`quadruple` in the namespace {lit}`NewNamespace`:
+네임스페이스 안에 직접 이름을 정의하는 것 외에도, {kw}`namespace`와 {kw}`end` 명령을 사용해 선언(declaration)들의 연속을 하나의 네임스페이스에 넣을 수 있다.
+예를 들어 다음 코드는 {lit}`NewNamespace` 네임스페이스 안에 {anchorName NewNamespace}`triple`과 {anchorName NewNamespace}`quadruple`을 정의한다.
 
 ```anchor NewNamespace
 namespace NewNamespace
@@ -626,7 +627,7 @@ def quadruple (x : Nat) : Nat := 2 * x + 2 * x
 end NewNamespace
 ```
 
-To refer to them, prefix their names with {lit}`NewNamespace.`:
+이들을 참조하려면 이름 앞에 {lit}`NewNamespace.`를 붙이면 된다.
 
 ```anchor tripleNamespace
 #check NewNamespace.triple
@@ -648,9 +649,9 @@ NewNamespace.quadruple (x : Nat) : Nat
 :::
 
 :::paragraph
-Namespaces may be _opened_, which allows the names in them to be used without explicit qualification.
-Writing {kw}`open` {lit}`MyNamespace `{kw}`in` before an expression causes the contents of {lit}`MyNamespace` to be available in the expression.
-For example, {anchorName quadrupleOpenDef}`timesTwelve` uses both {anchorName quadrupleOpenDef}`quadruple` and {anchorName quadrupleOpenDef}`triple` after opening {anchorTerm NewNamespace}`NewNamespace`:
+네임스페이스는 _열기(open)_ 할 수 있으며, 그러면 그 안의 이름들을 매번 수식(qualification)하지 않고 사용할 수 있다.
+식 앞에 {kw}`open` {lit}`MyNamespace `{kw}`in`을 쓰면, 그 식 안에서 {lit}`MyNamespace`의 내용이 사용 가능해진다.
+예를 들어 {anchorName quadrupleOpenDef}`timesTwelve`는 {anchorTerm NewNamespace}`NewNamespace`를 연 뒤 {anchorName quadrupleOpenDef}`quadruple`과 {anchorName quadrupleOpenDef}`triple`을 모두 사용한다.
 
 ```anchor quadrupleOpenDef
 def timesTwelve (x : Nat) :=
@@ -661,9 +662,9 @@ def timesTwelve (x : Nat) :=
 :::
 
 :::paragraph
-Namespaces can also be opened prior to a command.
-This allows all parts of the command to refer to the contents of the namespace, rather than just a single expression.
-To do this, place the {kw}`open`﻿{lit}` ... `{kw}`in` prior to the command.
+네임스페이스는 명령(command) 앞에서도 열 수 있다.
+이렇게 하면 단일 식뿐 아니라 명령 전체의 모든 부분이 그 네임스페이스의 내용을 참조할 수 있게 된다.
+그러려면 명령 앞에 {kw}`open`﻿{lit}` ... `{kw}`in`을 적으면 된다.
 
 ```anchor quadrupleNamespaceOpen
 open NewNamespace in
@@ -674,9 +675,9 @@ open NewNamespace in
 NewNamespace.quadruple (x : Nat) : Nat
 ```
 
-Function signatures show the name's full namespace.
-Namespaces may additionally be opened for _all_ following commands for the rest of the file.
-To do this, simply omit the {kw}`in` from a top-level usage of {kw}`open`.
+함수 시그니처(function signature)는 이름의 전체 네임스페이스를 보여 준다.
+또한 파일의 나머지 모든 이후 명령에 대해 네임스페이스를 열어 둘 수도 있다.
+이를 위해서는 최상위 수준(top-level)에서 {kw}`open`을 사용할 때 {kw}`in`만 생략하면 된다.
 
 :::
 
@@ -686,8 +687,8 @@ tag := "if-let"
 %%%
 
 :::paragraph
-When consuming values that have a sum type, it is often the case that only a single constructor is of interest.
-For example, given this type that represents a subset of Markdown inline elements:
+합 타입(sum type)의 값을 소비(consume)할 때는 보통 하나의 생성자(constructor)에만 관심이 있는 경우가 많다.
+예를 들어 Markdown 인라인 요소의 일부를 나타내는 다음 타입이 있다고 하자.
 
 ```anchor Inline
 inductive Inline : Type where
@@ -697,7 +698,7 @@ inductive Inline : Type where
   | strong : Inline → Inline
 ```
 
-a function that recognizes string elements and extracts their contents can be written:
+문자열 요소를 인식하고 그 내용을 추출하는 함수는 다음처럼 쓸 수 있다.
 
 ```anchor inlineStringHuhMatch
 def Inline.string? (inline : Inline) : Option String :=
@@ -709,7 +710,7 @@ def Inline.string? (inline : Inline) : Option String :=
 :::
 
 :::paragraph
-An alternative way of writing this function's body uses {kw}`if` together with {kw}`let`:
+이 함수 본문을 쓰는 또 다른 방법은 {kw}`if`와 {kw}`let`을 함께 사용하는 것이다.
 
 ```anchor inlineStringHuh
 def Inline.string? (inline : Inline) : Option String :=
@@ -718,39 +719,40 @@ def Inline.string? (inline : Inline) : Option String :=
   else none
 ```
 
-This is very much like the pattern-matching {kw}`let` syntax.
-The difference is that it can be used with sum types, because a fallback is provided in the {kw}`else` case.
-In some contexts, using {kw}`if let` instead of {kw}`match` can make code easier to read.
+이는 패턴 매칭 {kw}`let` 문법과 매우 비슷하다.
+차이는 합 타입에서도 사용할 수 있다는 점인데, {kw}`else` 경우가 대체 경로(fallback)를 제공하기 때문이다.
+어떤 문맥(context)에서는 {kw}`match` 대신 {kw}`if let`을 쓰는 편이 코드를 더 읽기 쉽게 만들 수 있다.
 
 :::
 
-# Positional Structure Arguments
+# 위치 기반 구조체 인수
 %%%
 tag := "positional-structure-arguments"
 %%%
 
-The {ref "structures"}[section on structures] presents two ways of constructing structures:
- 1. The constructor can be called directly, as in {anchorTerm pointCtor}`Point.mk 1 2`.
- 2. Brace notation can be used, as in {anchorTerm pointBraces}`{ x := 1, y := 2 }`.
+{ref "structures"}[구조체(structure) 절]에서는 구조체를 만드는 두 가지 방법을 소개했다.
+ 1. 생성자를 직접 호출할 수 있다. 예: {anchorTerm pointCtor}`Point.mk 1 2`.
+ 2. 중괄호 표기법을 사용할 수 있다. 예: {anchorTerm pointBraces}`{ x := 1, y := 2 }`.
 
-In some contexts, it can be convenient to pass arguments positionally, rather than by name, but without naming the constructor directly.
-For instance, defining a variety of similar structure types can help keep domain concepts separate, but the natural way to read the code may treat each of them as being essentially a tuple.
-In these contexts, the arguments can be enclosed in angle brackets {lit}`⟨` and {lit}`⟩`.
-A {anchorName pointBraces}`Point` can be written {anchorTerm pointPos}`⟨1, 2⟩`.
-Be careful!
-Even though they look like the less-than sign {lit}`<` and greater-than sign {lit}`>`, these brackets are different.
-They can be input using {lit}`\<` and {lit}`\>`, respectively.
+어떤 문맥에서는 이름이 아니라 위치(position)로 인수를 전달하되, 생성자 이름을 직접 쓰지 않는 편이 더 편리할 수 있다.
+예를 들어 서로 비슷한 구조체 타입 여러 개를 정의하면 도메인 개념(domain concept)을 구분하는 데 도움이 되지만, 코드를 자연스럽게 읽을 때는 각 타입을 사실상 튜플(tuple)처럼 보는 편이 나을 수 있다.
+이런 문맥에서는 인수를 {lit}`⟨`와 {lit}`⟩` 꺾쇠괄호(angle bracket)로 둘러쌀 수 있다.
+{anchorName pointBraces}`Point`는 {anchorTerm pointPos}`⟨1, 2⟩`라고 쓸 수 있다.
+주의하라.
+겉보기에는 작음 기호 {lit}`<`와 큼 기호 {lit}`>`처럼 보여도, 이 괄호들은 다른 문자다.
+각각 {lit}`\<`와 {lit}`\>`로 입력할 수 있다.
 
 :::paragraph
-Just as with the brace notation for named constructor arguments, this positional syntax can only be used in a context where Lean can determine the structure's type, either from a type annotation or from other type information in the program.
-For instance, {anchorTerm pointPosEvalNoType}`#eval ⟨1, 2⟩` yields the following error:
+이름 붙은 생성자 인수를 위한 중괄호 표기법과 마찬가지로, 이 위치 기반 문법(positional syntax)은 Lean이 구조체의 타입을 알아낼 수 있는 문맥에서만 사용할 수 있다.
+즉, 타입 주석이나 프로그램의 다른 타입 정보가 있어야 한다.
+예를 들어 {anchorTerm pointPosEvalNoType}`#eval ⟨1, 2⟩`는 다음 오류를 낸다.
 
 ```anchorError pointPosEvalNoType
-Invalid `⟨...⟩` notation: The expected type of this term could not be determined
+잘못된 `⟨...⟩` 표기입니다: 이 항(term)의 기대 타입(expected type)을 결정할 수 없습니다
 ```
 
-This error occurs because there is no type information available.
-Adding an annotation, such as in {anchorTerm pointPosWithType}`#eval (⟨1, 2⟩ : Point)`, solves the problem:
+이 오류는 사용할 수 있는 타입 정보가 없기 때문에 발생한다.
+{anchorTerm pointPosWithType}`#eval (⟨1, 2⟩ : Point)`처럼 주석(annotation)을 추가하면 문제가 해결된다.
 
 ```anchorInfo pointPosWithType
 { x := 1.000000, y := 2.000000 }
@@ -758,21 +760,21 @@ Adding an annotation, such as in {anchorTerm pointPosWithType}`#eval (⟨1, 2⟩
 
 :::
 
-# String Interpolation
+# 문자열 보간
 %%%
 tag := "string-interpolation"
 %%%
 
 :::paragraph
-In Lean, prefixing a string with {kw}`s!` triggers _interpolation_, where expressions contained in curly braces inside the string are replaced with their values.
-This is similar to {python}`f`-strings in Python and {CSharp}`$`-prefixed strings in C#.
-For instance,
+Lean에서는 문자열 앞에 {kw}`s!`를 붙이면 _보간(interpolation)_ 이 일어난다. 즉, 문자열 안의 중괄호에 들어 있는 식들이 그 값으로 치환된다.
+이는 Python의 {python}`f`-문자열과 C#의 {CSharp}`$` 접두 문자열과 비슷하다.
+예를 들어
 
 ```anchor interpolation
 #eval s!"three fives is {NewNamespace.triple 5}"
 ```
 
-yields the output
+의 출력은 다음과 같다.
 
 ```anchorInfo interpolation
 "three fives is 15"
@@ -781,24 +783,24 @@ yields the output
 :::
 
 :::paragraph
-Not all expressions can be interpolated into a string.
-For instance, attempting to interpolate a function results in an error.
+모든 식을 문자열 안에 보간할 수 있는 것은 아니다.
+예를 들어 함수를 보간하려고 하면 오류가 발생한다.
 
 ```anchor interpolationOops
 #check s!"three fives is {NewNamespace.triple}"
 ```
 
-yields the error
+의 결과는 다음 오류다.
 
 ```anchorError interpolationOops
-failed to synthesize
+합성(synthesize)하지 못했습니다
   ToString (Nat → Nat)
 
-Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+힌트: `set_option diagnostics true` 명령을 사용하면 추가 진단 정보(diagnostic information)를 볼 수 있을 수 있습니다.
 ```
 
-This is because there is no standard way to convert functions into strings.
-Just as the compiler maintains a table that describes how to display the result of evaluating expressions of various types, it maintains a table that describes how to convert values of various types into strings.
-The message {lit}`failed to synthesize instance` means that the Lean compiler didn't find an entry in this table for the given type.
-The chapter on {ref "type-classes"}[type classes] describes this mechanism in more detail, including the means of adding new entries to the table.
+이는 함수를 문자열로 바꾸는 표준적인 방법이 없기 때문이다.
+컴파일러가 다양한 타입의 식을 평가한 결과를 어떻게 표시할지 설명하는 표(table)를 유지하듯이, 다양한 타입의 값을 문자열로 변환하는 방법을 설명하는 표도 유지한다.
+{lit}`failed to synthesize instance`라는 메시지는 Lean 컴파일러가 해당 타입에 대해 이 표의 항목(entry)을 찾지 못했다는 뜻이다.
+{ref "type-classes"}[타입 클래스(type class) 장]에서는 이 메커니즘을 더 자세히 설명하며, 표에 새 항목을 추가하는 방법도 다룬다.
 :::

@@ -9,37 +9,38 @@ open FPLean
 set_option verso.exampleProject "../examples"
 set_option verso.exampleModule "Examples.Monads.Do"
 
-#doc (Manual) "{kw}`do`-Notation for Monads" =>
+#doc (Manual) "모나드를 위한 {kw}`do` 표기법" =>
 %%%
 tag := "monad-do-notation"
 %%%
 
-While APIs based on monads are very powerful, the explicit use of {lit}`>>=` with anonymous functions is still somewhat noisy.
-Just as infix operators are used instead of explicit calls to {anchorName names}`HAdd.hAdd`, Lean provides a syntax for monads called _{kw}`do`-notation_ that can make programs that use monads easier to read and write.
-This is the very same {kw}`do`-notation that is used to write programs in {anchorName names}`IO`, and {anchorName names}`IO` is also a monad.
+모나드(monad)에 기반한 API는 매우 강력하지만, {lit}`>>=`와 익명 함수(anonymous function)를 노골적으로 사용하는 방식은 여전히 다소 장황(noisy)하다.
+{anchorName names}`HAdd.hAdd`를 직접 호출하는 대신 중위 연산자(infix operator)를 사용하는 것처럼, Lean은 모나드를 위한 문법(syntax)으로 _{kw}`do` 표기법(notation)_ 을 제공하며, 이 문법은 모나드를 사용하는 프로그램을 더 읽고 쓰기 쉽게 만들어 준다.
+이것은 바로 {anchorName names}`IO` 프로그램을 작성할 때 사용했던 그 {kw}`do` 표기법이며, {anchorName names}`IO` 역시 모나드다.
 
-In {ref "hello-world"}[Hello, World!], the {kw}`do` syntax is used to combine {anchorName names}`IO` actions, but the meaning of these programs is explained directly.
-Understanding how to program with monads means that {kw}`do` can now be explained in terms of how it translates into uses of the underlying monad operators.
+{ref "hello-world"}[Hello, World!] 장에서는 {kw}`do` 문법을 사용해 {anchorName names}`IO` 액션(action)들을 결합했지만, 그 의미는 직접 설명했다.
+이제 모나드로 프로그래밍하는 법을 이해했으므로, {kw}`do`가 내부적으로는 기저 모나드 연산(underlying monad operation)의 사용으로 어떻게 번역되는지의 관점에서 설명할 수 있다.
 
-The first translation of {kw}`do` is used when the only statement in the {kw}`do` is a single expression {anchorName doSugar1a}`E`.
-In this case, the {kw}`do` is removed, so
+{kw}`do`의 첫 번째 번역 규칙은 {kw}`do` 안에 단 하나의 문장(statement)만 있고 그 문장이 단일 식(single expression) {anchorName doSugar1a}`E`일 때 사용된다.
+이 경우에는 {kw}`do`를 제거하므로,
 ```anchor doSugar1a
 do E
 ```
-translates to
+는 다음으로 번역된다.
 ```anchor doSugar1b
 E
 ```
 
-The second translation is used when the first statement of the {kw}`do` is a {kw}`let` with an arrow, binding a local variable.
-This translates to a use of {lit}`>>=` together with a function that binds that very same variable, so
+두 번째 번역 규칙은 {kw}`do`의 첫 문장이 화살표(arrow)를 사용하는 {kw}`let`으로서 지역 변수(local variable)를 바인딩(binding)할 때 사용된다.
+이는 바로 그 변수를 바인딩하는 함수(function)와 함께 {lit}`>>=`를 사용하는 형태로 번역된다.
+즉,
 ```anchor doSugar2a
  do let x ← E₁
     Stmt
     …
     Eₙ
 ```
-translates to
+는 다음으로 번역된다.
 ```anchor doSugar2b
 E₁ >>= fun x =>
   do Stmt
@@ -47,14 +48,15 @@ E₁ >>= fun x =>
      Eₙ
 ```
 
-When the first statement of the {kw}`do` block is an expression, then it is considered to be a monadic action that returns {anchorName names}`Unit`, so the function matches the {anchorName names}`Unit` constructor and
+{kw}`do` 블록(block)의 첫 문장이 식(expression)일 경우, 그것은 {anchorName names}`Unit`을 반환하는 모나드 액션(monadic action)으로 간주된다.
+따라서 함수는 {anchorName names}`Unit` 생성자(constructor)에 매치(match)하며,
 ```anchor doSugar3a
   do E₁
      Stmt
      …
      Eₙ
 ```
-translates to
+는 다음으로 번역된다.
 ```anchor doSugar3b
 E₁ >>= fun () =>
   do Stmt
@@ -62,14 +64,15 @@ E₁ >>= fun () =>
      Eₙ
 ```
 
-Finally, when the first statement of the {kw}`do` block is a {kw}`let` that uses {lit}`:=`, the translated form is an ordinary let expression, so
+마지막으로, {kw}`do` 블록의 첫 문장이 {lit}`:=`를 사용하는 {kw}`let`일 경우, 번역된 형태는 보통의 let 식(expression)이 된다.
+즉,
 ```anchor doSugar4a
 do let x := E₁
    Stmt
    …
    Eₙ
 ```
-translates to
+는 다음으로 번역된다.
 ```anchor doSugar4b
 let x := E₁
 do Stmt
@@ -78,7 +81,7 @@ do Stmt
 ```
 
 :::paragraph
-The definition of {anchorName firstThirdFifthSeventhMonad (module := Examples.Monads.Class)}`firstThirdFifthSeventh` that uses the {anchorName firstThirdFifthSeventhMonad (module := Examples.Monads.Class)}`Monad` class looks like this:
+{anchorName firstThirdFifthSeventhMonad (module := Examples.Monads.Class)}`Monad` 클래스를 사용하는 {anchorName firstThirdFifthSeventhMonad (module := Examples.Monads.Class)}`firstThirdFifthSeventh`의 정의는 다음과 같다.
 
 ```anchor firstThirdFifthSeventhMonad (module := Examples.Monads.Class)
 def firstThirdFifthSeventh [Monad m] (lookup : List α → Nat → m α)
@@ -89,7 +92,7 @@ def firstThirdFifthSeventh [Monad m] (lookup : List α → Nat → m α)
   lookup xs 6 >>= fun seventh =>
   pure (first, third, fifth, seventh)
 ```
-Using {kw}`do`-notation, it becomes significantly more readable:
+{kw}`do` 표기법을 사용하면 훨씬 읽기 쉬워진다.
 ```anchor firstThirdFifthSeventhDo
 def firstThirdFifthSeventh [Monad m] (lookup : List α → Nat → m α)
     (xs : List α) : m (α × α × α × α) := do
@@ -102,7 +105,7 @@ def firstThirdFifthSeventh [Monad m] (lookup : List α → Nat → m α)
 :::
 
 :::paragraph
-Without the {anchorName mapM}`Monad` type class, the function {anchorName numberMonadicish (module := Examples.Monads)}`number` that numbers the nodes of a tree was written:
+{anchorName mapM}`Monad` 타입 클래스 없이, 트리(tree)의 노드(node)에 번호를 붙이는 함수 {anchorName numberMonadicish (module := Examples.Monads)}`number`는 다음과 같이 작성되었다.
 
 ```anchor numberMonadicish (module := Examples.Monads)
 def number (t : BinTree α) : BinTree (Nat × α) :=
@@ -116,7 +119,7 @@ def number (t : BinTree α) : BinTree (Nat × α) :=
       ok (BinTree.branch numberedLeft (n, x) numberedRight)
   (helper t 0).snd
 ```
-With {anchorName mapM}`Monad` and {kw}`do`, its definition is much less noisy:
+{anchorName mapM}`Monad`와 {kw}`do`를 쓰면 정의가 훨씬 덜 시끄러워진다.
 
 ```anchor numberDo
 def number (t : BinTree α) : BinTree (Nat × α) :=
@@ -132,9 +135,9 @@ def number (t : BinTree α) : BinTree (Nat × α) :=
 ```
 :::
 
-All of the conveniences from {kw}`do` with {anchorName names}`IO` are also available when using it with other monads.
-For example, nested actions also work in any monad.
-The original definition of {anchorName mapM (module:=Examples.Monads.Class)}`mapM` was:
+{anchorName names}`IO`에 대해 {kw}`do`가 제공하는 모든 편의 기능(convenience)은 다른 모나드와 함께 사용할 때도 그대로 쓸 수 있다.
+예를 들어 중첩 액션(nested action) 역시 어떤 모나드에서든 동작한다.
+{anchorName mapM (module:=Examples.Monads.Class)}`mapM`의 원래 정의는 다음과 같았다.
 
 ```anchor mapM (module := Examples.Monads.Class)
 def mapM [Monad m] (f : α → m β) : List α → m (List β)
@@ -144,7 +147,7 @@ def mapM [Monad m] (f : α → m β) : List α → m (List β)
     mapM f xs >>= fun tl =>
     pure (hd :: tl)
 ```
-With {kw}`do`-notation, it can be written:
+{kw}`do` 표기법을 사용하면 다음처럼 쓸 수 있다.
 
 ```anchor mapM
 def mapM [Monad m] (f : α → m β) : List α → m (List β)
@@ -154,7 +157,7 @@ def mapM [Monad m] (f : α → m β) : List α → m (List β)
     let tl ← mapM f xs
     pure (hd :: tl)
 ```
-Using nested actions makes it almost as short as the original non-monadic {anchorName names}`map`:
+중첩 액션을 사용하면 원래의 비모나드(non-monadic) {anchorName names}`map`만큼 거의 짧아진다.
 
 ```anchor mapMNested
 def mapM [Monad m] (f : α → m β) : List α → m (List β)
@@ -162,7 +165,7 @@ def mapM [Monad m] (f : α → m β) : List α → m (List β)
   | x :: xs => do
     pure ((← f x) :: (← mapM f xs))
 ```
-Using nested actions, {anchorName numberDoShort}`number` can be made much more concise:
+중첩 액션을 사용하면 {anchorName numberDoShort}`number` 역시 훨씬 더 간결하게 만들 수 있다.
 
 ```anchor numberDoShort
 def increment : State Nat Nat := do
@@ -184,10 +187,10 @@ def number (t : BinTree α) : BinTree (Nat × α) :=
 
 
 
-# Exercises
+# 연습문제
 %%%
 tag := "monad-do-notation-exercises"
 %%%
 
- * Rewrite {anchorName evaluateM (module:=Examples.Monads.Class)}`evaluateM`, its helpers, and the different specific use cases using {kw}`do`-notation instead of explicit calls to {lit}`>>=`.
- * Rewrite {anchorName firstThirdFifthSeventhDo}`firstThirdFifthSeventh` using nested actions.
+ * {anchorName evaluateM (module:=Examples.Monads.Class)}`evaluateM`와 그 보조 함수(helper), 그리고 서로 다른 구체적 사용 사례(use case)들을, {lit}`>>=`의 명시적 호출 대신 {kw}`do` 표기법을 사용하도록 다시 작성하라.
+ * 중첩 액션을 사용해 {anchorName firstThirdFifthSeventhDo}`firstThirdFifthSeventh`를 다시 작성하라.

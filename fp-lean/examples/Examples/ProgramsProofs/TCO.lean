@@ -151,7 +151,7 @@ theorem mirror_cps_eq' : @CPS.mirror α (BinTree α) f = f ∘ @Slow.mirror α :
 theorem mirror_cps_eq : @CPS.mirror α (BinTree α) id = @Slow.mirror α := by
   apply mirror_cps_eq'
 
--- Exercises
+-- 연습문제(Exercises)
 
 -- ANCHOR: NonTailLength
 def NonTail.length : List α → Nat

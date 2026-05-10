@@ -11,31 +11,31 @@ set_option verso.exampleModule "Examples.Classes"
 
 set_option pp.rawOnError true
 
-#doc (Manual) "Standard Classes" =>
+#doc (Manual) "표준 클래스(Standard Classes)" =>
 %%%
 tag := "standard-classes"
 %%%
 
 
-This section presents a variety of operators and functions that can be overloaded using type classes in Lean.
-Each operator or function corresponds to a method of a type class.
-Unlike C++, infix operators in Lean are defined as abbreviations for named functions; this means that overloading them for new types is not done using the operator itself, but rather using the underlying name (such as {moduleName}`HAdd.hAdd`).
+이 절(section)에서는 Lean에서 타입 클래스(type class)를 사용해 오버로드할 수 있는 다양한 연산자(operator)와 함수(function)를 소개한다.
+각 연산자나 함수는 어떤 타입 클래스의 메서드(method)에 대응한다.
+C++와 달리 Lean의 중위 연산자(infix operator)는 이름 붙은 함수(named function)의 약어(abbreviation)로 정의되어 있다. 즉, 새로운 타입에 대해 연산자를 오버로드할 때는 연산자 자체를 정의하는 것이 아니라, 그 연산자의 바탕이 되는 이름(예: {moduleName}`HAdd.hAdd`)을 대상으로 인스턴스(instance)를 정의한다.
 
-# Arithmetic
+# 산술(Arithmetic)
 %%%
 tag := "arithmetic-classes"
 %%%
 
-Most arithmetic operators are available in a heterogeneous form, where the arguments may have different type and an output parameter decides the type of the resulting expression.
-For each heterogeneous operator, there is a corresponding homogeneous version that can found by removing the letter {lit}`h`, so that {moduleName}`HAdd.hAdd` becomes {moduleName}`Add.add`.
-The following arithmetic operators are overloaded:
+대부분의 산술 연산자(arithmetic operator)는 이질적(heterogeneous) 형태로도 제공되며, 이 경우 인수들의 타입이 서로 달라도 되고 출력 매개변수(output parameter)가 결과 식(expression)의 타입을 결정한다.
+각 이질적 연산자에는 글자 {lit}`h`를 제거하면 얻을 수 있는 동질적(homogeneous) 버전이 대응된다. 예를 들어 {moduleName}`HAdd.hAdd`는 {moduleName}`Add.add`에 대응한다.
+다음 산술 연산자들이 오버로드된다.
 
 :::table +header
 
 *
- -  Expression
- -  Desugaring
- -  Class Name
+ -  식(Expression)
+ -  디슈가(Desugaring)
+ -  클래스 이름(Class Name)
 *
  -  {anchorTerm plusDesugar}`x + y`
  -  {anchorTerm plusDesugar}`HAdd.hAdd x y`
@@ -68,21 +68,21 @@ The following arithmetic operators are overloaded:
 
 :::
 
-# Bitwise Operators
+# 비트 연산자(Bitwise Operators)
 %%%
 tag := "bitwise-classes"
 %%%
 
-Lean contains a number of standard bitwise operators that are overloaded using type classes.
-There are instances for fixed-width types such as {anchorTerm UInt8}`UInt8`, {anchorTerm UInt16}`UInt16`, {anchorTerm UInt32}`UInt32`, {anchorTerm UInt64}`UInt64`, and {anchorTerm USize}`USize`.
-The latter is the size of words on the current platform, typically 32 or 64 bits.
-The following bitwise operators are overloaded:
+Lean에는 타입 클래스를 통해 오버로드되는 표준 비트 연산자(bitwise operator)가 다수 들어 있다.
+{anchorTerm UInt8}`UInt8`, {anchorTerm UInt16}`UInt16`, {anchorTerm UInt32}`UInt32`, {anchorTerm UInt64}`UInt64`, {anchorTerm USize}`USize`처럼 고정 폭(fixed-width) 정수 타입들에 대한 인스턴스가 제공된다.
+마지막의 {anchorTerm USize}`USize`는 현재 플랫폼(platform)에서 워드(word)의 크기를 나타내며, 보통 32비트 혹은 64비트다.
+다음 비트 연산자들이 오버로드된다.
 
 :::table +header
 *
- -  Expression
- -  Desugaring
- -  Class Name
+ -  식(Expression)
+ -  디슈가(Desugaring)
+ -  클래스 이름(Class Name)
 
 *
  -  {anchorTerm bAndDesugar}`x &&& y`
@@ -111,77 +111,77 @@ The following bitwise operators are overloaded:
 
 :::
 
-Because the names {anchorName chapterIntro}`And` and {anchorName chapterIntro}`Or` are already taken as the names of logical connectives, the homogeneous versions of {anchorName chapterIntro}`HAnd` and {anchorName chapterIntro}`HOr` are called {anchorName moreOps}`AndOp` and {anchorName moreOps}`OrOp` rather than {anchorName chapterIntro}`And` and {anchorName chapterIntro}`Or`.
+{anchorName chapterIntro}`And`, {anchorName chapterIntro}`Or`라는 이름은 이미 논리 연결사(logical connective)의 이름으로 사용되고 있기 때문에, {anchorName chapterIntro}`HAnd`와 {anchorName chapterIntro}`HOr`의 동질적 버전은 {anchorName chapterIntro}`And`, {anchorName chapterIntro}`Or`가 아니라 {anchorName moreOps}`AndOp`, {anchorName moreOps}`OrOp`라고 불린다.
 
-# Equality and Ordering
+# 동치와 순서(Equality and Ordering)
 %%%
 tag := "equality-and-ordering"
 %%%
 
-Testing equality of two values typically uses the {moduleName}`BEq` class, which is short for “Boolean equality”.
-Due to Lean's use as a theorem prover, there are really two kinds of equality operators in Lean:
- * {deftech}_Boolean equality_ is the same kind of equality that is found in other programming languages. It is a function that takes two values and returns a {anchorName CoeBoolProp}`Bool`. Boolean equality is written with two equals signs, just as in Python and C#. Because Lean is a pure functional language, there's no separate notions of reference vs value equality—pointers cannot be observed directly.
- * {deftech}_Propositional equality_ is the mathematical statement that two things are equal. Propositional equality is not a function; rather, it is a mathematical statement that admits proof. It is written with a single equals sign. A statement of propositional equality is like a type that classifies evidence of this equality.
+두 값의 동치(equality)를 검사할 때는 보통 “Boolean equality”의 줄임말인 {moduleName}`BEq` 클래스를 사용한다.
+Lean은 정리 증명기(theorem prover)로도 쓰이기 때문에, Lean에는 실제로 두 종류의 동치 연산자가 있다.
+ * {deftech}_불리언 동치(Boolean equality)_ 는 다른 프로그래밍 언어에서 볼 수 있는 종류의 동치다. 두 값을 받아 {anchorName CoeBoolProp}`Bool`을 반환하는 함수다. 불리언 동치는 Python이나 C#처럼 등호 두 개로 쓴다. Lean은 순수 함수형 언어(pure functional language)이므로 참조(reference) 동치와 값(value) 동치가 따로 나뉘지 않는다. 포인터(pointer)를 직접 관찰할 수 없기 때문이다.
+ * {deftech}_명제적 동치(Propositional equality)_ 는 두 것이 같다는 수학적 진술(statement)이다. 명제적 동치는 함수가 아니라, 증명(proof)을 허용하는 수학적 명제다. 등호 하나로 쓴다. 명제적 동치 진술은 그 동치의 증거(evidence)를 분류(classify)하는 타입과 비슷하다.
 
-Both notions of equality are important, and used for different purposes.
-Boolean equality is useful in programs, when a decision needs to be made about whether two values are equal.
-For example, {anchorTerm boolEqTrue}`"Octopus" ==  "Cuttlefish"` evaluates to {anchorTerm boolEqTrue}`false`, and {anchorTerm boolEqFalse}`"Octopodes" ==  "Octo".append "podes"` evaluates to {anchorTerm boolEqFalse}`true`.
-Some values, such as functions, cannot be checked for equality.
-For example, {anchorTerm functionEq}`(fun (x : Nat) => 1 + x) == (Nat.succ ·)` yields the error:
+두 종류의 동치는 모두 중요하며, 서로 다른 목적에 쓰인다.
+불리언 동치는 두 값이 같은지 여부에 따라 결정을 내려야 하는 프로그램에서 유용하다.
+예를 들어 {anchorTerm boolEqTrue}`"Octopus" ==  "Cuttlefish"`는 {anchorTerm boolEqTrue}`false`로 평가되고, {anchorTerm boolEqFalse}`"Octopodes" ==  "Octo".append "podes"`는 {anchorTerm boolEqFalse}`true`로 평가된다.
+함수(function)처럼 동치 검사가 불가능한 값도 있다.
+예를 들어 {anchorTerm functionEq}`(fun (x : Nat) => 1 + x) == (Nat.succ ·)`는 다음 오류를 낸다.
 ```anchorError functionEq
-failed to synthesize
+합성(synthesize)에 실패했습니다
   BEq (Nat → Nat)
 
-Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+힌트(Hint): `set_option diagnostics true` 명령을 사용하면 추가 진단 정보(additional diagnostic information)를 볼 수 있을 수 있습니다.
 ```
-As this message indicates, {lit}`==` is overloaded using a type class.
-The expression {anchorTerm beqDesugar}`x == y` is actually shorthand for {anchorTerm beqDesugar}`BEq.beq x y`.
+이 메시지가 보여 주듯이, {lit}`==`는 타입 클래스를 사용해 오버로드된다.
+식 {anchorTerm beqDesugar}`x == y`는 사실 {anchorTerm beqDesugar}`BEq.beq x y`의 약어다.
 
-Propositional equality is a mathematical statement rather than an invocation of a program.
-Because propositions are like types that describe evidence for some statement, propositional equality has more in common with types like {anchorName readFile}`String` and {anchorTerm moreOps}`Nat → List Int` than it does with Boolean equality.
-This means that it can't automatically be checked.
-However, the equality of any two expressions can be stated in Lean, so long as they have the same type.
-The statement {anchorTerm functionEqProp}`(fun (x : Nat) => 1 + x) = (Nat.succ ·)` is a perfectly reasonable statement.
-From the perspective of mathematics, two functions are equal if they map equal inputs to equal outputs, so this statement is even true, though it requires a one-line proof to convince Lean of this fact.
+명제적 동치는 프로그램 호출이 아니라 수학적 진술이다.
+명제(proposition)는 어떤 진술의 증거를 기술하는 타입과 비슷하므로, 명제적 동치는 불리언 동치보다 {anchorName readFile}`String`이나 {anchorTerm moreOps}`Nat → List Int` 같은 타입과 더 가깝다.
+이는 자동으로 검사될 수 없다는 뜻이다.
+하지만 두 식이 같은 타입을 가지기만 하면, 어떤 두 식의 동치든 Lean에서 진술할 수 있다.
+명제 {anchorTerm functionEqProp}`(fun (x : Nat) => 1 + x) = (Nat.succ ·)`는 완전히 타당한 진술이다.
+수학적 관점에서 두 함수는 같은 입력을 같은 출력으로 보낸다면 동일하므로, 이 명제는 실제로 참이다. 다만 Lean에게 이 사실을 납득시키려면 한 줄짜리 증명이 필요하다.
 
-Generally speaking, when using Lean as a programming language, it's easiest to stick to Boolean functions rather than propositions.
-However, as the names {moduleName}`true` and {moduleName}`false` for {moduleName}`Bool`'s constructors suggest, this difference is sometimes blurred.
-Some propositions are _decidable_, which means that they can be checked just like a Boolean function.
-The function that checks whether the proposition is true or false is called a _decision procedure_, and it returns _evidence_ of the truth or falsity of the proposition.
-Some examples of decidable propositions include equality and inequality of natural numbers, equality of strings, and “ands” and “ors” of propositions that are themselves decidable.
+일반적으로 Lean을 프로그래밍 언어로 사용할 때는 명제보다 불리언 함수(Boolean function)를 쓰는 편이 쉽다.
+하지만 {moduleName}`Bool`의 생성자 이름이 {moduleName}`true`, {moduleName}`false`인 것에서 보이듯, 이 둘의 경계는 때때로 흐려진다.
+어떤 명제는 _판정 가능(decidable)_ 한데, 이는 불리언 함수처럼 검사할 수 있다는 뜻이다.
+명제가 참인지 거짓인지 검사하는 함수를 _판정 절차(decision procedure)_ 라고 하고, 이 함수는 그 명제의 참/거짓에 대한 _증거(evidence)_ 를 반환한다.
+자연수의 동치와 부등식, 문자열의 동치, 그리고 그 자체로 판정 가능한 명제들의 논리곱(and)과 논리합(or)은 판정 가능한 명제의 예다.
 
 :::paragraph
-In Lean, {kw}`if` works with decidable propositions.
-For example, {anchorTerm twoLessFour}`2 < 4` is a proposition:
+Lean에서 {kw}`if`는 판정 가능한 명제(decidable proposition)와 함께 동작한다.
+예를 들어 {anchorTerm twoLessFour}`2 < 4`는 명제다.
 ```anchor twoLessFour
 #check 2 < 4
 ```
 ```anchorInfo twoLessFour
 2 < 4 : Prop
 ```
-Nonetheless, it is perfectly acceptable to write it as the condition in an {kw}`if`.
-For example, {anchorTerm ifProp}`if 2 < 4 then 1 else 2` has type {moduleName}`Nat` and evaluates to {anchorTerm ifProp}`1`.
+그럼에도 이를 {kw}`if`의 조건(condition)으로 쓰는 것은 전혀 문제없다.
+예를 들어 {anchorTerm ifProp}`if 2 < 4 then 1 else 2`는 타입이 {moduleName}`Nat`이고 {anchorTerm ifProp}`1`로 평가된다.
 :::
 
-Not all propositions are decidable.
-If they were, then computers would be able to prove any true proposition just by running the decision procedure, and mathematicians would be out of a job.
-More specifically, decidable propositions have an instance of the {anchorName DecLTLEPos}`Decidable` type class, which contains the decision procedure.
-Trying to use a proposition that isn't decidable as if it were a {anchorName CoeBoolProp}`Bool` results in a failure to find the {anchorName DecLTLEPos}`Decidable` instance.
-For example, {anchorTerm funEqDec}`if (fun (x : Nat) => 1 + x) = (Nat.succ ·) then "yes" else "no"` results in:
+모든 명제가 판정 가능한 것은 아니다.
+만약 그렇다면 컴퓨터는 판정 절차만 실행해서 모든 참 명제를 증명할 수 있을 것이고, 수학자는 일자리를 잃게 될 것이다.
+좀 더 구체적으로 말하면, 판정 가능한 명제는 판정 절차를 담은 {anchorName DecLTLEPos}`Decidable` 타입 클래스의 인스턴스를 가진다.
+판정 가능하지 않은 명제를 {anchorName CoeBoolProp}`Bool`처럼 사용하려 하면, {anchorName DecLTLEPos}`Decidable` 인스턴스를 찾지 못하는 오류가 난다.
+예를 들어 {anchorTerm funEqDec}`if (fun (x : Nat) => 1 + x) = (Nat.succ ·) then "yes" else "no"`는 다음과 같은 결과를 낸다.
 ```anchorError funEqDec
-failed to synthesize
+합성(synthesize)에 실패했습니다
   Decidable ((fun x => 1 + x) = fun x => x.succ)
 
-Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+힌트(Hint): `set_option diagnostics true` 명령을 사용하면 추가 진단 정보(additional diagnostic information)를 볼 수 있을 수 있습니다.
 ```
 
-The following propositions, that are usually decidable, are overloaded with type classes:
+보통 판정 가능한 다음 명제들은 타입 클래스로 오버로드된다.
 
 :::table +header
 *
- -  Expression
- -  Desugaring
- -  Class Name
+ -  식(Expression)
+ -  디슈가(Desugaring)
+ -  클래스 이름(Class Name)
 *
  -  {anchorTerm ltDesugar}`x < y`
  -  {anchorTerm ltDesugar}`LT.lt x y`
@@ -200,9 +200,9 @@ The following propositions, that are usually decidable, are overloaded with type
  -  {moduleName}`LE`
 :::
 
-Because defining new propositions hasn't yet been demonstrated, it may be difficult to define completely new instances of {moduleName}`LT` and {moduleName}`LE`.
-However, they can be defined in terms of existing instances.
-{moduleName}`LT` and {moduleName}`LE` instances for {anchorName LTPos}`Pos` can use the existing instances for {moduleName}`Nat`:
+새로운 명제 자체를 정의하는 방법은 아직 충분히 소개되지 않았으므로, {moduleName}`LT`와 {moduleName}`LE`의 완전히 새로운 인스턴스를 정의하는 일은 다소 어려울 수 있다.
+하지만 기존 인스턴스를 이용해 정의하는 것은 가능하다.
+{anchorName LTPos}`Pos`에 대한 {moduleName}`LT`, {moduleName}`LE` 인스턴스는 {moduleName}`Nat`에 대한 기존 인스턴스를 사용할 수 있다.
 
 ```anchor LTPos
 instance : LT Pos where
@@ -213,8 +213,8 @@ instance : LT Pos where
 instance : LE Pos where
   le x y := LE.le x.toNat y.toNat
 ```
-These propositions are not decidable by default because Lean doesn't unfold the definitions of propositions while synthesizing an instance.
-This can be bridged using the {anchorName DecLTLEPos}`inferInstanceAs` operator, which finds an instance for a given class if it exists:
+이 명제들은 기본적으로는 판정 가능하지 않은데, 인스턴스를 합성(synthesize)할 때 Lean이 명제의 정의를 자동으로 전개(unfold)하지 않기 때문이다.
+이 간극은, 특정 클래스의 인스턴스가 존재하면 그것을 찾아 주는 연산자 {anchorName DecLTLEPos}`inferInstanceAs`로 메울 수 있다.
 
 ```anchor DecLTLEPos
 instance {x : Pos} {y : Pos} : Decidable (x < y) :=
@@ -223,35 +223,35 @@ instance {x : Pos} {y : Pos} : Decidable (x < y) :=
 instance {x : Pos} {y : Pos} : Decidable (x ≤ y) :=
   inferInstanceAs (Decidable (x.toNat ≤ y.toNat))
 ```
-The type checker confirms that the definitions of the propositions match.
-Confusing them results in an error:
+타입 검사기(type checker)는 이 명제들의 정의가 실제로 서로 일치하는지 확인한다.
+이들을 혼동하면 오류가 난다.
 ```anchor LTLEMismatch
 instance {x : Pos} {y : Pos} : Decidable (x ≤ y) :=
   inferInstanceAs (Decidable (x.toNat < y.toNat))
 ```
 ```anchorError LTLEMismatch
-Type mismatch
+타입 불일치(Type mismatch)
   inferInstanceAs (Decidable (x.toNat < y.toNat))
-has type
+다음 타입을 가집니다
   Decidable (x.toNat < y.toNat)
-but is expected to have type
+하지만 기대되는 타입은 다음과 같습니다
   Decidable (x ≤ y)
 ```
 
 :::paragraph
-Comparing values using {lit}`<`, {lit}`==`, and {lit}`>` can be inefficient.
-Checking first whether one value is less than another, and then whether they are equal, can require two traversals over large data structures.
-To solve this problem, Java and C# have standard {java}`compareTo` and {CSharp}`CompareTo` methods (respectively) that can be overridden by a class in order to implement all three operations at the same time.
-These methods return a negative integer if the receiver is less than the argument, zero if they are equal, and a positive integer if the receiver is greater than the argument.
-Rather than overloading the meaning of integers, Lean has a built-in inductive type that describes these three possibilities:
+{lit}`<`, {lit}`==`, {lit}`>`를 각각 사용해 값을 비교하는 방식은 비효율적일 수 있다.
+한 값이 다른 값보다 작은지 먼저 검사하고, 그다음 같은지 검사하면 큰 자료구조(data structure)를 두 번 순회해야 할 수도 있다.
+이 문제를 해결하기 위해 Java와 C#에는 각각 표준 {java}`compareTo`, {CSharp}`CompareTo` 메서드가 있으며, 이를 오버로드하면 세 연산을 한 번에 구현할 수 있다.
+이 메서드들은 수신자(receiver)가 인수보다 작으면 음수, 같으면 0, 크면 양수를 반환한다.
+Lean은 정수(integer)에 의미를 과적재하는 대신, 이 세 가능성을 기술하는 내장 귀납적 타입(inductive type)을 제공한다.
 ```anchor Ordering
 inductive Ordering where
   | lt
   | eq
   | gt
 ```
-The {anchorName OrdPos}`Ord` type class can be overloaded to produce these comparisons.
-For {anchorName OrdPos}`Pos`, an implementation can be:
+{anchorName OrdPos}`Ord` 타입 클래스는 이런 비교(comparison)를 생성하도록 오버로드할 수 있다.
+{anchorName OrdPos}`Pos`에 대한 구현은 다음처럼 쓸 수 있다.
 ```anchor OrdPos
 def Pos.comp : Pos → Pos → Ordering
   | Pos.one, Pos.one => Ordering.eq
@@ -262,29 +262,29 @@ def Pos.comp : Pos → Pos → Ordering
 instance : Ord Pos where
   compare := Pos.comp
 ```
-In situations where {java}`compareTo` would be the right approach in Java, use {moduleName}`Ord.compare` in Lean.
+Java에서 {java}`compareTo`가 적절한 접근일 상황이라면, Lean에서는 {moduleName}`Ord.compare`를 사용하면 된다.
 :::
 
-# Hashing
+# 해싱(Hashing)
 %%%
 tag := "hashing"
 %%%
 
-Java and C# have {java}`hashCode` and {CSharp}`GetHashCode` methods, respectively, that compute a hash of a value for use in data structures such as hash tables.
-The Lean equivalent is a type class called {anchorName Hashable}`Hashable`:
+Java와 C#에는 각각 {java}`hashCode`, {CSharp}`GetHashCode` 메서드가 있어 해시 테이블(hash table) 같은 자료구조에서 사용할 값의 해시(hash)를 계산한다.
+Lean에서 이에 대응하는 것은 {anchorName Hashable}`Hashable`이라는 타입 클래스다.
 
 ```anchor Hashable
 class Hashable (α : Type) where
   hash : α → UInt64
 ```
-If two values are considered equal according to a {moduleName}`BEq` instance for their type, then they should have the same hashes.
-In other words, if {anchorTerm HashableSpec}`x == y` then {anchorTerm HashableSpec}`hash x == hash y`.
-If {anchorTerm HashableSpec}`x ≠ y`, then {anchorTerm HashableSpec}`hash x` won't necessarily differ from {anchorTerm HashableSpec}`hash y` (after all, there are infinitely more {moduleName}`Nat` values than there are {moduleName}`UInt64` values), but data structures built on hashing will have better performance if unequal values are likely to have unequal hashes.
-This is the same expectation as in Java and C#.
+어떤 타입의 {moduleName}`BEq` 인스턴스에 따라 두 값이 같다고 여겨진다면, 그 둘은 같은 해시를 가져야 한다.
+즉, {anchorTerm HashableSpec}`x == y`라면 {anchorTerm HashableSpec}`hash x == hash y`여야 한다.
+{anchorTerm HashableSpec}`x ≠ y`라고 해서 {anchorTerm HashableSpec}`hash x`와 {anchorTerm HashableSpec}`hash y`가 반드시 달라지는 것은 아니다. ({moduleName}`UInt64` 값보다 {moduleName}`Nat` 값이 훨씬 많기 때문이다.) 하지만 해싱을 기반으로 한 자료구조는 서로 다른 값이 서로 다른 해시를 가질 가능성이 높을수록 성능이 좋아진다.
+이는 Java와 C#에서 기대하는 바와 동일하다.
 
-The standard library contains a function {anchorTerm mixHash}`mixHash` with type {anchorTerm mixHash}`UInt64 → UInt64 → UInt64` that can be used to combine hashes for different fields for a constructor.
-A reasonable hash function for an inductive datatype can be written by assigning a unique number to each constructor, and then mixing that number with the hashes of each field.
-For example, a {anchorName HashablePos}`Hashable` instance for {anchorName HashablePos}`Pos` can be written:
+표준 라이브러리에는 생성자(constructor)의 여러 필드(field)에 대한 해시를 조합하는 데 사용할 수 있는 함수 {anchorTerm mixHash}`mixHash`가 들어 있다. 타입은 {anchorTerm mixHash}`UInt64 → UInt64 → UInt64`이다.
+귀납적 데이터형(inductive datatype)에 대한 적절한 해시 함수는, 각 생성자에 고유한 숫자를 하나 배정하고 그것을 각 필드의 해시와 섞는 방식으로 작성할 수 있다.
+예를 들어 {anchorName HashablePos}`Pos`에 대한 {anchorName HashablePos}`Hashable` 인스턴스는 다음처럼 쓸 수 있다.
 
 ```anchor HashablePos
 def hashPos : Pos → UInt64
@@ -296,15 +296,15 @@ instance : Hashable Pos where
 ```
 
 :::paragraph
-{anchorTerm HashableNonEmptyList}`Hashable` instances for polymorphic types can use recursive instance search.
-Hashing a {anchorTerm HashableNonEmptyList}`NonEmptyList α` is only possible when {anchorName HashableNonEmptyList}`α` can be hashed:
+다형 타입(polymorphic type)에 대한 {anchorTerm HashableNonEmptyList}`Hashable` 인스턴스는 재귀적 인스턴스 검색(recursive instance search)을 활용할 수 있다.
+{anchorTerm HashableNonEmptyList}`NonEmptyList α`를 해싱할 수 있으려면 {anchorName HashableNonEmptyList}`α`가 해싱 가능해야 한다.
 ```anchor HashableNonEmptyList
 instance [Hashable α] : Hashable (NonEmptyList α) where
   hash xs := mixHash (hash xs.head) (hash xs.tail)
 ```
 :::
 :::paragraph
-Binary trees use both recursion and recursive instance search in the implementations of {anchorName TreeHash}`BEq` and {anchorName TreeHash}`Hashable`:
+이진 트리(binary tree)는 {anchorName TreeHash}`BEq`와 {anchorName TreeHash}`Hashable` 구현 모두에서 재귀와 재귀적 인스턴스 검색을 사용한다.
 
 ```anchor TreeHash
 inductive BinTree (α : Type) where
@@ -336,29 +336,29 @@ instance [Hashable α] : Hashable (BinTree α) where
 ```
 :::
 
-# Deriving Standard Classes
+# 표준 클래스 인스턴스 자동 유도(Deriving Standard Classes)
 %%%
 tag := "deriving-standard-classes"
 %%%
 
-Instance of classes like {moduleName}`BEq` and {moduleName}`Hashable` are often quite tedious to implement by hand.
-Lean includes a feature called _instance deriving_ that allows the compiler to automatically construct well-behaved instances of many type classes.
-In fact, the {anchorTerm Firewood (module := Examples.Intro)}`deriving Repr` phrase in the definition of {anchorName Firewood (module:=Examples.Intro)}`Firewood` in the {ref "polymorphism"}[first section on polymorphism] is an example of instance deriving.
+{moduleName}`BEq`, {moduleName}`Hashable` 같은 클래스의 인스턴스는 손으로 구현하려 하면 꽤 번거로운 경우가 많다.
+Lean에는 _인스턴스 자동 유도(instance deriving)_ 라는 기능이 있어, 컴파일러가 여러 타입 클래스에 대해 올바르게 동작하는 인스턴스를 자동으로 구성할 수 있다.
+실제로 {ref "polymorphism"}[다형성 첫 절]에서 {anchorName Firewood (module:=Examples.Intro)}`Firewood`를 정의할 때 사용한 {anchorTerm Firewood (module := Examples.Intro)}`deriving Repr` 구문이 바로 인스턴스 자동 유도의 예다.
 
-Instances can be derived in two ways.
-The first can be used when defining a structure or inductive type.
-In this case, add {kw}`deriving` to the end of the type declaration followed by the names of the classes for which instances should be derived.
-For a type that is already defined, a standalone {kw}`deriving` command can be used.
-Write {kw}`deriving instance`{lit}` C1, C2, ... `{kw}`for`{lit}` T` to derive instances of {lit}`C1, C2, ...` for the type {lit}`T` after the fact.
+인스턴스는 두 가지 방식으로 자동 유도할 수 있다.
+첫 번째 방식은 구조체(structure)나 귀납적 타입(inductive type)을 정의할 때 쓰인다.
+이 경우 타입 선언 끝에 {kw}`deriving`을 적고, 그 뒤에 자동 유도할 클래스 이름들을 나열하면 된다.
+이미 정의된 타입에 대해서는 독립적인 {kw}`deriving` 명령을 사용할 수 있다.
+즉, {kw}`deriving instance`{lit}` C1, C2, ... `{kw}`for`{lit}` T`라고 쓰면, 나중에 타입 {lit}`T`에 대해 {lit}`C1, C2, ...` 인스턴스를 생성할 수 있다.
 
-{moduleName}`BEq` and {moduleName}`Hashable` instances can be derived for {anchorName BEqHashableDerive}`Pos` and {anchorName BEqHashableDerive}`NonEmptyList` using a very small amount of code:
+{anchorName BEqHashableDerive}`Pos`와 {anchorName BEqHashableDerive}`NonEmptyList`에 대한 {moduleName}`BEq`, {moduleName}`Hashable` 인스턴스는 매우 적은 코드로 자동 유도할 수 있다.
 
 ```anchor BEqHashableDerive
 deriving instance BEq, Hashable for Pos
 deriving instance BEq, Hashable for NonEmptyList
 ```
 
-Instances can be derived for at least the following classes:
+적어도 다음 클래스들에 대해서는 인스턴스를 자동 유도할 수 있다.
 
  * {moduleName}`Inhabited`
  * {moduleName}`BEq`
@@ -366,27 +366,27 @@ Instances can be derived for at least the following classes:
  * {moduleName}`Hashable`
  * {moduleName}`Ord`
 
-In some cases, however, the derived {moduleName}`Ord` instance may not produce precisely the ordering desired in an application.
-When this is the case, it's fine to write an {moduleName}`Ord` instance by hand.
-The collection of classes for which instances can be derived can be extended by advanced users of Lean.
+하지만 어떤 경우에는 자동 유도된 {moduleName}`Ord` 인스턴스가 응용 프로그램이 원하는 정확한 순서를 제공하지 않을 수도 있다.
+이럴 때는 {moduleName}`Ord` 인스턴스를 손으로 작성해도 전혀 문제없다.
+인스턴스를 자동 유도할 수 있는 클래스의 집합은 Lean 고급 사용자(advanced user)가 확장할 수도 있다.
 
-Aside from the clear advantages in programmer productivity and code readability, deriving instances also makes code easier to maintain, because the instances are updated as the definitions of types evolve.
-When reviewing changes to code, modifications that involve updates to datatypes are much easier to read without line after line of formulaic modifications to equality tests and hash computation.
+인스턴스 자동 유도는 프로그래머 생산성(productivity)과 코드 가독성(readability)을 높여 준다는 명백한 장점 외에도, 타입 정의가 진화할 때 인스턴스도 함께 갱신되므로 유지보수(maintenance)를 쉽게 해 준다.
+코드 변경을 검토할 때도, 데이터형(datatype)의 변경과 함께 동치 검사와 해시 계산을 기계적으로 고치는 줄들이 길게 이어지지 않으므로 훨씬 읽기 쉬워진다.
 
-# Appending
+# 이어 붙이기(Appending)
 %%%
 tag := "append-class"
 %%%
 
-Many datatypes have some sort of append operator.
-In Lean, appending two values is overloaded with the type class {anchorName HAppend}`HAppend`, which is a heterogeneous operation like that used for arithmetic operations:
+많은 데이터형(datatype)은 어떤 식으로든 이어 붙이기(append) 연산을 가진다.
+Lean에서는 두 값을 이어 붙이는 연산이 산술 연산과 마찬가지로 이질적 연산(heterogeneous operation)인 타입 클래스 {anchorName HAppend}`HAppend`로 오버로드된다.
 
 ```anchor HAppend
 class HAppend (α : Type) (β : Type) (γ : outParam Type) where
   hAppend : α → β → γ
 ```
-The syntax {anchorTerm desugarHAppend}`xs ++ ys` desugars to {anchorTerm desugarHAppend}`HAppend.hAppend xs ys`.
-For homogeneous cases, it's enough to implement an instance of {moduleName}`Append`, which follows the usual pattern:
+문법 {anchorTerm desugarHAppend}`xs ++ ys`는 {anchorTerm desugarHAppend}`HAppend.hAppend xs ys`로 디슈가된다.
+동질적(homogeneous) 경우에는 usual pattern대로 {moduleName}`Append` 인스턴스만 구현하면 충분하다.
 
 ```anchor AppendNEList
 instance : Append (NonEmptyList α) where
@@ -394,11 +394,11 @@ instance : Append (NonEmptyList α) where
     { head := xs.head, tail := xs.tail ++ ys.head :: ys.tail }
 ```
 
-After defining the above instance,
+위 인스턴스를 정의하고 나면,
 ```anchor appendSpiders
 #eval idahoSpiders ++ idahoSpiders
 ```
-has the following output:
+은 다음 출력을 낸다.
 ```anchorInfo appendSpiders
 { head := "Banded Garden Spider",
   tail := ["Long-legged Sac Spider",
@@ -412,71 +412,71 @@ has the following output:
            "Cat-faced Spider"] }
 ```
 
-Similarly, a definition of {moduleName}`HAppend` allows non-empty lists to be appended to ordinary lists:
+비슷하게 {moduleName}`HAppend`를 정의하면 비어 있지 않은 리스트와 보통 리스트를 이어 붙일 수도 있다.
 
 ```anchor AppendNEListList
 instance : HAppend (NonEmptyList α) (List α) (NonEmptyList α) where
   hAppend xs ys :=
     { head := xs.head, tail := xs.tail ++ ys }
 ```
-With this instance available,
+이 인스턴스가 있으면,
 ```anchor appendSpidersList
 #eval idahoSpiders ++ ["Trapdoor Spider"]
 ```
-results in
+은 다음 결과를 낸다.
 ```anchorInfo appendSpidersList
 { head := "Banded Garden Spider",
   tail := ["Long-legged Sac Spider", "Wolf Spider", "Hobo Spider", "Cat-faced Spider", "Trapdoor Spider"] }
 ```
 
-# Functors
+# 함자(Functors)
 %%%
 tag := "Functor"
 %%%
 
-A polymorphic type is a {deftech}_functor_ if it has an overload for a function named {anchorName FunctorDef}`map` that transforms every element contained in it by a function.
-While most languages use this terminology, C#'s equivalent of {anchorName FunctorDef}`map` is called {CSharp}`System.Linq.Enumerable.Select`.
-For example, mapping a function over a list constructs a new list in which each entry from the starting list has been replaced by the result of the function on that entry.
-Mapping a function {anchorName optionFMeta}`f` over an {anchorName optionFMeta}`Option` leaves {anchorName optionFMeta}`none` untouched, and replaces {anchorTerm optionFMeta}`some x` with {anchorTerm optionFMeta}`some (f x)`.
+다형 타입(polymorphic type)이 함수(function)를 통해 자신이 담고 있는 모든 원소를 변환하는 {anchorName FunctorDef}`map`에 대한 오버로드를 가지고 있으면, 그 타입은 {deftech}_함자(functor)_ 다.
+대부분의 언어가 이 용어를 쓰지만, C#에서 {anchorName FunctorDef}`map`에 해당하는 것은 {CSharp}`System.Linq.Enumerable.Select`라고 불린다.
+예를 들어 리스트에 함수를 매핑하면 원래 리스트의 각 원소가 그 함수의 결과로 바뀐 새 리스트가 만들어진다.
+함수 {anchorName optionFMeta}`f`를 {anchorName optionFMeta}`Option` 위에 매핑하면 {anchorName optionFMeta}`none`은 그대로 두고, {anchorTerm optionFMeta}`some x`는 {anchorTerm optionFMeta}`some (f x)`로 바뀐다.
 
-Here are some examples of functors and how their {anchorName FunctorDef}`Functor` instances overload {anchorName FunctorDef}`map`:
- * {anchorTerm mapList}`Functor.map (· + 5) [1, 2, 3]` evaluates to {anchorTerm mapList}`[6, 7, 8]`
- * {anchorTerm mapOption}`Functor.map toString (some (List.cons 5 List.nil))` evaluates to {anchorTerm mapOption}`some "[5]"`
- * {anchorTerm mapListList}`Functor.map List.reverse [[1, 2, 3], [4, 5, 6]]` evaluates to {anchorTerm mapListList}`[[3, 2, 1], [6, 5, 4]]`
+다음은 몇 가지 함자와, 그 {anchorName FunctorDef}`Functor` 인스턴스가 {anchorName FunctorDef}`map`을 어떻게 오버로드하는지 보여 주는 예다.
+ * {anchorTerm mapList}`Functor.map (· + 5) [1, 2, 3]`는 {anchorTerm mapList}`[6, 7, 8]`로 평가된다.
+ * {anchorTerm mapOption}`Functor.map toString (some (List.cons 5 List.nil))`는 {anchorTerm mapOption}`some "[5]"`로 평가된다.
+ * {anchorTerm mapListList}`Functor.map List.reverse [[1, 2, 3], [4, 5, 6]]`는 {anchorTerm mapListList}`[[3, 2, 1], [6, 5, 4]]`로 평가된다.
 
-Because {anchorName mapList}`Functor.map` is a bit of a long name for this common operation, Lean also provides an infix operator for mapping a function, namely {lit}`<$>`.
-The prior examples can be rewritten as follows:
- * {anchorTerm mapInfixList}`(· + 5) <$> [1, 2, 3]` evaluates to {anchorTerm mapInfixList}`[6, 7, 8]`
- * {anchorTerm mapInfixOption}`toString <$> (some (List.cons 5 List.nil))` evaluates to {anchorTerm mapInfixOption}`some "[5]"`
- * {anchorTerm mapInfixListList}`List.reverse <$> [[1, 2, 3], [4, 5, 6]]` evaluates to {anchorTerm mapInfixListList}`[[3, 2, 1], [6, 5, 4]]`
+{anchorName mapList}`Functor.map`은 이 흔한 연산에 비해 이름이 조금 길기 때문에, Lean은 함수 매핑을 위한 중위 연산자(infix operator) {lit}`<$>`도 제공한다.
+앞선 예들은 다음처럼 다시 쓸 수 있다.
+ * {anchorTerm mapInfixList}`(· + 5) <$> [1, 2, 3]`는 {anchorTerm mapInfixList}`[6, 7, 8]`로 평가된다.
+ * {anchorTerm mapInfixOption}`toString <$> (some (List.cons 5 List.nil))`는 {anchorTerm mapInfixOption}`some "[5]"`로 평가된다.
+ * {anchorTerm mapInfixListList}`List.reverse <$> [[1, 2, 3], [4, 5, 6]]`는 {anchorTerm mapInfixListList}`[[3, 2, 1], [6, 5, 4]]`로 평가된다.
 
-An instance of {anchorTerm FunctorNonEmptyList}`Functor` for {anchorTerm FunctorNonEmptyList}`NonEmptyList` requires specifying the {anchorName FunctorNonEmptyList}`map` function.
+{anchorTerm FunctorNonEmptyList}`NonEmptyList`에 대한 {anchorTerm FunctorNonEmptyList}`Functor` 인스턴스는 {anchorName FunctorNonEmptyList}`map` 함수를 지정하면 된다.
 
 ```anchor FunctorNonEmptyList
 instance : Functor NonEmptyList where
   map f xs := { head := f xs.head, tail := f <$> xs.tail }
 ```
-Here, {anchorTerm FunctorNonEmptyList}`map` uses the {anchorTerm FunctorNonEmptyList}`Functor` instance for {moduleName}`List` to map the function over the tail.
-This instance is defined for {anchorTerm FunctorNonEmptyList}`NonEmptyList` rather than for {anchorTerm FunctorNonEmptyListA}`NonEmptyList α` because the argument type {anchorTerm FunctorNonEmptyListA}`α` plays no role in resolving the type class.
-A {anchorTerm FunctorNonEmptyList}`NonEmptyList` can have a function mapped over it _no matter what the type of entries is_.
-If {anchorTerm FunctorNonEmptyListA}`α` were a parameter to the class, then it would be possible to make versions of {anchorTerm FunctorNonEmptyList}`Functor` that only worked for {anchorTerm FunctorNonEmptyListA}`NonEmptyList Nat`, but part of being a functor is that {anchorName FunctorNonEmptyList}`map` works for any entry type.
+여기서 {anchorTerm FunctorNonEmptyList}`map`은 꼬리(tail)에 함수를 매핑하기 위해 {moduleName}`List`의 {anchorTerm FunctorNonEmptyList}`Functor` 인스턴스를 사용한다.
+이 인스턴스가 {anchorTerm FunctorNonEmptyListA}`NonEmptyList α`가 아니라 {anchorTerm FunctorNonEmptyList}`NonEmptyList`에 대해 정의되는 이유는, 타입 인수 {anchorTerm FunctorNonEmptyListA}`α`가 타입 클래스 해결(resolution)에 아무 역할도 하지 않기 때문이다.
+{anchorTerm FunctorNonEmptyList}`NonEmptyList`에는 _원소 타입이 무엇이든_ 함수를 매핑할 수 있어야 한다.
+만약 {anchorTerm FunctorNonEmptyListA}`α`를 클래스의 매개변수로 두면 {anchorTerm FunctorNonEmptyList}`Functor`를 {anchorTerm FunctorNonEmptyListA}`NonEmptyList Nat`에만 동작하게 만드는 식도 가능해지겠지만, 함자라는 개념의 일부는 {anchorName FunctorNonEmptyList}`map`이 모든 원소 타입에 대해 동작해야 한다는 점이다.
 
 :::paragraph
-Here is an instance of {anchorTerm FunctorPPoint}`Functor` for {anchorTerm FunctorPPoint}`PPoint`:
+다음은 {anchorTerm FunctorPPoint}`PPoint`에 대한 {anchorTerm FunctorPPoint}`Functor` 인스턴스다.
 
 ```anchor FunctorPPoint
 instance : Functor PPoint where
   map f p := { x := f p.x, y := f p.y }
 ```
-In this case, {anchorName FunctorPPoint}`f` has been applied to both {anchorName FunctorPPoint}`x` and {anchorName FunctorPPoint}`y`.
+이 경우 {anchorName FunctorPPoint}`f`는 {anchorName FunctorPPoint}`x`와 {anchorName FunctorPPoint}`y` 모두에 적용되었다.
 :::
 
-Even when the type contained in a functor is itself a functor, mapping a function only goes down one layer.
-That is, when using  {anchorName FunctorPPoint}`map` on a {anchorTerm NEPP}`NonEmptyList (PPoint Nat)`, the function being mapped should take {anchorTerm NEPP}`PPoint Nat` as its argument rather than {moduleName}`Nat`.
+함자가 담고 있는 타입 자체가 또 다른 함자라 하더라도, 함수를 매핑하면 한 층(layer)만 내려간다.
+즉, {anchorTerm NEPP}`NonEmptyList (PPoint Nat)`에 {anchorName FunctorPPoint}`map`을 사용할 때 매핑되는 함수는 {moduleName}`Nat`가 아니라 {anchorTerm NEPP}`PPoint Nat`를 인수로 받아야 한다.
 
-The definition of the {anchorName FunctorLaws}`Functor` class uses one more language feature that has not yet been discussed: default method definitions.
-Normally, a class will specify some minimal set of overloadable operations that make sense together, and then use polymorphic functions with instance implicit arguments that build on the overloaded operations to provide a larger library of features.
-For example, the function {anchorName concat}`concat` can concatenate any non-empty list whose entries are appendable:
+{anchorName FunctorLaws}`Functor` 클래스의 정의에는 아직 다루지 않은 언어 기능(language feature)이 하나 더 등장하는데, 바로 기본 메서드 정의(default method definition)다.
+보통 클래스는 함께 묶는 것이 자연스러운 최소한의 오버로드 연산 집합을 지정하고, 그 위에 인스턴스 암시 인수(instance implicit argument)를 받는 다형 함수를 쌓아 더 큰 기능 라이브러리(feature library)를 제공한다.
+예를 들어 함수 {anchorName concat}`concat`은 원소가 이어 붙일 수 있는(appendable) 비어 있지 않은 리스트라면 어떤 것이든 이어 붙일 수 있다.
 
 ```anchor concat
 def concat [Append α] (xs : NonEmptyList α) : α :=
@@ -485,16 +485,16 @@ def concat [Append α] (xs : NonEmptyList α) : α :=
     | (z :: zs) => catList (start ++ z) zs
   catList xs.head xs.tail
 ```
-However, for some classes, there are operations that can be more efficiently implemented with knowledge of the internals of a datatype.
+하지만 어떤 클래스에서는 자료형(datatype)의 내부 구조를 알 때 훨씬 더 효율적으로 구현할 수 있는 연산도 있다.
 
-In these cases, a default method definition can be provided.
-A default method definition provides a default implementation of a method in terms of the other methods.
-However, instance implementors may choose to override this default with something more efficient.
-Default method definitions contain {lit}`:=` in a {kw}`class` definition.
+이런 경우 기본 메서드 정의를 제공할 수 있다.
+기본 메서드 정의는 다른 메서드들을 이용해 한 메서드의 기본 구현(default implementation)을 제공한다.
+그러나 인스턴스 구현자는 더 효율적인 버전이 있다면 이 기본 구현을 재정의(override)할 수 있다.
+기본 메서드 정의는 {kw}`class` 정의 안에 {lit}`:=`를 포함한다.
 
-In the case of {anchorName FunctorDef}`Functor`, some types have a more efficient way of implementing {anchorName FunctorDef}`map` when the function being mapped ignores its argument.
-Functions that ignore their arguments are called _constant functions_ because they always return the same value.
-Here is the definition of {anchorName FunctorDef}`Functor`, in which {anchorName FunctorDef}`mapConst` has a default implementation:
+{anchorName FunctorDef}`Functor`의 경우, 어떤 타입들은 매핑되는 함수가 자기 인수(argument)를 무시할 때 {anchorName FunctorDef}`map`을 더 효율적으로 구현할 수 있다.
+인수를 무시하는 함수는 언제나 같은 값을 반환하므로 _상수 함수(constant function)_ 라고 부른다.
+기본 구현을 포함한 {anchorName FunctorDef}`Functor`의 정의는 다음과 같다.
 
 ```anchor FunctorDef
 class Functor (f : Type → Type) where
@@ -503,41 +503,40 @@ class Functor (f : Type → Type) where
   mapConst {α β : Type} (x : α) (coll : f β) : f α :=
     map (fun _ => x) coll
 ```
+{moduleName}`BEq`를 존중하지 않는 {anchorName HashableSpec}`Hashable` 인스턴스가 버그(buggy)인 것처럼, 데이터를 매핑하면서 그 데이터를 이동시키는 {moduleName}`Functor` 인스턴스 역시 버그가 있다.
+예를 들어 {moduleName}`List`에 대한 잘못된 {moduleName}`Functor` 인스턴스는 인수를 버리고 항상 빈 리스트를 반환하거나, 리스트를 뒤집을 수도 있다.
+{moduleName}`PPoint`에 대한 나쁜 {moduleName}`Functor` 인스턴스는 {anchorTerm FunctorPPointBad}`f x`를 {anchorName FunctorPPointBad}`x`, {anchorName FunctorPPointBad}`y` 두 필드 모두에 넣거나, 두 값을 서로 바꿔 넣을 수도 있다.
+구체적으로 {anchorName FunctorDef}`Functor` 인스턴스는 다음 두 규칙을 따라야 한다.
+ 1. 항등 함수(identity function)를 매핑하면 원래 인수가 나와야 한다.
+ 2. 합성된 두 함수를 매핑하는 효과는 각 함수를 차례대로 매핑한 것과 같아야 한다.
 
-Just as a {anchorName HashableSpec}`Hashable` instance that doesn't respect {moduleName}`BEq` is buggy, a {moduleName}`Functor` instance that moves around the data as it maps the function is also buggy.
-For example, a buggy {moduleName}`Functor` instance for {moduleName}`List` might throw away its argument and always return the empty list, or it might reverse the list.
-A bad {moduleName}`Functor` instance for {moduleName}`PPoint` might place {anchorTerm FunctorPPointBad}`f x` in both the {anchorName FunctorPPointBad}`x` and the {anchorName FunctorPPointBad}`y` fields, or swap them.
-Specifically, {anchorName FunctorDef}`Functor` instances should follow two rules:
- 1. Mapping the identity function should result in the original argument.
- 2. Mapping two composed functions should have the same effect as composing their mapping.
+좀 더 형식적으로 말하면, 첫 번째 규칙은 {anchorTerm FunctorLaws}`id <$> x`가 {anchorTerm FunctorLaws}`x`와 같아야 한다는 뜻이다.
+두 번째 규칙은 {anchorTerm FunctorLaws}`map (fun y => f (g y)) x`가 {anchorTerm FunctorLaws}`map f (map g x)`와 같아야 한다는 뜻이다.
+합성 {anchorTerm compDef}`f ∘ g`는 {anchorTerm compDef}`fun y => f (g y)`라고도 쓸 수 있다.
+이 규칙들은 {anchorName FunctorDef}`map` 구현이 데이터를 여기저기 옮기거나 일부를 지워 버리는 일을 막아 준다.
 
-More formally, the first rule says that {anchorTerm FunctorLaws}`id <$> x` equals {anchorTerm FunctorLaws}`x`.
-The second rule says that {anchorTerm FunctorLaws}`map (fun y => f (g y)) x` equals {anchorTerm FunctorLaws}`map f (map g x)`.
-The composition {anchorTerm compDef}`f ∘ g` can also be written {anchorTerm compDef}`fun y => f (g y)`.
-These rules prevent implementations of {anchorName FunctorDef}`map` that move the data around or delete some of it.
-
-# Messages You May Meet
+# 마주칠 수 있는 메시지(Messages You May Meet)
 %%%
 tag := "standard-classes-messages"
 %%%
 
-Lean is not able to derive instances for all classes.
-For example, the code
+Lean은 모든 클래스에 대해 인스턴스를 자동 유도할 수 있는 것은 아니다.
+예를 들어 다음 코드
 ```anchor derivingNotFound
 deriving instance ToString for NonEmptyList
 ```
-results in the following error:
+는 다음 오류를 낸다.
 ```anchorError derivingNotFound
-No deriving handlers have been implemented for class `ToString`
+클래스 `ToString`에 대해 구현된 deriving 핸들러(handler)가 없습니다
 ```
-Invoking {anchorTerm derivingNotFound}`deriving instance` causes Lean to consult an internal table of code generators for type class instances.
-If the code generator is found, then it is invoked on the provided type to create the instance.
-This message, however, means that no code generator was found for {anchorName derivingNotFound}`ToString`.
+{anchorTerm derivingNotFound}`deriving instance`를 호출하면 Lean은 타입 클래스 인스턴스를 생성하는 코드 생성기(code generator)의 내부 표(internal table)를 조회한다.
+적절한 생성기가 있으면, 제공된 타입에 대해 그것을 실행해 인스턴스를 만든다.
+하지만 이 메시지는 {anchorName derivingNotFound}`ToString`에 대해서는 그런 코드 생성기가 없다는 뜻이다.
 
-# Exercises
+# 연습문제(Exercises)
 %%%
 tag := "standard-classes-exercises"
 %%%
 
- * Write an instance of {anchorTerm moreOps}`HAppend (List α) (NonEmptyList α) (NonEmptyList α)` and test it.
- * Implement a {anchorTerm FunctorLaws}`Functor` instance for the binary tree datatype.
+ * {anchorTerm moreOps}`HAppend (List α) (NonEmptyList α) (NonEmptyList α)` 인스턴스를 작성하고 시험해 보라.
+ * 이진 트리(binary tree) 데이터형에 대한 {anchorTerm FunctorLaws}`Functor` 인스턴스를 구현하라.
